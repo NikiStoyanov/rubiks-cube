@@ -156,7 +156,7 @@ describe('CubeStateService (Reactive Signals & Separation of Concerns)', () => {
     expect(service.parse54FaceletString('INVALID')).toBeNull();
   });
 
-  it('generates share URL and loads state from URL query parameters', () => {
+  it('generates share URL with state and moves and loads state from URL query parameters', () => {
     service.applyMove('R');
     service.applyMove('U');
 
@@ -171,6 +171,16 @@ describe('CubeStateService (Reactive Signals & Separation of Concerns)', () => {
     const loaded = service.loadStateFromUrl(shareUrl);
     expect(loaded).toBe(true);
     expect(service.isSolved()).toBe(false);
+    expect(service.moveHistory()).toEqual(['R', 'U']);
+
+    // Test backwards compatibility with moves=... parameter
+    service.reset();
+    expect(service.isSolved()).toBe(true);
+    const legacyMovesUrl = "http://localhost/?moves=R_U_R'_U'";
+    const loadedLegacy = service.loadStateFromUrl(legacyMovesUrl);
+    expect(loadedLegacy).toBe(true);
+    expect(service.isSolved()).toBe(false);
+    expect(service.moveHistory()).toEqual(['R', 'U', "R'", "U'"]);
   });
 
   it('supports undoLastMove and redoLastMove with moveHistory and redoHistory', () => {
@@ -243,5 +253,28 @@ describe('CubeStateService (Reactive Signals & Separation of Concerns)', () => {
     service.applyMove('R2');
     expect(service.moveHistory()).toEqual(['R']);
     expect(service.lastMove()).toBe('R');
+  });
+
+  it('correctly shares and restores a custom painted net from "Моето кубче"', () => {
+    service.reset();
+    service.resetCustomNetToSolved();
+    service.setActivePage('custom');
+    service.setActiveBrushColor('F');
+    // Paint corner of U face with F color
+    service.paintSticker('U', 0, 0);
+    expect(service.isCustomNetDifferentFromSolved()).toBe(true);
+
+    const shareUrl = service.getShareUrl();
+    expect(shareUrl).toContain('state=');
+
+    // Reset service
+    service.reset();
+    service.resetCustomNetToSolved();
+    expect(service.isCustomNetDifferentFromSolved()).toBe(false);
+
+    // Load from custom URL
+    const loaded = service.loadStateFromUrl(shareUrl);
+    expect(loaded).toBe(true);
+    expect(service.customNet().U[0][0].color).toBe(FACE_COLORS.F);
   });
 });

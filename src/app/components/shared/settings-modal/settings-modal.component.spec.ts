@@ -50,15 +50,23 @@ describe('SettingsModalComponent', () => {
     expect(soundService.isMuted()).toBe(!initialMuted);
   });
 
+  it('toggles swipe to turn layers', () => {
+    const initialSwipe = cubeStateService.swipeToTurn();
+    component.toggleSwipeToTurn();
+    expect(cubeStateService.swipeToTurn()).toBe(!initialSwipe);
+  });
+
   it('resets all settings to default values', () => {
     component.setPresetSpeed(0.05);
     cubeStateService.setShowCycleArrows(false);
+    cubeStateService.setSwipeToTurn(false);
     cubeStateService.setExplodeFactor(0.8);
 
     component.resetDefaults();
 
     expect(cubeStateService.animSpeed()).toBe(0.22);
     expect(cubeStateService.showCycleArrows()).toBe(true);
+    expect(cubeStateService.swipeToTurn()).toBe(true);
     expect(cubeStateService.explodeFactor()).toBe(0);
     expect(soundService.isMuted()).toBe(false);
   });

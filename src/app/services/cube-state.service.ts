@@ -23,6 +23,11 @@ import {
   FACE_NAMES,
 } from '../math/group-algebra';
 import { CubeSolver, type SolveResult, type SolverStage } from '../math/cube-solver';
+import {
+  encodeMovesToShortToken,
+  encodeFaceletsToShortToken,
+  decodeShortToken,
+} from '../math/cube-codec';
 
 export type ActiveTab = 'orbit' | 'stabilizer' | 'cycles' | 'commutator' | 'order' | 'subgroups';
 
@@ -82,6 +87,11 @@ export class CubeStateService {
   readonly showCycleArrows = signal<boolean>(
     typeof localStorage !== 'undefined'
       ? localStorage.getItem('rubik_cycle_arrows') !== 'false'
+      : true
+  );
+  readonly swipeToTurn = signal<boolean>(
+    typeof localStorage !== 'undefined'
+      ? localStorage.getItem('rubik_swipe_to_turn') !== 'false'
       : true
   );
   readonly is3DPaintMode = signal<boolean>(false);
@@ -662,9 +672,19 @@ export class CubeStateService {
     }
   }
 
+  setSwipeToTurn(enable: boolean): void {
+    this.swipeToTurn.set(enable);
+    if (typeof localStorage !== 'undefined') {
+      try {
+        localStorage.setItem('rubik_swipe_to_turn', String(enable));
+      } catch {}
+    }
+  }
+
   resetSettingsToDefault(): void {
     this.setAnimSpeed(0.22);
     this.setShowCycleArrows(true);
+    this.setSwipeToTurn(true);
     this.setExplodeFactor(0);
     this.setViewMode('3d');
   }
@@ -705,6 +725,48 @@ export class CubeStateService {
   }
 
   /**
+   * Serializes a 2D Net into a 54-character string of face names (U, D, F, B, L, R).
+   * Useful when serializing custom painted nets from "Моето кубче".
+   */
+  get54FaceletStringFromNet(net: Net2DFaces = this.customNet()): string {
+    let result = '';
+    const colorToFace = (color: string): FaceName => {
+      const col = color.toLowerCase();
+      for (const fn of FACE_NAMES) {
+        if (FACE_COLORS[fn].toLowerCase() === col) return fn;
+      }
+      return 'U';
+    };
+
+    for (const fn of FACE_NAMES) {
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          const stickerColor = net[fn]?.[r]?.[c]?.color || FACE_COLORS[fn];
+          result += colorToFace(stickerColor);
+        }
+      }
+    }
+    return result;
+  }
+
+  /**
+   * Checks whether the custom 2D net differs from the standard solved configuration.
+   */
+  isCustomNetDifferentFromSolved(net: Net2DFaces = this.customNet()): boolean {
+    for (const fn of FACE_NAMES) {
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          const cellColor = net[fn]?.[r]?.[c]?.color?.toLowerCase();
+          if (cellColor && cellColor !== FACE_COLORS[fn].toLowerCase()) {
+            return true;
+          }
+        }
+      }
+    }
+    return false;
+  }
+
+  /**
    * Reconstructs 2D Net from a 54-character facelet string.
    */
   parse54FaceletString(str: string): Net2DFaces | null {
@@ -735,7 +797,14 @@ export class CubeStateService {
     if (typeof window === 'undefined') return '';
     try {
       const url = new URL(window.location.href);
-      const stateStr = this.get54FaceletString();
+      // Clean previous state params
+      url.searchParams.delete('c');
+      url.searchParams.delete('moves');
+      url.searchParams.delete('state');
+
+      const stateStr = this.isCustomNetDifferentFromSolved()
+        ? this.get54FaceletStringFromNet()
+        : this.get54FaceletString();
       url.searchParams.set('state', stateStr);
 
       const history = this.moveHistory();
@@ -770,6 +839,8 @@ export class CubeStateService {
         const moves = RubikGroupAlgebra.parseAlgorithm(movesParam.replace(/_/g, ' '));
         if (moves.length > 0) {
           this.setupPracticePosition(moves, 'Споделено разбъркване');
+          const net = RubikGroupAlgebra.compute2DNet(this.cubeState());
+          this.setCustomNet(net);
           return true;
         }
       }
@@ -778,16 +849,64 @@ export class CubeStateService {
       if (stateParam && stateParam.length === 54) {
         const net = this.parse54FaceletString(stateParam);
         if (net) {
+          this.setCustomNet(net);
           const recon = RubikGroupAlgebra.reconstructFrom2DNet(net);
           if (recon.success && recon.state) {
             if (recon.orbitValidation?.isValidOrbit) {
               const sol = CubeSolver.solve(recon.state);
-              this.loadCustomPhysicalCube(recon.state, sol.allMoves, 'Споделено кубче');
+              if (sol.isValid && sol.allMoves.length > 0) {
+                this.loadCustomPhysicalCube(recon.state, sol.allMoves, 'Споделено кубче');
+              } else {
+                this.setCustomCubeState(recon.state, 'Споделено кубче');
+                this.netSyncSubject.next(net);
+              }
             } else {
-              this.setCustomNet(net);
               this.setCustomCubeState(recon.state, 'Споделено кубче');
+              this.netSyncSubject.next(net);
             }
             return true;
+          } else {
+            this.netSyncSubject.next(net);
+            return true;
+          }
+        }
+      }
+
+      // 3. Fallback: try modern token if present
+      const shortToken = url.searchParams.get('c');
+      if (shortToken) {
+        const decoded = decodeShortToken(shortToken);
+        if (decoded) {
+          if (decoded.type === 'moves' && decoded.moves.length > 0) {
+            this.setupPracticePosition(decoded.moves, 'Споделено разбъркване');
+            const net = RubikGroupAlgebra.compute2DNet(this.cubeState());
+            this.setCustomNet(net);
+            return true;
+          }
+          if (decoded.type === 'facelets' && decoded.facelets.length === 54) {
+            const net = this.parse54FaceletString(decoded.facelets);
+            if (net) {
+              this.setCustomNet(net);
+              const recon = RubikGroupAlgebra.reconstructFrom2DNet(net);
+              if (recon.success && recon.state) {
+                if (recon.orbitValidation?.isValidOrbit) {
+                  const sol = CubeSolver.solve(recon.state);
+                  if (sol.isValid && sol.allMoves.length > 0) {
+                    this.loadCustomPhysicalCube(recon.state, sol.allMoves, 'Споделено кубче');
+                  } else {
+                    this.setCustomCubeState(recon.state, 'Споделено кубче');
+                    this.netSyncSubject.next(net);
+                  }
+                } else {
+                  this.setCustomCubeState(recon.state, 'Споделено кубче');
+                  this.netSyncSubject.next(net);
+                }
+                return true;
+              } else {
+                this.netSyncSubject.next(net);
+                return true;
+              }
+            }
           }
         }
       }

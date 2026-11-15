@@ -296,6 +296,48 @@ describe("Group Theory: Rubik's Cube & Cauchy's Theorem Suite", () => {
       expect(reconstructed.orbitValidation?.cosetIndex).toBe(0);
     });
 
+    it('accurately computes 2D Net colors after move F', () => {
+      const stateF = RubikGroupAlgebra.applyMove(initial, 'F');
+      const net = RubikGroupAlgebra.compute2DNet(stateF);
+
+      // F face remains completely green (facelets rotated clockwise)
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          expect(net.F[r][c].color).toBe(FACE_COLORS.F);
+        }
+      }
+
+      // Bottom row of U received the 3 orange stickers from right column of L
+      expect(net.U[2].map(x => x.color)).toEqual([FACE_COLORS.L, FACE_COLORS.L, FACE_COLORS.L]);
+      // Left column of R received the 3 yellow stickers from bottom row of U
+      expect([net.R[0][0].color, net.R[1][0].color, net.R[2][0].color]).toEqual([FACE_COLORS.U, FACE_COLORS.U, FACE_COLORS.U]);
+      // Top row of D received the 3 red stickers from left column of R
+      expect(net.D[0].map(x => x.color)).toEqual([FACE_COLORS.R, FACE_COLORS.R, FACE_COLORS.R]);
+      // Right column of L received the 3 white stickers from top row of D
+      expect([net.L[0][2].color, net.L[1][2].color, net.L[2][2].color]).toEqual([FACE_COLORS.D, FACE_COLORS.D, FACE_COLORS.D]);
+    });
+
+    it('accurately computes 2D Net colors after move R', () => {
+      const stateR = RubikGroupAlgebra.applyMove(initial, 'R');
+      const net = RubikGroupAlgebra.compute2DNet(stateR);
+
+      // R face remains completely red
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          expect(net.R[r][c].color).toBe(FACE_COLORS.R);
+        }
+      }
+
+      // Right col of U received green from right col of F
+      expect([net.U[0][2].color, net.U[1][2].color, net.U[2][2].color]).toEqual([FACE_COLORS.F, FACE_COLORS.F, FACE_COLORS.F]);
+      // Right col of F received white from right col of D
+      expect([net.F[0][2].color, net.F[1][2].color, net.F[2][2].color]).toEqual([FACE_COLORS.D, FACE_COLORS.D, FACE_COLORS.D]);
+      // Right col of D received blue from left col of B (inverted row)
+      expect([net.D[0][2].color, net.D[1][2].color, net.D[2][2].color]).toEqual([FACE_COLORS.B, FACE_COLORS.B, FACE_COLORS.B]);
+      // Left col of B received yellow from right col of U (inverted row)
+      expect([net.B[0][0].color, net.B[1][0].color, net.B[2][0].color]).toEqual([FACE_COLORS.U, FACE_COLORS.U, FACE_COLORS.U]);
+    });
+
     it('accurately reconstructs CubeState from scrambled moves', () => {
       const moves = RubikGroupAlgebra.parseAlgorithm("R U R' U'");
       const scrambled = RubikGroupAlgebra.applyAlgorithm(initial, moves);

@@ -9,7 +9,8 @@ import {
   DisjointCycle,
   Facelet2D,
   Net2DFaces,
-  PieceType
+  PieceType,
+  StandardMove
 } from '../types/cube';
 import { FACE_COLORS, INITIAL_CORNERS, INITIAL_EDGES, INITIAL_CENTERS, RubikGroupAlgebra } from '../math/group-algebra';
 
@@ -77,6 +78,10 @@ export class RubiksCube3D {
     materialIndex: number;
     bodyMesh: THREE.Mesh;
   }) => void;
+  public onSwipeMove?: (move: StandardMove) => void;
+  public enableSwipeToTurn = true;
+  public isPaintMode = false;
+  private swipeTriggered = false;
 
   private resizeObserver: ResizeObserver | null = null;
 
@@ -124,8 +129,11 @@ export class RubiksCube3D {
       this.resizeObserver = new ResizeObserver(() => this.handleResize());
       this.resizeObserver.observe(this.container);
     }
-    this.renderer.domElement.addEventListener('pointerdown', this.handlePointerDown);
-    window.addEventListener('pointerup', this.handlePointerUp);
+    this.renderer.domElement.style.touchAction = 'none';
+    this.renderer.domElement.addEventListener('pointerdown', this.handlePointerDown, { capture: true });
+    window.addEventListener('pointermove', this.handlePointerMove, { capture: true });
+    window.addEventListener('pointerup', this.handlePointerUp, { capture: true });
+    window.addEventListener('pointercancel', this.handlePointerCancel, { capture: true });
 
     this.animate = this.animate.bind(this);
     this.animate();
@@ -608,7 +616,13 @@ export class RubiksCube3D {
               }
             }
             if (bestDot > 0.5) {
-              color = materialColors[bestIdx];
+              const bodyMesh = cubie.mesh.children[0] as THREE.Mesh;
+              if (bodyMesh && Array.isArray(bodyMesh.material) && bodyMesh.material[bestIdx]) {
+                const mat = bodyMesh.material[bestIdx] as THREE.MeshStandardMaterial;
+                color = '#' + mat.color.getHexString();
+              } else {
+                color = materialColors[bestIdx];
+              }
             }
           }
 
@@ -1074,22 +1088,87 @@ export class RubiksCube3D {
     if (event.button !== 0 && event.button !== undefined) return;
     this.pointerDownPos = { x: event.clientX, y: event.clientY };
     this.pointerDownTarget = this.getStickerAtPointer(event.clientX, event.clientY);
+    this.swipeTriggered = false;
+
+    // When swipe-to-turn is active and pointer is pressed on a cube sticker,
+    // intercept the event in the capture phase so OrbitControls never initiates camera rotation,
+    // ensuring the cube remains 100% frozen/motionless while the user swipes the layer
+    if (this.enableSwipeToTurn && !this.isPaintMode && this.pointerDownTarget) {
+      this.controls.enabled = false;
+      event.stopImmediatePropagation();
+    } else {
+      this.controls.enabled = true;
+    }
+  };
+
+  private handlePointerMove = (event: PointerEvent): void => {
+    if (!this.enableSwipeToTurn || this.isPaintMode) return;
+
+    if (this.swipeTriggered) {
+      // Keep stopping propagation while pointer is still dragging after a swipe
+      event.stopImmediatePropagation();
+      return;
+    }
+
+    if (!this.pointerDownTarget) return;
+
+    // Intercept event to prevent OrbitControls from moving camera
+    event.stopImmediatePropagation();
+
+    if (this.isAnimating) return;
+
+    const dx = event.clientX - this.pointerDownPos.x;
+    const dy = event.clientY - this.pointerDownPos.y;
+    const dist = Math.hypot(dx, dy);
+
+    if (dist >= 18) {
+      const move = this.getSwipeMove(
+        this.pointerDownTarget,
+        this.pointerDownPos.x,
+        this.pointerDownPos.y,
+        event.clientX,
+        event.clientY
+      );
+
+      if (move) {
+        this.swipeTriggered = true;
+        this.pointerDownTarget = null;
+        // Keep this.controls.enabled = false until pointerup so camera never jerks
+        if (this.onSwipeMove) {
+          this.onSwipeMove(move);
+        }
+      }
+    }
   };
 
   private handlePointerUp = (event: PointerEvent): void => {
     if (event.button !== 0 && event.button !== undefined) return;
-    const dx = event.clientX - this.pointerDownPos.x;
-    const dy = event.clientY - this.pointerDownPos.y;
-    const dist = Math.sqrt(dx * dx + dy * dy);
 
-    // If pointer was dragged significantly (camera rotation), ignore click
-    if (dist > 18) {
+    if (this.swipeTriggered) {
+      event.stopImmediatePropagation();
+      this.swipeTriggered = false;
       this.pointerDownTarget = null;
+      this.controls.enabled = true;
       return;
     }
 
+    const wasTrackingSticker = !!this.pointerDownTarget;
     const target = this.pointerDownTarget || this.getStickerAtPointer(event.clientX, event.clientY);
     this.pointerDownTarget = null;
+    this.controls.enabled = true;
+
+    if (wasTrackingSticker) {
+      event.stopImmediatePropagation();
+    }
+
+    const dx = event.clientX - this.pointerDownPos.x;
+    const dy = event.clientY - this.pointerDownPos.y;
+    const dist = Math.hypot(dx, dy);
+
+    // If pointer was dragged significantly, ignore click
+    if (dist > 14) {
+      return;
+    }
 
     if (target) {
       if (this.onStickerClick) {
@@ -1100,6 +1179,117 @@ export class RubiksCube3D {
       }
     }
   };
+
+  private handlePointerCancel = (): void => {
+    this.controls.enabled = true;
+    this.pointerDownTarget = null;
+    this.swipeTriggered = false;
+  };
+
+  private getSwipeMove(
+    target: {
+      face: FaceName;
+      row: number;
+      col: number;
+      bodyMesh: THREE.Mesh;
+    },
+    startX: number,
+    startY: number,
+    endX: number,
+    endY: number
+  ): StandardMove | null {
+    const cubieGroup = target.bodyMesh.parent;
+    if (!cubieGroup) return null;
+
+    const cubieInfo = this.cubieMeshes.find((cm) => cm.mesh === cubieGroup);
+    const coord = cubieInfo
+      ? cubieInfo.currentCoord
+      : {
+          x: Math.round(cubieGroup.position.x),
+          y: Math.round(cubieGroup.position.y),
+          z: Math.round(cubieGroup.position.z),
+        };
+
+    const { x, y, z } = coord;
+    const face = target.face;
+
+    // Determine all candidate slice moves that rotate along the surface of this face
+    const candidateMoves: StandardMove[] = [];
+    if (face === 'F' || face === 'B') {
+      // In-plane axes are Y (horizontal layers U, E, D) and X (vertical layers R, M, L)
+      if (y === 1) candidateMoves.push('U', "U'");
+      else if (y === -1) candidateMoves.push('D', "D'");
+      else candidateMoves.push('E', "E'");
+
+      if (x === 1) candidateMoves.push('R', "R'");
+      else if (x === -1) candidateMoves.push('L', "L'");
+      else candidateMoves.push('M', "M'");
+    } else if (face === 'R' || face === 'L') {
+      // In-plane axes are Y (horizontal layers U, E, D) and Z (vertical layers F, S, B)
+      if (y === 1) candidateMoves.push('U', "U'");
+      else if (y === -1) candidateMoves.push('D', "D'");
+      else candidateMoves.push('E', "E'");
+
+      if (z === 1) candidateMoves.push('F', "F'");
+      else if (z === -1) candidateMoves.push('B', "B'");
+      else candidateMoves.push('S', "S'");
+    } else if (face === 'U' || face === 'D') {
+      // In-plane axes are X (vertical layers R, M, L) and Z (horizontal layers F, S, B)
+      if (x === 1) candidateMoves.push('R', "R'");
+      else if (x === -1) candidateMoves.push('L', "L'");
+      else candidateMoves.push('M', "M'");
+
+      if (z === 1) candidateMoves.push('F', "F'");
+      else if (z === -1) candidateMoves.push('B', "B'");
+      else candidateMoves.push('S', "S'");
+    }
+
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    const width = rect.width || 600;
+    const height = rect.height || 500;
+
+    const drag = new THREE.Vector2(endX - startX, endY - startY);
+    if (drag.lengthSq() < 1e-4) return null;
+    drag.normalize();
+
+    const p0 = new THREE.Vector3(x, y, z);
+    const ndc0 = p0.clone().project(this.camera);
+    const s0 = new THREE.Vector2(
+      (ndc0.x * 0.5 + 0.5) * width,
+      (-(ndc0.y * 0.5) + 0.5) * height
+    );
+
+    let bestMove: StandardMove | null = null;
+    let bestDot = -Infinity;
+
+    // Project each candidate move's instantaneous 3D tangent vector onto the 2D screen
+    for (const moveName of candidateMoves) {
+      const { axis, angle } = this.getMoveParameters(moveName);
+      const dt = 0.05 * Math.sign(angle);
+      const q = new THREE.Quaternion().setFromAxisAngle(axis.clone().normalize(), dt);
+      const p1 = p0.clone().applyQuaternion(q);
+
+      const ndc1 = p1.clone().project(this.camera);
+      const s1 = new THREE.Vector2(
+        (ndc1.x * 0.5 + 0.5) * width,
+        (-(ndc1.y * 0.5) + 0.5) * height
+      );
+
+      const moveScreenDir = new THREE.Vector2().subVectors(s1, s0);
+      const len = moveScreenDir.length();
+      if (len < 1e-4) continue;
+      moveScreenDir.normalize();
+
+      const dot = drag.dot(moveScreenDir);
+      if (dot > bestDot) {
+        bestDot = dot;
+        bestMove = moveName;
+      }
+    }
+
+    // Only trigger if swipe is well-aligned with the layer movement
+    return bestDot > 0.25 ? bestMove : null;
+  }
 
   private handleResize = (): void => {
     if (!this.container) return;
@@ -1166,8 +1356,10 @@ export class RubiksCube3D {
       this.resizeObserver = null;
     }
     window.removeEventListener('resize', this.handleResize);
-    this.renderer.domElement.removeEventListener('pointerdown', this.handlePointerDown);
-    window.removeEventListener('pointerup', this.handlePointerUp);
+    this.renderer.domElement.removeEventListener('pointerdown', this.handlePointerDown, { capture: true });
+    window.removeEventListener('pointermove', this.handlePointerMove, { capture: true });
+    window.removeEventListener('pointerup', this.handlePointerUp, { capture: true });
+    window.removeEventListener('pointercancel', this.handlePointerCancel, { capture: true });
     this.controls.dispose();
     this.renderer.dispose();
     if (this.renderer.domElement.parentElement) {

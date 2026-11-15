@@ -1,4 +1,17 @@
-import { Component, ChangeDetectionStrategy, inject, input, output } from '@angular/core';
+import {
+  Component,
+  ChangeDetectionStrategy,
+  inject,
+  input,
+  output,
+  ElementRef,
+  viewChild,
+  signal,
+  AfterViewInit,
+  OnDestroy,
+  effect,
+  NgZone,
+} from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { FaceName, Facelet2D, Net2DFaces, PieceType, StandardMove } from '../../../types/cube';
 import { LanguageService } from '../../../services/language.service';
@@ -12,7 +25,9 @@ import { FACE_COLORS } from '../../../math/group-algebra';
   templateUrl: './cube-2d.component.html',
   styleUrl: './cube-2d.component.css',
 })
-export class Cube2DComponent {
+export class Cube2DComponent implements AfterViewInit, OnDestroy {
+  private readonly elementRef = inject(ElementRef<HTMLElement>);
+  private readonly ngZone = inject(NgZone);
   private languageService = inject(LanguageService);
   readonly language = this.languageService.language;
   readonly t = this.languageService.t;
@@ -28,6 +43,53 @@ export class Cube2DComponent {
 
   pieceClick = output<{ type: PieceType; id: number }>();
   faceMove = output<StandardMove>();
+
+  readonly netGrid = viewChild<ElementRef<HTMLElement>>('netGrid');
+  readonly scale = signal<number>(1);
+  private resizeObserver?: ResizeObserver;
+
+  constructor() {
+    effect(() => {
+      if (this.active()) {
+        requestAnimationFrame(() => this.updateScale());
+      }
+    });
+  }
+
+  ngAfterViewInit(): void {
+    if (typeof ResizeObserver !== 'undefined') {
+      this.resizeObserver = new ResizeObserver(() => {
+        this.updateScale();
+      });
+      this.resizeObserver.observe(this.elementRef.nativeElement);
+    }
+    requestAnimationFrame(() => this.updateScale());
+  }
+
+  ngOnDestroy(): void {
+    this.resizeObserver?.disconnect();
+  }
+
+  private updateScale(): void {
+    const host = this.elementRef.nativeElement;
+    const grid = this.netGrid()?.nativeElement;
+    if (!host || !grid) return;
+
+    const availWidth = Math.max(0, host.clientWidth - 12);
+    const availHeight = Math.max(0, host.clientHeight - 12);
+
+    const contentWidth = grid.offsetWidth || 442;
+    const contentHeight = grid.offsetHeight || 390;
+
+    if (contentWidth > 0 && contentHeight > 0 && availWidth > 0 && availHeight > 0) {
+      const scaleX = availWidth / contentWidth;
+      const scaleY = availHeight / contentHeight;
+      const fittedScale = Math.min(1, Math.min(scaleX, scaleY));
+      this.ngZone.run(() => {
+        this.scale.set(Math.max(0.4, Number(fittedScale.toFixed(3))));
+      });
+    }
+  }
 
   getFaceColor(face: string): string {
     const f = face as FaceName;

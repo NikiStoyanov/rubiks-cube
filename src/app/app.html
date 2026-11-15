@@ -144,7 +144,7 @@
     <section class="canvas-column" [class.home-canvas-column]="activePage() === 'home'"
       [class.tutorial-spotlight]="activePage() === 'tutorial'">
       <!-- 3D WebGL Canvas / 2D Net Container -->
-      <div class="viewport-card" [class.home-viewport]="activePage() === 'home'">
+      <div class="viewport-card" [class.home-viewport]="activePage() === 'home'" [class.mode-2d]="viewMode() === '2d'">
         <!-- Top Control Bar (Unified single row, never collides with instruction text) -->
         <div class="viewport-top-bar">
           <div class="view-mode-pill">

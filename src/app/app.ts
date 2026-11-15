@@ -15,7 +15,7 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { filter } from 'rxjs';
 import { RubiksCube3D } from './3d/CubeRenderer';
 import { FaceName, PieceType, StandardMove, ViewMode } from './types/cube';
-import { FACE_COLORS, FACE_NAMES } from './math/group-algebra';
+import { FACE_COLORS, FACE_NAMES, RubikGroupAlgebra } from './math/group-algebra';
 import { LanguageService } from './services/language.service';
 import { CubeStateService } from './services/cube-state.service';
 import { SoundService } from './services/sound.service';
@@ -120,14 +120,27 @@ export class App implements AfterViewInit {
         if (!url.includes('custom') && this.cubeStateService.is3DPaintMode()) {
           this.cubeStateService.set3DPaintMode(false);
         }
+        if (
+          typeof window !== 'undefined' &&
+          (url.includes('c=') || url.includes('moves=') || url.includes('state='))
+        ) {
+          const loaded = this.cubeStateService.loadStateFromUrl(url);
+          if (loaded) {
+            this.toastService.show(this.t().shareLoadedNotification);
+          }
+        }
         this.updateHighlights();
       });
 
     effect(() => {
       const renderer = this.cubeRenderer();
       const speed = this.animSpeed();
+      const swipe = this.cubeStateService.swipeToTurn();
+      const paint = this.is3DPaintMode();
       if (renderer) {
         renderer.animationSpeed = speed;
+        renderer.enableSwipeToTurn = swipe;
+        renderer.isPaintMode = paint;
       }
       this.activePage();
       this.selectedPieceType();
@@ -167,6 +180,14 @@ export class App implements AfterViewInit {
       try {
         const renderer = new RubiksCube3D(container);
         renderer.animationSpeed = this.cubeStateService.animSpeed();
+        renderer.enableSwipeToTurn = this.cubeStateService.swipeToTurn();
+        renderer.isPaintMode = this.cubeStateService.is3DPaintMode();
+        renderer.onSwipeMove = (move) => {
+          this.ngZone.run(() => {
+            if (this.cubeStateService.is3DPaintMode()) return;
+            this.handleApplyMove(move);
+          });
+        };
         renderer.onPieceClick = (pieceType, pieceId) => {
           this.ngZone.run(() => {
             if (this.activePage() !== 'math') return;
@@ -190,6 +211,21 @@ export class App implements AfterViewInit {
 
         this.ngZone.run(() => {
           this.cubeRenderer.set(renderer);
+          const current = this.cubeStateService.cubeState();
+          if (!RubikGroupAlgebra.isIdentity(current)) {
+            const history = this.cubeStateService.moveHistory();
+            const cleanMoves: StandardMove[] = [];
+            for (const item of history) {
+              cleanMoves.push(...RubikGroupAlgebra.parseAlgorithm(item));
+            }
+            if (cleanMoves.length > 0) {
+              for (const m of cleanMoves) {
+                renderer.applyMoveInstant(m);
+              }
+            } else {
+              renderer.applyCustomState(current);
+            }
+          }
           this.updateHighlights();
         });
       } catch (err) {
@@ -264,7 +300,9 @@ export class App implements AfterViewInit {
       .subscribe((net) => {
         const renderer = this.cubeRenderer();
         if (renderer) {
+          renderer.resetToIdentity();
           renderer.applyNetColors(net);
+          this.updateHighlights();
         }
       });
   }

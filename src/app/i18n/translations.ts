@@ -46,6 +46,8 @@ export interface Translations {
   settingsSpeedFast: string;
   settingsTestMoveBtn: string;
   settingsViewSection: string;
+  swipeToTurnToggle: string;
+  swipeToTurnDesc: string;
   settingsCycleArrowsDesc: string;
   settingsExplodedDesc: string;
   settingsResetDefaults: string;
@@ -500,6 +502,8 @@ export const translations: Record<Language, Translations> = {
     settingsSpeedFast: 'Fast (0.42)',
     settingsTestMoveBtn: 'Test Animation Turn',
     settingsViewSection: '3D View & Visualizations',
+    swipeToTurnToggle: 'Swipe to Rotate Layers',
+    swipeToTurnDesc: 'Drag directly on cube stickers to turn layers; drag empty space to orbit camera',
     settingsCycleArrowsDesc: 'Show 3D permutation cycle arcs on pieces when inspecting groups',
     settingsExplodedDesc: 'Separates cubies outward from the core to inspect the internal mechanism',
     settingsResetDefaults: 'Reset to Defaults',
@@ -942,6 +946,8 @@ export const translations: Record<Language, Translations> = {
     settingsSpeedFast: 'Бързо (0.42)',
     settingsTestMoveBtn: 'Тест завъртане',
     settingsViewSection: '3D Изглед и Визуализации',
+    swipeToTurnToggle: 'Въртене с плъзгане по кубчето',
+    swipeToTurnDesc: 'Плъзгайте директно по стикерите за завъртане на слой; плъзгайте встрани за завъртане на камерата',
     settingsCycleArrowsDesc: 'Показва 3D стрелки на пермутационните цикли върху елементите при изследване',
     settingsExplodedDesc: 'Разглобява елементите навън от ядрото за инспекция на вътрешния механизъм',
     settingsResetDefaults: 'Възстанови по подразбиране',
@@ -979,9 +985,9 @@ export const translations: Record<Language, Translations> = {
     view2D: '2D Разгъвка',
     scrambleBtn: 'Разбъркване',
     identityBtn: 'Идентитет (e)',
-    generatorsHeading: 'Генератори: Четвърт завъртания g ∈ ⟨U, D, F, B, L, R⟩',
+    generatorsHeading: 'Основни завъртания',
     generatorsSub: 'По часовника / Обратно / 180°',
-    sliceHeading: 'Слойни генератори (Слайсове): ⟨M, E, S⟩',
+    sliceHeading: 'Завъртания на средните слоеве',
     fixedCornersTag: 'Фиксирани върхове!',
     explodedView: 'Разглобен изглед',
     animSpeed: 'Скорост на анимацията',

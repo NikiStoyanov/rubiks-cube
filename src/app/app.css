@@ -488,6 +488,24 @@
   }
 }
 
+/* Expanded height when viewing the 2D unfolded net cross */
+.viewport-card.mode-2d {
+  height: 480px;
+  min-height: 440px;
+}
+
+@media (min-width: 640px) {
+  .viewport-card.mode-2d {
+    height: 520px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .viewport-card.mode-2d {
+    height: 540px;
+  }
+}
+
 /* Unified Top Control Bar */
 .viewport-top-bar {
   position: absolute;
@@ -748,9 +766,10 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  padding-top: 3.5rem;
-  padding-bottom: 3rem;
-  overflow: auto;
+  padding-top: 3.75rem;
+  padding-bottom: 0.75rem;
+  box-sizing: border-box;
+  overflow: hidden;
   transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 

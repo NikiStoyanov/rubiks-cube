@@ -25,6 +25,17 @@ export const FACE_COLORS: Record<FaceName, string> = {
 
 export const FACE_NAMES: readonly FaceName[] = ['U', 'D', 'F', 'B', 'L', 'R'];
 
+export const CORNER_ORIENTED_FACES: readonly (readonly FaceName[])[] = [
+  ['U', 'L', 'F'], // 0: UFL
+  ['U', 'F', 'R'], // 1: UFR
+  ['U', 'R', 'B'], // 2: UBR
+  ['U', 'B', 'L'], // 3: UBL
+  ['D', 'F', 'L'], // 4: DFL
+  ['D', 'R', 'F'], // 5: DFR
+  ['D', 'B', 'R'], // 6: DBR
+  ['D', 'L', 'B'], // 7: DBL
+];
+
 export const INITIAL_CORNERS: readonly Omit<CornerPiece, 'pos' | 'orientation'>[] = [
   { id: 0, name: 'UFL', homePos: { x: -1, y: 1, z: 1 }, faces: ['U', 'F', 'L'] },
   { id: 1, name: 'UFR', homePos: { x: 1, y: 1, z: 1 }, faces: ['U', 'F', 'R'] },
@@ -978,12 +989,13 @@ export class RubikGroupAlgebra {
             if (cornerPiece) {
               pieceId = cornerPiece.id;
               name = cornerPiece.name;
-              const slotFaces = INITIAL_CORNERS[cornerPosIdx].faces;
+              const slotFaces = CORNER_ORIENTED_FACES[cornerPosIdx];
+              const pieceFaces = CORNER_ORIENTED_FACES[cornerPiece.id];
               const slotFaceIdx = slotFaces.indexOf(face);
 
               // Twist delta: 0 -> same, 1 -> +1 mod 3, 2 -> +2 mod 3:
               const pieceFaceIdx = (slotFaceIdx - cornerPiece.orientation + 3) % 3;
-              const pieceFaceName = cornerPiece.faces[pieceFaceIdx];
+              const pieceFaceName = pieceFaces[pieceFaceIdx];
               color = FACE_COLORS[pieceFaceName] || FACE_COLORS[face];
             }
 
@@ -1067,21 +1079,21 @@ export class RubikGroupAlgebra {
       }
     }
 
-    // Corner slot definitions: slotId, name, slotFaces [Primary U/D, Secondary, Tertiary], facelet coordinates
+    // Corner slot definitions: slotId, name, slotFaces, facelets ordered by CORNER_ORIENTED_FACES
     const cornerSlots: {
       slotId: number;
       name: string;
-      slotFaces: FaceName[];
+      slotFaces: readonly FaceName[];
       facelets: { face: FaceName; r: number; c: number }[];
     }[] = [
-      { slotId: 0, name: 'UFL', slotFaces: ['U', 'F', 'L'], facelets: [{ face: 'U', r: 2, c: 0 }, { face: 'F', r: 0, c: 0 }, { face: 'L', r: 0, c: 2 }] },
-      { slotId: 1, name: 'UFR', slotFaces: ['U', 'F', 'R'], facelets: [{ face: 'U', r: 2, c: 2 }, { face: 'F', r: 0, c: 2 }, { face: 'R', r: 0, c: 0 }] },
-      { slotId: 2, name: 'UBR', slotFaces: ['U', 'B', 'R'], facelets: [{ face: 'U', r: 0, c: 2 }, { face: 'B', r: 0, c: 0 }, { face: 'R', r: 0, c: 2 }] },
-      { slotId: 3, name: 'UBL', slotFaces: ['U', 'B', 'L'], facelets: [{ face: 'U', r: 0, c: 0 }, { face: 'B', r: 0, c: 2 }, { face: 'L', r: 0, c: 0 }] },
-      { slotId: 4, name: 'DFL', slotFaces: ['D', 'F', 'L'], facelets: [{ face: 'D', r: 0, c: 0 }, { face: 'F', r: 2, c: 0 }, { face: 'L', r: 2, c: 2 }] },
-      { slotId: 5, name: 'DFR', slotFaces: ['D', 'F', 'R'], facelets: [{ face: 'D', r: 0, c: 2 }, { face: 'F', r: 2, c: 2 }, { face: 'R', r: 2, c: 0 }] },
-      { slotId: 6, name: 'DBR', slotFaces: ['D', 'B', 'R'], facelets: [{ face: 'D', r: 2, c: 2 }, { face: 'B', r: 2, c: 0 }, { face: 'R', r: 2, c: 2 }] },
-      { slotId: 7, name: 'DBL', slotFaces: ['D', 'B', 'L'], facelets: [{ face: 'D', r: 2, c: 0 }, { face: 'B', r: 2, c: 2 }, { face: 'L', r: 2, c: 0 }] },
+      { slotId: 0, name: 'UFL', slotFaces: CORNER_ORIENTED_FACES[0], facelets: [{ face: 'U', r: 2, c: 0 }, { face: 'L', r: 0, c: 2 }, { face: 'F', r: 0, c: 0 }] },
+      { slotId: 1, name: 'UFR', slotFaces: CORNER_ORIENTED_FACES[1], facelets: [{ face: 'U', r: 2, c: 2 }, { face: 'F', r: 0, c: 2 }, { face: 'R', r: 0, c: 0 }] },
+      { slotId: 2, name: 'UBR', slotFaces: CORNER_ORIENTED_FACES[2], facelets: [{ face: 'U', r: 0, c: 2 }, { face: 'R', r: 0, c: 2 }, { face: 'B', r: 0, c: 0 }] },
+      { slotId: 3, name: 'UBL', slotFaces: CORNER_ORIENTED_FACES[3], facelets: [{ face: 'U', r: 0, c: 0 }, { face: 'B', r: 0, c: 2 }, { face: 'L', r: 0, c: 0 }] },
+      { slotId: 4, name: 'DFL', slotFaces: CORNER_ORIENTED_FACES[4], facelets: [{ face: 'D', r: 0, c: 0 }, { face: 'F', r: 2, c: 0 }, { face: 'L', r: 2, c: 2 }] },
+      { slotId: 5, name: 'DFR', slotFaces: CORNER_ORIENTED_FACES[5], facelets: [{ face: 'D', r: 0, c: 2 }, { face: 'R', r: 2, c: 0 }, { face: 'F', r: 2, c: 2 }] },
+      { slotId: 6, name: 'DBR', slotFaces: CORNER_ORIENTED_FACES[6], facelets: [{ face: 'D', r: 2, c: 2 }, { face: 'B', r: 2, c: 0 }, { face: 'R', r: 2, c: 2 }] },
+      { slotId: 7, name: 'DBL', slotFaces: CORNER_ORIENTED_FACES[7], facelets: [{ face: 'D', r: 2, c: 0 }, { face: 'L', r: 2, c: 0 }, { face: 'B', r: 2, c: 2 }] },
     ];
 
     // Edge slot definitions: slotId, name, slotFaces [Primary, Secondary], facelet coordinates
@@ -1158,10 +1170,11 @@ export class RubikGroupAlgebra {
       }
       seenCornerIds.add(matched.id);
 
-      // Orientation calculation: primary face is slot.slotFaces[0] (which is U or D)
-      // On this slot face, the facelet color belongs to face f0.
-      const pieceFaceIdx = matched.faces.indexOf(f0);
-      const orientation = (3 - pieceFaceIdx) % 3;
+      // Orientation calculation: primary face of the piece is matched.faces[0] (which is U or D).
+      // Since slot.facelets is in CORNER_ORIENTED_FACES order, the position of the primary color
+      // in pieceFaces directly gives the twist orientation (0, 1, or 2):
+      const primaryFaceIdx = pieceFaces.indexOf(matched.faces[0]);
+      const orientation = primaryFaceIdx >= 0 ? primaryFaceIdx : 0;
 
       reconstructedCorners[matched.id] = {
         id: matched.id,

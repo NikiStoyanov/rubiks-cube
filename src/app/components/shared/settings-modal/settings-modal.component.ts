@@ -288,6 +288,25 @@ import { ViewMode } from '../../../types/cube';
                 </div>
               </div>
 
+              <!-- Swipe to Turn Toggle -->
+              <div class="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-slate-900/60 border border-slate-700/40">
+                <div>
+                  <div class="font-medium text-xs text-slate-200">{{ t().swipeToTurnToggle }}</div>
+                  <div class="text-[0.68rem] text-slate-400">{{ t().swipeToTurnDesc }}</div>
+                </div>
+                <button
+                  type="button"
+                  (click)="toggleSwipeToTurn()"
+                  class="w-11 h-6 rounded-full p-0.5 transition-colors duration-200 ease-in-out shrink-0"
+                  [class]="swipeToTurn() ? 'bg-cyan-500' : 'bg-slate-700'"
+                >
+                  <div
+                    class="w-5 h-5 rounded-full bg-white shadow-md transform transition-transform duration-200 ease-in-out"
+                    [class]="swipeToTurn() ? 'translate-x-5' : 'translate-x-0'"
+                  ></div>
+                </button>
+              </div>
+
               <!-- Cycle Vectors Toggle -->
               <div class="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-slate-900/60 border border-slate-700/40">
                 <div>
@@ -436,6 +455,7 @@ export class SettingsModalComponent {
   readonly animSpeed = this.cubeStateService.animSpeed;
   readonly explodeFactor = this.cubeStateService.explodeFactor;
   readonly showCycleArrows = this.cubeStateService.showCycleArrows;
+  readonly swipeToTurn = this.cubeStateService.swipeToTurn;
   readonly viewMode = this.cubeStateService.viewMode;
   readonly Math = Math;
 
@@ -467,6 +487,10 @@ export class SettingsModalComponent {
 
   toggleCycleArrows(): void {
     this.cubeStateService.setShowCycleArrows(!this.showCycleArrows());
+  }
+
+  toggleSwipeToTurn(): void {
+    this.cubeStateService.setSwipeToTurn(!this.swipeToTurn());
   }
 
   setViewMode(mode: ViewMode): void {
