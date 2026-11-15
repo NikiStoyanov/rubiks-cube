@@ -5,6 +5,7 @@ import {
   DestroyRef,
   ElementRef,
   NgZone,
+  computed,
   effect,
   inject,
   signal,
@@ -92,11 +93,14 @@ export class App implements AfterViewInit {
   readonly isSolvable = this.cubeStateService.isSolvable;
   readonly activePieceName = this.cubeStateService.activePieceName;
 
-  // Modal Visibility Signals
-  readonly isSolveModalOpen = signal<boolean>(false);
-  readonly isShortcutsModalOpen = signal<boolean>(false);
-  readonly isShareModalOpen = signal<boolean>(false);
-  readonly isSettingsModalOpen = signal<boolean>(false);
+  // Active Panel Signal ('solve' | 'share' | 'settings' | 'shortcuts' | null)
+  readonly activePanel = signal<'solve' | 'share' | 'settings' | 'shortcuts' | null>(null);
+
+  // Computed signals for backward compatibility
+  readonly isSolveModalOpen = computed<boolean>(() => this.activePanel() === 'solve');
+  readonly isShortcutsModalOpen = computed<boolean>(() => this.activePanel() === 'shortcuts');
+  readonly isShareModalOpen = computed<boolean>(() => this.activePanel() === 'share');
+  readonly isSettingsModalOpen = computed<boolean>(() => this.activePanel() === 'settings');
 
   constructor() {
     this.router.events
@@ -120,6 +124,7 @@ export class App implements AfterViewInit {
         if (!url.includes('custom') && this.cubeStateService.is3DPaintMode()) {
           this.cubeStateService.set3DPaintMode(false);
         }
+        this.activePanel.set(null);
         if (
           typeof window !== 'undefined' &&
           (url.includes('c=') || url.includes('moves=') || url.includes('state='))
@@ -464,11 +469,11 @@ export class App implements AfterViewInit {
   }
 
   openSolveModal(): void {
-    this.isSolveModalOpen.set(true);
+    this.activePanel.update((p) => (p === 'solve' ? null : 'solve'));
   }
 
   closeSolveModal(): void {
-    this.isSolveModalOpen.set(false);
+    if (this.activePanel() === 'solve') this.activePanel.set(null);
   }
 
   toggleSound(): void {
@@ -476,40 +481,43 @@ export class App implements AfterViewInit {
   }
 
   openShortcutsModal(): void {
-    this.isShortcutsModalOpen.set(true);
+    this.activePanel.update((p) => (p === 'shortcuts' ? null : 'shortcuts'));
   }
 
   closeShortcutsModal(): void {
-    this.isShortcutsModalOpen.set(false);
+    if (this.activePanel() === 'shortcuts') this.activePanel.set(null);
   }
 
   toggleShortcutsModal(): void {
-    this.isShortcutsModalOpen.update((v) => !v);
+    this.activePanel.update((p) => (p === 'shortcuts' ? null : 'shortcuts'));
   }
 
   openShareModal(): void {
-    this.isShareModalOpen.set(true);
+    this.activePanel.update((p) => (p === 'share' ? null : 'share'));
   }
 
   closeShareModal(): void {
-    this.isShareModalOpen.set(false);
+    if (this.activePanel() === 'share') this.activePanel.set(null);
   }
 
   openSettingsModal(): void {
-    this.isSettingsModalOpen.set(true);
+    this.activePanel.update((p) => (p === 'settings' ? null : 'settings'));
   }
 
   closeSettingsModal(): void {
-    this.isSettingsModalOpen.set(false);
+    if (this.activePanel() === 'settings') this.activePanel.set(null);
   }
 
   toggleSettingsModal(): void {
-    this.isSettingsModalOpen.update((v) => !v);
+    this.activePanel.update((p) => (p === 'settings' ? null : 'settings'));
+  }
+
+  closeActivePanel(): void {
+    this.activePanel.set(null);
   }
 
   openShortcutsFromSettings(): void {
-    this.closeSettingsModal();
-    this.openShortcutsModal();
+    this.activePanel.set('shortcuts');
   }
 
   handleTestMove(): void {
@@ -534,20 +542,8 @@ export class App implements AfterViewInit {
     }
 
     if (event.key === 'Escape') {
-      if (this.isSettingsModalOpen()) {
-        this.closeSettingsModal();
-        return;
-      }
-      if (this.isShareModalOpen()) {
-        this.closeShareModal();
-        return;
-      }
-      if (this.isShortcutsModalOpen()) {
-        this.closeShortcutsModal();
-        return;
-      }
-      if (this.isSolveModalOpen()) {
-        this.closeSolveModal();
+      if (this.activePanel()) {
+        this.closeActivePanel();
         return;
       }
     }

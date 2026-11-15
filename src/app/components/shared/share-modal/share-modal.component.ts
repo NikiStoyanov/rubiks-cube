@@ -19,15 +19,10 @@ import { RubikGroupAlgebra } from '../../../math/group-algebra';
   template: `
     @if (isOpen()) {
       <div
-        class="fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-fade-in"
-        (click)="close.emit()"
+        class="w-full bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl p-6 overflow-hidden flex flex-col gap-4 animate-fade-in"
       >
-        <div
-          class="relative w-full max-w-lg bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl p-6 overflow-hidden flex flex-col gap-4"
-          (click)="$event.stopPropagation()"
-        >
-          <!-- Header -->
-          <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <!-- Header -->
+        <div class="flex items-center justify-between pb-3 border-b border-slate-800">
             <div class="flex items-center gap-2.5">
               <div
                 class="w-8 h-8 rounded-lg bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400"
@@ -226,8 +221,7 @@ import { RubikGroupAlgebra } from '../../../math/group-algebra';
             }
           </div>
         </div>
-      </div>
-    }
+      }
   `,
 })
 export class ShareModalComponent {

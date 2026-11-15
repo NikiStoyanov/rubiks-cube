@@ -18,15 +18,10 @@ import { ViewMode } from '../../../types/cube';
   template: `
     @if (isOpen()) {
       <div
-        class="fixed inset-0 z-[1000] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-fade-in"
-        (click)="close.emit()"
+        class="w-full bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden flex flex-col animate-fade-in"
       >
-        <div
-          class="relative w-full max-w-xl max-h-[92vh] bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden flex flex-col"
-          (click)="$event.stopPropagation()"
-        >
-          <!-- Modal Header -->
-          <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800 bg-slate-900/90 shrink-0">
+        <!-- Modal Header -->
+        <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800 bg-slate-900/90 shrink-0">
             <div class="flex items-center gap-3">
               <div
                 class="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-500/35 flex items-center justify-center text-cyan-400 shadow-sm shadow-cyan-500/20"
@@ -425,8 +420,7 @@ import { ViewMode } from '../../../types/cube';
             </button>
           </div>
         </div>
-      </div>
-    }
+      }
   `,
   styles: `
     .custom-scrollbar::-webkit-scrollbar {

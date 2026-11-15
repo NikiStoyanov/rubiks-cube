@@ -1,8 +1,7 @@
 @if (isOpen()) {
-  <div class="solve-modal-backdrop animate-fade-in" (click)="onClose()">
-    <div class="solve-modal-card" (click)="$event.stopPropagation()">
-      <!-- Modal Top Bar -->
-      <div class="solve-modal-header">
+  <div class="solve-modal-card animate-fade-in">
+    <!-- Modal Top Bar -->
+    <div class="solve-modal-header">
         <div class="solve-modal-header-left">
           <span class="solve-modal-badge">
             <svg class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -200,6 +199,5 @@
         }
       }
     </div>
-  </div>
-}
+  }
 
