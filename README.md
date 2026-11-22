@@ -45,3 +45,23 @@ The output artifacts will be in `dist/rubik-angular/browser`.
 ### 3. Bilingual Support (EN 🇬🇧 / BG 🇧🇬)
 - 1-click instantaneous language switching between English and Bulgarian via `LanguageService`.
 - Persistent language preference stored in `localStorage`.
+
+---
+
+## 🔄 CI / CD Pipelines (GitHub Actions)
+
+The project includes production-ready Continuous Integration and Continuous Deployment workflows under `.github/workflows/`:
+
+| Workflow | Trigger | Description |
+| :--- | :--- | :--- |
+| **[CI (Test & Build)](.github/workflows/ci.yml)** | `push`, `pull_request`, `workflow_dispatch` | Checks out code, sets up Node.js 22, installs dependencies (`npm ci`), runs all 84 headless unit tests (`npm run test:ci`), and builds production bundle (`npm run build`). |
+| **[CD (Deploy to Production)](.github/workflows/deploy.yml)** | `push` on `main`/`master`, `workflow_dispatch` | Automatically builds and deploys to **Firebase Hosting** (`rubik-nikolay`) and **GitHub Pages**. |
+| **[PR Preview](.github/workflows/firebase-preview.yml)** | `pull_request` on `main`/`master` | Builds and deploys a live preview channel on Firebase Hosting with an automated PR comment link. |
+
+### 🔐 Firebase Secret Configuration
+To enable Firebase Hosting deployment from GitHub Actions:
+1. In Firebase Console / Google Cloud, generate a service account key with the **Firebase Hosting Admin** role.
+2. In GitHub repository: `Settings` → `Secrets and variables` → `Actions` → `New repository secret`.
+3. Name: `FIREBASE_SERVICE_ACCOUNT_RUBIK_NIKOLAY`
+4. Value: Paste the JSON contents of the downloaded service account key.
+

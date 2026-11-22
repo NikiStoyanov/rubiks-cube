@@ -104,14 +104,29 @@
                   <h4 class="stage-detail-title">
                     {{ language() === 'bg' ? currStage.nameBg : currStage.nameEn }}
                   </h4>
-                  <p class="stage-detail-goal">
-                    <strong>{{ t().solveModalGoalPrefix }} </strong>
-                    {{ language() === 'bg' ? currStage.goalBg : currStage.goalEn }}
-                  </p>
                 </div>
                 <a routerLink="/tutorial" (click)="onClose()" class="btn-stage-academy-link">
                   📖 {{ t().solveModalAcademyLink }}
                 </a>
+              </div>
+
+              <!-- Stage Goal & Target Visual Diagram on the right -->
+              <div class="stage-goal-visual-row">
+                <div class="stage-goal-info">
+                  <p class="stage-detail-goal">
+                    <strong>{{ t().solveModalGoalPrefix }} </strong>
+                    {{ language() === 'bg' ? currStage.goalBg : currStage.goalEn }}
+                  </p>
+                  <div class="stage-hint-text">
+                    💡 {{ language() === 'bg' ? currStage.explanationBg : currStage.explanationEn }}
+                  </div>
+                </div>
+                <app-cube-step-visual
+                  [stepId]="currStage.stageId"
+                  mode="goal"
+                  size="sm"
+                  [label]="t().visualTargetTitle"
+                />
               </div>
 
               <!-- Sequence of moves -->
@@ -138,11 +153,68 @@
                     }
                   </div>
                 }
-
-                <div class="stage-hint-text">
-                  💡 {{ language() === 'bg' ? currStage.explanationBg : currStage.explanationEn }}
-                </div>
               </div>
+
+              <!-- Detailed Stage Guide & Case Distinctions -->
+              @if (activeTutorialStep(); as tutStep) {
+                <div class="solve-guide-accordion">
+                  <button type="button" class="solve-guide-toggle" (click)="toggleStageGuide()">
+                    <span>{{ showStageGuide() ? '▼' : '▶' }}</span>
+                    <span>📘 {{ t().tutorialGuideTitle }} &amp; {{ t().tutorialCaseCompareTitle }}</span>
+                  </button>
+
+                  @if (showStageGuide()) {
+                    <div class="solve-guide-body">
+                      @if ((language() === 'bg' ? tutStep.detailedGuideBg : tutStep.detailedGuide); as stepsList) {
+                        <ol class="solve-guide-list">
+                          @for (g of stepsList; track $index; let gIdx = $index) {
+                            <li class="solve-guide-item">
+                              <span class="solve-guide-num">{{ gIdx + 1 }}</span>
+                              <span>{{ g }}</span>
+                            </li>
+                          }
+                        </ol>
+                      }
+
+                      @if (tutStep.cases.length > 0) {
+                        <div class="solve-cases-grid">
+                          @for (c of tutStep.cases; track c.id; let cIdx = $index) {
+                            <div class="solve-case-mini-card">
+                              <div class="solve-case-top">
+                                <span class="solve-case-badge">
+                                  {{ language() === 'bg' ? (c.badgeBg || ('Случай ' + (cIdx + 1))) : (c.badge || ('Case ' + (cIdx + 1))) }}
+                                </span>
+                                @if (c.algorithm) {
+                                  <span class="solve-case-algo">{{ c.algorithm }}</span>
+                                } @else {
+                                  <span class="solve-case-algo is-done">✓ {{ t().tutorialNoMovesBadge }}</span>
+                                }
+                              </div>
+                              <div class="solve-case-body">
+                                <app-cube-step-visual
+                                  [stepId]="tutStep.id"
+                                  [caseId]="c.id"
+                                  mode="case"
+                                  size="sm"
+                                />
+                                <div class="solve-case-text">
+                                  <div class="solve-case-title">{{ language() === 'bg' ? c.nameBg : c.name }}</div>
+                                  @if (c.whenBg || c.when) {
+                                    <div class="solve-case-when">
+                                      <strong>{{ t().tutorialWhenToUse }}</strong>
+                                      {{ language() === 'bg' ? c.whenBg : c.when }}
+                                    </div>
+                                  }
+                                </div>
+                              </div>
+                            </div>
+                          }
+                        </div>
+                      }
+                    </div>
+                  }
+                </div>
+              }
 
               <!-- Playback Controllers -->
               <div class="solve-modal-controls">

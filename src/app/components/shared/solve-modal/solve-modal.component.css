@@ -281,6 +281,22 @@
   color: #38bdf8;
 }
 
+.stage-goal-visual-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.stage-goal-info {
+  flex: 1;
+  min-width: 190px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
 .btn-stage-academy-link {
   display: inline-flex;
   align-items: center;
@@ -467,5 +483,153 @@
   background: #38bdf8;
   color: #0f172a;
   border-color: #38bdf8;
+}
+
+/* Detailed Guide & Case Breakdown inside Solve Panel */
+.solve-guide-accordion {
+  background: rgba(2, 6, 23, 0.55);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: var(--radius-md);
+  padding: 0.6rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.solve-guide-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: #38bdf8;
+  font-size: 0.725rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  text-align: left;
+}
+
+.solve-guide-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.solve-guide-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.solve-guide-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  font-size: 0.725rem;
+  color: #cbd5e1;
+  line-height: 1.4;
+}
+
+.solve-guide-num {
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 9999px;
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  color: #38bdf8;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+}
+
+.solve-cases-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.45rem;
+}
+
+.solve-case-mini-card {
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(71, 85, 105, 0.55);
+  border-radius: 0.6rem;
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.solve-case-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+}
+
+.solve-case-badge {
+  font-size: 0.6rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  padding: 0.1rem 0.4rem;
+  border-radius: 9999px;
+  background: rgba(99, 102, 241, 0.18);
+  color: #a5b4fc;
+  border: 1px solid rgba(99, 102, 241, 0.35);
+}
+
+.solve-case-algo {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 800;
+  color: #fbbf24;
+  background: rgba(245, 158, 11, 0.12);
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.3rem;
+}
+
+.solve-case-algo.is-done {
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.12);
+}
+
+.solve-case-body {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.solve-case-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.solve-case-title {
+  font-size: 0.725rem;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.solve-case-when {
+  font-size: 0.675rem;
+  color: #94a3b8;
+  line-height: 1.3;
+}
+
+.solve-case-when strong {
+  color: #38bdf8;
 }
 

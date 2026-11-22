@@ -277,4 +277,20 @@ describe('CubeStateService (Reactive Signals & Separation of Concerns)', () => {
     expect(loaded).toBe(true);
     expect(service.customNet().U[0][0].color).toBe(FACE_COLORS.F);
   });
+
+  it('keeps customNet and cubeState synchronized on moves, scrambles, and valid custom nets', () => {
+    service.reset();
+    service.applyAlgorithm("R U F'");
+    expect(service.customNet()).toEqual(service.net2DFaces());
+
+    service.scramble(10);
+    expect(service.customNet()).toEqual(service.net2DFaces());
+
+    // Valid custom net (twisted corner) syncs cubeState so validator & other pages see it
+    const twisted = RubikGroupAlgebra.simulateCornerTwist(RubikGroupAlgebra.createIdentityState(), 0, 1);
+    const twistedNet = RubikGroupAlgebra.compute2DNet(twisted);
+    service.setCustomNet(twistedNet);
+    expect(service.orbitValidation().isValidOrbit).toBe(false);
+    expect(service.orbitValidation().isCornerTwistValid).toBe(false);
+  });
 });

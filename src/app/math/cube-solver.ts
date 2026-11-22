@@ -121,24 +121,24 @@ export class CubeSolver {
       allMoves.push(...stage4.moves);
     }
 
-    // Stage 5: Orient Yellow Corners (All corners on U face have yellow pointing Up)
-    const stage5 = this.solveStage5OrientCorners(state);
+    // Stage 5: Align Yellow Cross Edges (R U R' U R U2 R' U)
+    const stage5 = this.solveStage5AlignEdges(state);
     if (stage5.moves.length > 0) {
       state = stage5.stateAfter;
       stages.push(stage5);
       allMoves.push(...stage5.moves);
     }
 
-    // Stage 6: Permute Yellow Corners (A-Perm / Headlights)
-    const stage6 = this.solveStage6PermuteCorners(state);
+    // Stage 6: Position Yellow Corners (Niklas: U R U' L' U R' U' L)
+    const stage6 = this.solveStage6PositionCorners(state);
     if (stage6.moves.length > 0) {
       state = stage6.stateAfter;
       stages.push(stage6);
       allMoves.push(...stage6.moves);
     }
 
-    // Stage 7: Permute Last Layer Edges (U-Perm / Final solve)
-    const stage7 = this.solveStage7PermuteEdges(state);
+    // Stage 7: Orient Yellow Corners / Final Solve (R' D' R D)
+    const stage7 = this.solveStage7OrientCorners(state);
     if (stage7.moves.length > 0) {
       state = stage7.stateAfter;
       stages.push(stage7);
@@ -194,8 +194,8 @@ export class CubeSolver {
       moves: this.compressMoves(moves),
       algoString: this.compressMoves(moves).join(' '),
       stateAfter: state,
-      explanationBg: 'Поставя 4-те бели ръба около белия център отдолу, запазвайки правилната ориентация.',
-      explanationEn: 'Positions all 4 white edges around the bottom white center with correct orientations.',
+      explanationBg: 'Поставя 4-те бели ръба около долния бял център (D), като подравнява страничния цвят на всеки ръб със съседния страничен център (Зелен, Червен, Син, Оранжев).',
+      explanationEn: 'Places the 4 white edges around the bottom white center (D), matching each lateral color with its adjacent side center (Green, Red, Blue, Orange).',
     };
   }
 
@@ -300,8 +300,8 @@ export class CubeSolver {
       moves: this.compressMoves(moves),
       algoString: this.compressMoves(moves).join(' '),
       stateAfter: state,
-      explanationBg: 'Използва десни/леви тригери [R, U] за вмъкване на белите върхове в основата.',
-      explanationEn: 'Applies triggers [R, U] to slot corners into the bottom layer.',
+      explanationBg: 'Използва десни/леви тригери [R, U], за да вмъкне 4-те бели ъгъла с бяло надолу — завършва изцяло бялата основа и първия долен пръстен, без да разваля белия кръст.',
+      explanationEn: 'Applies [R, U] corner triggers to insert all 4 white corners with white facing down, completing the white base and first layer without breaking the cross.',
     };
   }
 
@@ -379,8 +379,8 @@ export class CubeSolver {
       moves: this.compressMoves(moves),
       algoString: this.compressMoves(moves).join(' '),
       stateAfter: state,
-      explanationBg: 'Вмъква нежълтите ръбове от горния слой в средните слотове чрез конюгирани комутатори.',
-      explanationEn: 'Slots non-yellow edges from top layer into equatorial slots.',
+      explanationBg: 'Вмъква 4-те нежълти ръба от горния слой в средния пояс (надясно или наляво в зависимост от горния цвят), завършвайки долните два слоя (F2L) непокътнати.',
+      explanationEn: 'Slots the 4 non-yellow equatorial edges from the top layer to the right or left middle slots, completing the bottom two layers (F2L).',
     };
   }
 
@@ -510,109 +510,105 @@ export class CubeSolver {
       moves: this.compressMoves(moves),
       algoString: this.compressMoves(moves).join(' '),
       stateAfter: state,
-      explanationBg: 'Конюгира десния тригер чрез F R U R\' U\' F\', обръщайки точно 2 ръба без разваляне на F2L.',
-      explanationEn: 'Applies F · [R, U] · F⁻¹ to orient top edges without disturbing solved layers.',
+      explanationBg: 'Прилага F R U R\' U\' F\' според формата горе (Точка → L-форма на 9 и 12 ч. → Хоризонтална линия), за да образува горния жълт кръст без разваляне на първите два слоя.',
+      explanationEn: 'Applies F R U R\' U\' F\' according to top pattern (Dot → 9 & 12 o\'clock L-shape → Horizontal line) to form the top yellow cross preserving F2L.',
     };
   }
 
   // =========================================================
-  // STAGE 5: ORIENT YELLOW CORNERS (Sune: R U R' U R U2 R')
+  // STAGE 5: ALIGN YELLOW CROSS EDGES (R U R' U R U2 R' U)
   // =========================================================
-  private static solveStage5OrientCorners(initialState: CubeState): SolverStage {
+  private static solveStage5AlignEdges(initialState: CubeState): SolverStage {
     let state = RubikGroupAlgebra.cloneState(initialState);
     const moves: StandardMove[] = [];
-    const sune = RubikGroupAlgebra.parseAlgorithm("R U R' U R U2 R'");
+    const sune = RubikGroupAlgebra.parseAlgorithm("R U R' U R U2 R' U");
+    const sunePlain = RubikGroupAlgebra.parseAlgorithm("R U R' U R U2 R'");
     const uTurns: (StandardMove | null)[] = [null, 'U', 'U2', "U'"];
 
-    const isAllOriented = (st: CubeState): boolean => {
-      return [0, 1, 2, 3].every((pos) => {
-        const c = st.corners.find((x) => x.pos === pos)!;
-        return c.orientation === 0;
+    const isAllEdgesAligned = (st: CubeState): boolean => {
+      return [0, 1, 2, 3].every((id) => {
+        const e = st.edges.find((x) => x.id === id)!;
+        return e.pos === id && e.orientation === 0;
       });
     };
 
-    if (isAllOriented(state)) {
-      return {
-        stageNumber: 5,
-        stageId: 'orient_corners_sune',
-        nameBg: 'Стъпка 5: Ориентиране на Жълтите Върхове (Sune)',
-        nameEn: 'Step 5: Orient Yellow Corners (Sune)',
-        goalBg: 'Завъртане на 4-те горни върха, така че цялата горна страна да стане плътно жълта.',
-        goalEn: 'Twist the top 4 corners until the entire top face is solid yellow.',
-        moves: [],
-        algoString: '',
-        stateAfter: state,
-        explanationBg: 'Всички жълти върхове са вече правилно ориентирани с жълто нагоре!',
-        explanationEn: 'All yellow corners are already oriented upward!',
-      };
-    }
-
-    // Try 1, 2, or 3 Sunes with AUF in between
-    let solutionMoves: StandardMove[] | null = null;
-
-    // Depth 1: ut1 + Sune
-    for (const ut1 of uTurns) {
-      if (solutionMoves) break;
-      let s = state;
-      if (ut1) s = RubikGroupAlgebra.applyMove(s, ut1);
-      for (const m of sune) s = RubikGroupAlgebra.applyMove(s, m);
-      if (isAllOriented(s)) {
-        solutionMoves = ut1 ? [ut1, ...sune] : [...sune];
-        break;
+    // Check if a simple U rotation already aligns all 4 edges
+    for (const ut of uTurns) {
+      let st = state;
+      if (ut) st = RubikGroupAlgebra.applyMove(st, ut);
+      if (isAllEdgesAligned(st)) {
+        if (ut) {
+          state = RubikGroupAlgebra.applyMove(state, ut);
+          moves.push(ut);
+        }
+        return {
+          stageNumber: 5,
+          stageId: 'align_yellow_edges',
+          nameBg: 'Стъпка 5: Напасване на Жълтите Ръбове',
+          nameEn: 'Step 5: Align Yellow Cross Edges',
+          goalBg: 'Съвпадане на страничните цветове на 4-те жълти ръба с техните центрове.',
+          goalEn: 'Match side colors of the 4 yellow cross edges with adjacent centers.',
+          moves: this.compressMoves(moves),
+          algoString: this.compressMoves(moves).join(' '),
+          stateAfter: state,
+          explanationBg: 'Ръбовете на жълтия кръст вече съвпадат със страничните центрове!',
+          explanationEn: 'Yellow cross edges already match their adjacent centers!',
+        };
       }
     }
 
-    // Depth 2: ut1 + Sune + ut2 + Sune
-    if (!solutionMoves) {
-      for (const ut1 of uTurns) {
-        if (solutionMoves) break;
-        let s1 = state;
-        if (ut1) s1 = RubikGroupAlgebra.applyMove(s1, ut1);
-        for (const m of sune) s1 = RubikGroupAlgebra.applyMove(s1, m);
+    const algos = [sune, sunePlain];
+    let solutionMoves: StandardMove[] | null = null;
 
+    // Depth 1: ut1 + Sune + ut2
+    for (const ut1 of uTurns) {
+      if (solutionMoves) break;
+      for (const algo of algos) {
+        if (solutionMoves) break;
         for (const ut2 of uTurns) {
-          let s2 = s1;
-          if (ut2) s2 = RubikGroupAlgebra.applyMove(s2, ut2);
-          for (const m of sune) s2 = RubikGroupAlgebra.applyMove(s2, m);
-          if (isAllOriented(s2)) {
+          let st = state;
+          if (ut1) st = RubikGroupAlgebra.applyMove(st, ut1);
+          for (const m of algo) st = RubikGroupAlgebra.applyMove(st, m);
+          if (ut2) st = RubikGroupAlgebra.applyMove(st, ut2);
+
+          if (isAllEdgesAligned(st)) {
             solutionMoves = [];
             if (ut1) solutionMoves.push(ut1);
-            solutionMoves.push(...sune);
+            solutionMoves.push(...algo);
             if (ut2) solutionMoves.push(ut2);
-            solutionMoves.push(...sune);
             break;
           }
         }
       }
     }
 
-    // Depth 3: ut1 + Sune + ut2 + Sune + ut3 + Sune
+    // Depth 2: ut1 + algo1 + ut2 + algo2 + ut3 (for opposite edge swaps or 3-cycles)
     if (!solutionMoves) {
-      for (const ut1 of uTurns) {
-        if (solutionMoves) break;
-        let s1 = state;
-        if (ut1) s1 = RubikGroupAlgebra.applyMove(s1, ut1);
-        for (const m of sune) s1 = RubikGroupAlgebra.applyMove(s1, m);
-
-        for (const ut2 of uTurns) {
-          if (solutionMoves) break;
-          let s2 = s1;
-          if (ut2) s2 = RubikGroupAlgebra.applyMove(s2, ut2);
-          for (const m of sune) s2 = RubikGroupAlgebra.applyMove(s2, m);
-
-          for (const ut3 of uTurns) {
-            let s3 = s2;
-            if (ut3) s3 = RubikGroupAlgebra.applyMove(s3, ut3);
-            for (const m of sune) s3 = RubikGroupAlgebra.applyMove(s3, m);
-            if (isAllOriented(s3)) {
-              solutionMoves = [];
-              if (ut1) solutionMoves.push(ut1);
-              solutionMoves.push(...sune);
-              if (ut2) solutionMoves.push(ut2);
-              solutionMoves.push(...sune);
-              if (ut3) solutionMoves.push(ut3);
-              solutionMoves.push(...sune);
-              break;
+      outer: for (const ut1 of uTurns) {
+        let st1 = state;
+        if (ut1) st1 = RubikGroupAlgebra.applyMove(st1, ut1);
+        for (const algo1 of algos) {
+          let stA = st1;
+          for (const m of algo1) stA = RubikGroupAlgebra.applyMove(stA, m);
+          for (const ut2 of uTurns) {
+            let st2 = stA;
+            if (ut2) st2 = RubikGroupAlgebra.applyMove(st2, ut2);
+            for (const algo2 of algos) {
+              let stB = st2;
+              for (const m of algo2) stB = RubikGroupAlgebra.applyMove(stB, m);
+              for (const ut3 of uTurns) {
+                let st3 = stB;
+                if (ut3) st3 = RubikGroupAlgebra.applyMove(st3, ut3);
+                if (isAllEdgesAligned(st3)) {
+                  solutionMoves = [];
+                  if (ut1) solutionMoves.push(ut1);
+                  solutionMoves.push(...algo1);
+                  if (ut2) solutionMoves.push(ut2);
+                  solutionMoves.push(...algo2);
+                  if (ut3) solutionMoves.push(ut3);
+                  break outer;
+                }
+              }
             }
           }
         }
@@ -628,155 +624,157 @@ export class CubeSolver {
 
     return {
       stageNumber: 5,
-      stageId: 'orient_corners_sune',
-      nameBg: 'Стъпка 5: Ориентиране на Жълтите Върхове (Sune)',
-      nameEn: 'Step 5: Orient Yellow Corners (Sune)',
-      goalBg: 'Завъртане на 4-те горни върха, така че цялата горна страна да стане плътно жълта.',
-      goalEn: 'Twist the top 4 corners until the entire top face is solid yellow.',
+      stageId: 'align_yellow_edges',
+      nameBg: 'Стъпка 5: Напасване на Жълтите Ръбове',
+      nameEn: 'Step 5: Align Yellow Cross Edges',
+      goalBg: 'Съвпадане на страничните цветове на 4-те жълти ръба с техните центрове.',
+      goalEn: 'Match side colors of the 4 yellow cross edges with adjacent centers.',
       moves: this.compressMoves(moves),
       algoString: this.compressMoves(moves).join(' '),
       stateAfter: state,
-      explanationBg: 'Алгоритъмът Sune (ред 3) завърта три върха с (+1, +1, +1), спазвайки инварианта за усукване.',
-      explanationEn: 'Applies Sune transformation to orient all yellow corners up.',
+      explanationBg: 'Подравнява страничните цветове на жълтия кръст (чрез U и R U R\' U R U2 R\' U), разменяйки съседни или срещуположни ръбове, докато и четирите съвпаднат с центровете под тях.',
+      explanationEn: 'Aligns lateral colors of the yellow cross edges (via U turns and R U R\' U R U2 R\' U), swapping adjacent or opposite edges until all 4 match their side centers.',
     };
   }
 
   // =========================================================
-  // STAGE 6: PERMUTE LAST LAYER CORNERS (T-Perm / Headlights)
+  // STAGE 6: POSITION YELLOW CORNERS (Niklas: U R U' L' U R' U' L)
   // =========================================================
-  private static solveStage6PermuteCorners(initialState: CubeState): SolverStage {
+  private static solveStage6PositionCorners(initialState: CubeState): SolverStage {
     let state = RubikGroupAlgebra.cloneState(initialState);
     const moves: StandardMove[] = [];
-    const tPerm = RubikGroupAlgebra.parseAlgorithm("R U R' U' R' F R2 U' R' U' R U R' F'");
-    const uTurns: (StandardMove | null)[] = [null, 'U', 'U2', "U'"];
+    const niklasCW = RubikGroupAlgebra.parseAlgorithm("U R U' L' U R' U' L");
+    const niklasCCW = RubikGroupAlgebra.parseAlgorithm("L' U R U' L U R'");
+    const algos = [niklasCW, niklasCCW];
+    const uConjugates: { fwd: StandardMove | null; rev: StandardMove | null }[] = [
+      { fwd: null, rev: null },
+      { fwd: 'U', rev: "U'" },
+      { fwd: 'U2', rev: 'U2' },
+      { fwd: "U'", rev: 'U' },
+    ];
 
-    // Check if corners are already solved or can be solved by a U rotation
-    const tryFindCornerAlignment = (st: CubeState): StandardMove | null | 'already_aligned' => {
-      for (const ut of uTurns) {
-        let testSt = st;
-        if (ut) testSt = RubikGroupAlgebra.applyMove(testSt, ut);
-        const cornersOk = [0, 1, 2, 3].every((id) => {
-          const c = testSt.corners.find((x) => x.id === id)!;
-          return c.pos === id && c.orientation === 0;
-        });
-        if (cornersOk) {
-          return ut ?? 'already_aligned';
-        }
-      }
-      return null;
+    const isAllCornersPositioned = (st: CubeState): boolean => {
+      return [0, 1, 2, 3].every((id) => {
+        const c = st.corners.find((x) => x.id === id)!;
+        return c.pos === id;
+      });
     };
 
-    const initialAlign = tryFindCornerAlignment(state);
-    if (initialAlign === 'already_aligned') {
-      // Do nothing, corners are already 100% placed and oriented!
-    } else if (initialAlign !== null) {
-      state = RubikGroupAlgebra.applyMove(state, initialAlign);
-      moves.push(initialAlign);
-    } else {
-      // Try 1 T-Perm with AUF
-      let solved = false;
-      for (const ut1 of uTurns) {
-        if (solved) break;
-        let s1 = state;
-        if (ut1) s1 = RubikGroupAlgebra.applyMove(s1, ut1);
-        for (const m of tPerm) s1 = RubikGroupAlgebra.applyMove(s1, m);
+    if (isAllCornersPositioned(state)) {
+      return {
+        stageNumber: 6,
+        stageId: 'position_yellow_corners',
+        nameBg: 'Стъпка 6: Позициониране на Жълтите Върхове',
+        nameEn: 'Step 6: Position Yellow Corners',
+        goalBg: 'Поставяне на 4-те жълти върха на съответните им места (независимо от ориентацията).',
+        goalEn: 'Put the 4 yellow corners into their correct slots (regardless of orientation).',
+        moves: [],
+        algoString: '',
+        stateAfter: state,
+        explanationBg: 'Всички жълти върхове са вече на правилните си позиции!',
+        explanationEn: 'All yellow corners are already in their correct home slots!',
+      };
+    }
 
-        const align = tryFindCornerAlignment(s1);
-        if (align !== null) {
-          if (ut1) {
-            state = RubikGroupAlgebra.applyMove(state, ut1);
-            moves.push(ut1);
-          }
-          for (const m of tPerm) {
-            state = RubikGroupAlgebra.applyMove(state, m);
-            moves.push(m);
-          }
-          if (align !== 'already_aligned') {
-            state = RubikGroupAlgebra.applyMove(state, align);
-            moves.push(align);
-          }
-          solved = true;
+    let solutionMoves: StandardMove[] | null = null;
+
+    // Depth 1: fwd + algo + rev
+    for (const conj of uConjugates) {
+      if (solutionMoves) break;
+      for (const algo of algos) {
+        let st = state;
+        if (conj.fwd) st = RubikGroupAlgebra.applyMove(st, conj.fwd);
+        for (const m of algo) st = RubikGroupAlgebra.applyMove(st, m);
+        if (conj.rev) st = RubikGroupAlgebra.applyMove(st, conj.rev);
+
+        if (isAllCornersPositioned(st)) {
+          solutionMoves = [];
+          if (conj.fwd) solutionMoves.push(conj.fwd);
+          solutionMoves.push(...algo);
+          if (conj.rev) solutionMoves.push(conj.rev);
           break;
         }
       }
+    }
 
-      // If diagonal corner swap (requires 2 T-perms)
-      if (!solved) {
-        for (const ut1 of uTurns) {
-          if (solved) break;
-          let s1 = state;
-          if (ut1) s1 = RubikGroupAlgebra.applyMove(s1, ut1);
-          for (const m of tPerm) s1 = RubikGroupAlgebra.applyMove(s1, m);
+    // Depth 2: fwd1 + algo1 + rev1 + fwd2 + algo2 + rev2
+    if (!solutionMoves) {
+      outerCorner: for (const conj1 of uConjugates) {
+        let st1 = state;
+        if (conj1.fwd) st1 = RubikGroupAlgebra.applyMove(st1, conj1.fwd);
+        for (const algo1 of algos) {
+          let stA = st1;
+          for (const m of algo1) stA = RubikGroupAlgebra.applyMove(stA, m);
+          if (conj1.rev) stA = RubikGroupAlgebra.applyMove(stA, conj1.rev);
 
-          for (const ut2 of uTurns) {
-            let s2 = s1;
-            if (ut2) s2 = RubikGroupAlgebra.applyMove(s2, ut2);
-            for (const m of tPerm) s2 = RubikGroupAlgebra.applyMove(s2, m);
+          for (const conj2 of uConjugates) {
+            let st2 = stA;
+            if (conj2.fwd) st2 = RubikGroupAlgebra.applyMove(st2, conj2.fwd);
+            for (const algo2 of algos) {
+              let stB = st2;
+              for (const m of algo2) stB = RubikGroupAlgebra.applyMove(stB, m);
+              if (conj2.rev) stB = RubikGroupAlgebra.applyMove(stB, conj2.rev);
 
-            const align = tryFindCornerAlignment(s2);
-            if (align !== null) {
-              if (ut1) {
-                state = RubikGroupAlgebra.applyMove(state, ut1);
-                moves.push(ut1);
+              if (isAllCornersPositioned(stB)) {
+                solutionMoves = [];
+                if (conj1.fwd) solutionMoves.push(conj1.fwd);
+                solutionMoves.push(...algo1);
+                if (conj1.rev) solutionMoves.push(conj1.rev);
+                if (conj2.fwd) solutionMoves.push(conj2.fwd);
+                solutionMoves.push(...algo2);
+                if (conj2.rev) solutionMoves.push(conj2.rev);
+                break outerCorner;
               }
-              for (const m of tPerm) {
-                state = RubikGroupAlgebra.applyMove(state, m);
-                moves.push(m);
-              }
-              if (ut2) {
-                state = RubikGroupAlgebra.applyMove(state, ut2);
-                moves.push(ut2);
-              }
-              for (const m of tPerm) {
-                state = RubikGroupAlgebra.applyMove(state, m);
-                moves.push(m);
-              }
-              if (align !== 'already_aligned') {
-                state = RubikGroupAlgebra.applyMove(state, align);
-                moves.push(align);
-              }
-              solved = true;
-              break;
             }
           }
         }
       }
     }
 
+    if (solutionMoves) {
+      for (const m of solutionMoves) {
+        state = RubikGroupAlgebra.applyMove(state, m);
+        moves.push(m);
+      }
+    }
+
     return {
       stageNumber: 6,
-      stageId: 'permute_corners',
-      nameBg: 'Стъпка 6: Пермутация на Върховете (Фарове)',
-      nameEn: 'Step 6: Permute Corners (Headlights)',
-      goalBg: 'Разполагане на всички жълти върхове на съответните им ъглови позиции.',
-      goalEn: 'Position all corners in their correct slots relative to each other.',
+      stageId: 'position_yellow_corners',
+      nameBg: 'Стъпка 6: Позициониране на Жълтите Върхове',
+      nameEn: 'Step 6: Position Yellow Corners',
+      goalBg: 'Поставяне на 4-те жълти върха на съответните им места (независимо от ориентацията).',
+      goalEn: 'Put the 4 yellow corners into their correct slots (regardless of orientation).',
       moves: this.compressMoves(moves),
       algoString: this.compressMoves(moves).join(' '),
       stateAfter: state,
-      explanationBg: 'Разменя върховете чрез T-пермутация, запазвайки долните два слоя непокътнати.',
-      explanationEn: 'Permutes corners preserving the first two layers.',
+      explanationBg: 'Запазва 1 верен ъгъл отпред-вдясно (UFR) и циклира останалите 3 чрез U R U\' L\' U R\' U\' L, докато всеки жълт ъгъл застане в правилния си слот (дори да е завъртян).',
+      explanationEn: 'Holds 1 correct corner at UFR and cycles the remaining 3 with U R U\' L\' U R\' U\' L until every corner sits in its home slot (regardless of twist).',
     };
   }
 
   // =========================================================
-  // STAGE 7: PERMUTE LAST LAYER EDGES (U-Perm / Final Solve!)
+  // STAGE 7: ORIENT YELLOW CORNERS / FINAL SOLVE (R' D' R D)
   // =========================================================
-  private static solveStage7PermuteEdges(initialState: CubeState): SolverStage {
+  private static solveStage7OrientCorners(initialState: CubeState): SolverStage {
     let state = RubikGroupAlgebra.cloneState(initialState);
     const moves: StandardMove[] = [];
-    const uPermCW = RubikGroupAlgebra.parseAlgorithm("R U' R U R U R U' R' U' R2");
-    const uPermCCW = RubikGroupAlgebra.parseAlgorithm("R2 U R U R' U' R' U' R' U R'");
-    const algos = [uPermCW, uPermCCW];
-    const uTurns: (StandardMove | null)[] = [null, 'U', 'U2', "U'"];
 
-    if (RubikGroupAlgebra.isIdentity(state)) {
+    const isAllCornersOriented = (st: CubeState): boolean => {
+      return [0, 1, 2, 3].every((id) => {
+        const c = st.corners.find((x) => x.id === id)!;
+        return c.pos === id && c.orientation === 0;
+      });
+    };
+
+    if (isAllCornersOriented(state)) {
       return {
         stageNumber: 7,
-        stageId: 'permute_edges_solved',
-        nameBg: 'Стъпка 7: Финално Нареждане (U-Perm)',
-        nameEn: 'Step 7: Final Solve (U-Perm)',
-        goalBg: 'Циклиране на последните 3 ръба за 100% наредено кубче на Рубик!',
-        goalEn: 'Cycle the final edges to 100% solve the Rubik\'s Cube!',
+        stageId: 'orient_yellow_corners_solved',
+        nameBg: 'Стъпка 7: Ориентиране на Жълтите Върхове (Финално Решение)',
+        nameEn: 'Step 7: Orient Yellow Corners (Final Solve)',
+        goalBg: 'Завъртане на жълтите върхове с жълто нагоре за 100% наредено кубче на Рубик!',
+        goalEn: 'Twist yellow corners so yellow faces up, completely solving the Rubik\'s Cube!',
         moves: [],
         algoString: '',
         stateAfter: state,
@@ -785,104 +783,40 @@ export class CubeSolver {
       };
     }
 
-    // Try single U turn first
-    for (const ut of uTurns) {
-      let st = state;
-      if (ut) st = RubikGroupAlgebra.applyMove(st, ut);
-      if (RubikGroupAlgebra.isIdentity(st)) {
-        if (ut) {
-          state = RubikGroupAlgebra.applyMove(state, ut);
-          moves.push(ut);
-        }
-        break;
-      }
-    }
+    const rdrd2 = RubikGroupAlgebra.parseAlgorithm("R' D' R D R' D' R D");
+    const rdrd4 = RubikGroupAlgebra.parseAlgorithm("R' D' R D R' D' R D R' D' R D R' D' R D");
 
-    // If not yet solved, try 1 U-perm with AUF before/after
-    if (!RubikGroupAlgebra.isIdentity(state)) {
-      let solved = false;
-      for (const ut1 of uTurns) {
-        if (solved) break;
-        for (const algo of algos) {
-          if (solved) break;
-          for (const ut2 of uTurns) {
-            let st = state;
-            if (ut1) st = RubikGroupAlgebra.applyMove(st, ut1);
-            for (const m of algo) st = RubikGroupAlgebra.applyMove(st, m);
-            if (ut2) st = RubikGroupAlgebra.applyMove(st, ut2);
-
-            if (RubikGroupAlgebra.isIdentity(st)) {
-              if (ut1) {
-                state = RubikGroupAlgebra.applyMove(state, ut1);
-                moves.push(ut1);
-              }
-              for (const m of algo) {
-                state = RubikGroupAlgebra.applyMove(state, m);
-                moves.push(m);
-              }
-              if (ut2) {
-                state = RubikGroupAlgebra.applyMove(state, ut2);
-                moves.push(ut2);
-              }
-              solved = true;
-              break;
-            }
-          }
-        }
-      }
-
-      // If H-perm or Z-perm (requires 2 U-perms)
-      if (!solved) {
-        // Execute U-perm CW once to create a solved bar
-        for (const m of uPermCW) {
+    // Visit each of the 4 corners at slot pos 1 (UFR)
+    for (let i = 0; i < 4; i++) {
+      const c = state.corners.find((x) => x.pos === 1)!;
+      if (c.orientation === 2) {
+        for (const m of rdrd2) {
           state = RubikGroupAlgebra.applyMove(state, m);
           moves.push(m);
         }
-
-        for (const ut1 of uTurns) {
-          if (solved) break;
-          for (const algo of algos) {
-            if (solved) break;
-            for (const ut2 of uTurns) {
-              let st = state;
-              if (ut1) st = RubikGroupAlgebra.applyMove(st, ut1);
-              for (const m of algo) st = RubikGroupAlgebra.applyMove(st, m);
-              if (ut2) st = RubikGroupAlgebra.applyMove(st, ut2);
-
-              if (RubikGroupAlgebra.isIdentity(st)) {
-                if (ut1) {
-                  state = RubikGroupAlgebra.applyMove(state, ut1);
-                  moves.push(ut1);
-                }
-                for (const m of algo) {
-                  state = RubikGroupAlgebra.applyMove(state, m);
-                  moves.push(m);
-                }
-                if (ut2) {
-                  state = RubikGroupAlgebra.applyMove(state, ut2);
-                  moves.push(ut2);
-                }
-                solved = true;
-                break;
-              }
-            }
-          }
+      } else if (c.orientation === 1) {
+        for (const m of rdrd4) {
+          state = RubikGroupAlgebra.applyMove(state, m);
+          moves.push(m);
         }
       }
+      // Turn U' to bring next corner to slot 1
+      state = RubikGroupAlgebra.applyMove(state, "U'");
+      moves.push("U'");
     }
 
     return {
       stageNumber: 7,
-      stageId: 'permute_edges_solved',
-      nameBg: 'Стъпка 7: Финално Нареждане (U-Perm)',
-      nameEn: 'Step 7: Final Solve (U-Perm)',
-      goalBg: 'Циклиране на последните 3 ръба за 100% наредено кубче на Рубик!',
-      goalEn: 'Cycle the final edges to 100% solve the Rubik\'s Cube!',
+      stageId: 'orient_yellow_corners_solved',
+      nameBg: 'Стъпка 7: Ориентиране на Жълтите Върхове (Финално Решение)',
+      nameEn: 'Step 7: Orient Yellow Corners (Final Solve)',
+      goalBg: 'Завъртане на жълтите върхове с жълто нагоре за 100% наредено кубче на Рубик!',
+      goalEn: 'Twist yellow corners so yellow faces up, completely solving the Rubik\'s Cube!',
       moves: this.compressMoves(moves),
       algoString: this.compressMoves(moves).join(' '),
       stateAfter: state,
-      explanationBg: 'Чист 3-цикъл на ръбове, връщащ кубчето към идентитета e.',
-      explanationEn: 'Pure 3-cycle of edges returning the cube to solved state.',
+      explanationBg: 'Завърта всеки обърнат жълт ъгъл на място чрез повторения на R\' D\' R D (2× или 4×) и превключва само горния слой с U\', докато долните слоеве автоматично се възстановят напълно.',
+      explanationEn: 'Twists each remaining corner in place using 2× or 4× R\' D\' R D while rotating only U\' between corners until the lower layers auto-restore and the cube is solved.',
     };
   }
 

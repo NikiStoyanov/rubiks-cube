@@ -13,13 +13,14 @@ import {
 import { RouterLink } from '@angular/router';
 import { CubeStateService } from '../../../services/cube-state.service';
 import { LanguageService } from '../../../services/language.service';
-import { RubikGroupAlgebra } from '../../../math/group-algebra';
+import { RubikGroupAlgebra, TUTORIAL_STEPS, TutorialStep } from '../../../math/group-algebra';
 import { SolveResult, SolverStage } from '../../../math/cube-solver';
 import { StandardMove } from '../../../types/cube';
+import { CubeStepVisualComponent } from '../cube-step-visual/cube-step-visual.component';
 
 @Component({
   selector: 'app-solve-modal',
-  imports: [RouterLink],
+  imports: [RouterLink, CubeStepVisualComponent],
   templateUrl: './solve-modal.component.html',
   styleUrl: './solve-modal.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -42,6 +43,7 @@ export class SolveModalComponent {
   readonly currentSolveMoveIndex = signal<number>(0);
   readonly isSolveAutoPlaying = signal<boolean>(false);
   readonly solvePlaybackSpeed = signal<number>(1);
+  readonly showStageGuide = signal<boolean>(true);
   readonly speeds = [0.5, 1, 1.5, 2] as const;
 
   private solveAutoPlayTimer: ReturnType<typeof setTimeout> | null = null;
@@ -50,6 +52,12 @@ export class SolveModalComponent {
     const res = this.solveResult();
     if (!res || !res.stages.length) return null;
     return res.stages[this.activeSolveStageIndex()] ?? null;
+  });
+
+  readonly activeTutorialStep = computed<TutorialStep | null>(() => {
+    const stage = this.activeSolveStage();
+    if (!stage) return null;
+    return TUTORIAL_STEPS.find((s) => s.id === stage.stageId) ?? null;
   });
 
   readonly solveProgressPercent = computed<number>(() => {
@@ -185,6 +193,10 @@ export class SolveModalComponent {
 
   setSolvePlaybackSpeed(speed: number): void {
     this.solvePlaybackSpeed.set(speed);
+  }
+
+  toggleStageGuide(): void {
+    this.showStageGuide.update((v) => !v);
   }
 }
 

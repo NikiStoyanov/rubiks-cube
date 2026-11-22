@@ -24,9 +24,10 @@
           type="button"
           (click)="toggleNotationGuide()"
           class="badge-btn badge-notation"
+          [class.active-notation]="showNotationGuide()"
           [title]="t().tutorialNotationBtn"
         >
-          📖 {{ t().tutorialNotationBtn }}
+          🧭 {{ t().tutorialNotationBtn }}
         </button>
 
         <button
@@ -40,31 +41,18 @@
       </div>
     </div>
 
-    <!-- 7-Step Navigation Tabs Strip -->
-    <div class="step-nav-strip">
-      @for (s of steps; track s.stepNumber; let i = $index) {
-        <button
-          type="button"
-          class="step-nav-tab"
-          [class.active]="currentStepIndex() === i"
-          [class.completed]="completedSteps().has(i)"
-          (click)="selectStep(i)"
-          [title]="language() === 'bg' ? s.titleBg : s.title"
-        >
-          <span class="nav-tab-num">{{ s.stepNumber }}</span>
-          <span class="nav-tab-title">{{ language() === 'bg' ? s.titleBg : s.title }}</span>
-          @if (completedSteps().has(i)) {
-            <span class="nav-tab-check">✓</span>
-          }
-        </button>
-      }
-    </div>
-
     <!-- Overall Progress Bar -->
     <div class="progress-track">
       <div class="progress-fill" [style.width.%]="progressPercent()"></div>
     </div>
   </div>
+
+  <!-- Inline Visual Grip & Move Preview Guide (Non-modal, keeps 3D cube visible) -->
+  @if (showNotationGuide()) {
+    <div style="margin-bottom: 1rem;">
+      <app-cube-moves-guide (close)="toggleNotationGuide()" />
+    </div>
+  }
 
   <!-- Interactive Solver Overview Panel -->
   @if (showSolver() && solveResult(); as sol) {
@@ -110,9 +98,10 @@
               </div>
 
               <div class="stage-row-right">
+                <app-cube-step-visual [stepId]="stage.stageId" mode="goal" size="sm" />
                 <button
                   type="button"
-                  (click)="jumpToStage(stage.stageNumber)"
+                  (click)="jumpToStage(stage.stageId)"
                   class="btn-jump-stage"
                 >
                   {{ t().tutorialGoToStep }} #{{ stage.stageNumber }} →
@@ -125,25 +114,54 @@
     </div>
   }
 
-  <!-- Active Step Interactive Card -->
-  <div class="step-content-card">
-    <!-- Step Header -->
-    <div class="step-hero">
-      <div class="step-hero-badge">
-        {{ currentStep().stepNumber }}
-      </div>
-      <div class="step-hero-text">
-        <div style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.2rem;">
-          <h2 class="step-hero-title">
-            {{ language() === 'bg' ? currentStep().titleBg : currentStep().title }}
-          </h2>
-          <span class="method-tag">{{ t().tutorialMethodTag }}</span>
-        </div>
-        <p class="step-hero-subtitle">
-          {{ language() === 'bg' ? currentStep().subtitleBg : currentStep().subtitle }}
-        </p>
-      </div>
-    </div>
+  <!-- Accordion Lessons Menu -->
+  <div class="accordion-list">
+    @for (s of steps; track s.stepNumber; let i = $index) {
+      <div
+        class="accordion-item"
+        [class.active]="currentStepIndex() === i && isStepExpanded()"
+        [class.completed]="completedSteps().has(i)"
+      >
+        <button
+          type="button"
+          class="accordion-header"
+          [attr.aria-expanded]="currentStepIndex() === i && isStepExpanded()"
+          (click)="toggleStepAccordion(i)"
+        >
+          <div class="acc-header-left">
+            <span class="acc-num">
+              @if (completedSteps().has(i)) {
+                ✓
+              } @else {
+                {{ s.stepNumber }}
+              }
+            </span>
+            <div class="acc-titles">
+              <div class="acc-title-row">
+                <span class="acc-title">{{ language() === 'bg' ? s.titleBg : s.title }}</span>
+                <span class="method-tag">{{ t().tutorialMethodTag }}</span>
+              </div>
+              <span class="acc-sub">{{ language() === 'bg' ? s.subtitleBg : s.subtitle }}</span>
+            </div>
+          </div>
+
+          <div class="acc-header-right">
+            <span class="acc-cases-pill">
+              {{ s.cases.length }} {{ isBg ? 'случая' : 'cases' }}
+            </span>
+            <app-cube-step-visual
+              class="acc-goal-thumb"
+              [stepId]="s.id"
+              mode="goal"
+              size="xs"
+              [showCaption]="false"
+            />
+            <span class="acc-chevron" [class.open]="currentStepIndex() === i && isStepExpanded()">▾</span>
+          </div>
+        </button>
+
+        @if (currentStepIndex() === i && isStepExpanded()) {
+          <div class="accordion-body animate-fade-in">
 
     <!-- How to Hold the Cube (Clear Orientation Instruction) -->
     <div class="orientation-card">
@@ -154,39 +172,100 @@
       </div>
     </div>
 
-    <!-- Sub-Cases Selector Chips (If step has variants) -->
+    <!-- Step-by-Step Detailed Explanation -->
+    @if ((isBg ? currentStep().detailedGuideBg : currentStep().detailedGuide); as guideItems) {
+      <div class="detailed-guide-card">
+        <div class="detailed-guide-header">
+          <span>📘</span>
+          <span>{{ t().tutorialGuideTitle }}</span>
+        </div>
+        <ol class="guide-steps-list">
+          @for (item of guideItems; track $index; let gIdx = $index) {
+            <li class="guide-step-item">
+              <span class="guide-step-num">{{ gIdx + 1 }}</span>
+              <span class="guide-step-text">{{ item }}</span>
+            </li>
+          }
+        </ol>
+      </div>
+    }
+
+    <!-- Visual Distinction Between Cases (Side-by-Side Comparison Grid) -->
     @if (currentStep().cases && currentStep().cases.length > 0) {
       <div class="cases-box">
         <div class="cases-header-row">
-          <span class="cases-title">{{ t().tutorialSelectCase }}</span>
+          <span class="cases-title">{{ t().tutorialCaseCompareTitle }}</span>
           <span class="cases-counter">{{ selectedCaseIndex() + 1 }} / {{ currentStep().cases.length }}</span>
         </div>
 
-        <div class="cases-chips-row">
+        <div class="cases-compare-grid">
           @for (c of currentStep().cases; track c.id; let cIdx = $index) {
             <button
               type="button"
-              class="case-chip"
+              class="case-compare-card"
               [class.active]="selectedCaseIndex() === cIdx"
               (click)="selectCase(cIdx)"
             >
-              <span class="case-chip-dot"></span>
-              <span>{{ language() === 'bg' ? c.nameBg : c.name }}</span>
+              <div class="case-card-top">
+                <span class="case-badge-pill">
+                  {{ isBg ? (c.badgeBg || ('Случай ' + (cIdx + 1))) : (c.badge || ('Case ' + (cIdx + 1))) }}
+                </span>
+                @if (selectedCaseIndex() === cIdx) {
+                  <span class="case-active-tag">✓ {{ t().tutorialSelectedCaseBadge }}</span>
+                }
+              </div>
+
+              <div class="case-card-visual-center">
+                <app-cube-step-visual
+                  [stepId]="currentStep().id"
+                  [caseId]="c.id"
+                  mode="case"
+                  size="sm"
+                />
+              </div>
+
+              <div class="case-card-name">
+                {{ language() === 'bg' ? c.nameBg : c.name }}
+              </div>
+
+              @if (c.whenBg || c.when) {
+                <div class="case-when-box">
+                  <span class="case-when-label">{{ t().tutorialWhenToUse }}</span>
+                  <span class="case-when-text">{{ isBg ? c.whenBg : c.when }}</span>
+                </div>
+              }
+
+              <div class="case-card-footer">
+                @if (c.algorithm) {
+                  <span class="case-algo-pill">{{ c.algorithm }}</span>
+                } @else {
+                  <span class="case-algo-pill is-done">✓ {{ t().tutorialNoMovesBadge }}</span>
+                }
+                @if (c.actionSummaryBg || c.actionSummary) {
+                  <span class="case-action-note">{{ isBg ? c.actionSummaryBg : c.actionSummary }}</span>
+                }
+              </div>
             </button>
           }
         </div>
 
         <div class="case-visual-row">
-          <!-- 3x3 Mini Pattern Diagram (Top/Face View) -->
-          <div class="pattern-widget">
-            <span class="pattern-caption">{{ t().tutorialPatternTitle }}</span>
-            <div class="pattern-grid">
-              @for (row of currentCasePattern(); track $index) {
-                @for (cell of row; track $index) {
-                  <span class="pattern-cell" [style.background-color]="cell"></span>
-                }
-              }
-            </div>
+          <!-- 3D Isometric Views: Selected Case -> Step Target Goal Look -->
+          <div class="visual-pair-group">
+            <app-cube-step-visual
+              [stepId]="currentStep().id"
+              [caseId]="currentCase()?.id"
+              mode="case"
+              size="md"
+              [label]="t().visualCaseTitle"
+            />
+            <span class="visual-flow-arrow" aria-hidden="true">→</span>
+            <app-cube-step-visual
+              [stepId]="currentStep().id"
+              mode="goal"
+              size="md"
+              [label]="t().visualTargetTitle"
+            />
           </div>
 
           <div class="case-details-col">
@@ -323,7 +402,7 @@
             type="button"
             class="player-action-btn play-btn"
             (click)="toggleAutoPlay()"
-            [disabled]="isAnimating()"
+            [disabled]="isAnimating() || currentStepMoves().length === 0"
           >
             <span>{{ isAutoPlaying() ? '⏸️' : '▶️' }}</span>
             <span>{{ isAutoPlaying() ? t().solveModalPause : t().solveModalAutoPlay }}</span>
@@ -440,7 +519,7 @@
     <button
       type="button"
       (click)="onExecuteAlgorithm()"
-      [disabled]="isAnimating() || isStepExecuting()"
+      [disabled]="isAnimating() || isStepExecuting() || currentStepMoves().length === 0"
       class="full-execute-btn"
     >
       @if (isStepExecuting() || (isAnimating() && !isAutoPlaying())) {
@@ -464,15 +543,23 @@
       </div>
     }
 
-    <!-- Goal Description -->
+    <!-- Goal Description with Target Cube Preview on the Right -->
     <div class="goal-box">
-      <div class="goal-header">
-        <span class="goal-icon">🎯</span>
-        <span class="goal-title">{{ t().tutorialStepObjective }}</span>
+      <div class="goal-text-col">
+        <div class="goal-header">
+          <span class="goal-icon">🎯</span>
+          <span class="goal-title">{{ t().tutorialStepObjective }}</span>
+        </div>
+        <p class="goal-text">
+          {{ language() === 'bg' ? currentStep().goalBg : currentStep().goal }}
+        </p>
       </div>
-      <p class="goal-text">
-        {{ language() === 'bg' ? currentStep().goalBg : currentStep().goal }}
-      </p>
+      <app-cube-step-visual
+        [stepId]="currentStep().id"
+        mode="goal"
+        size="sm"
+        [showCaption]="false"
+      />
     </div>
 
     <!-- Pro Tip Card -->
@@ -519,87 +606,12 @@
         class="nav-btn next-step"
       >
         <span>{{ t().tutorialNextBtn }}</span>
-        <span>→</span>
-      </button>
-    </div>
+          <span>→</span>
+        </button>
+      </div>
+          </div>
+        }
+      </div>
+    }
   </div>
 </div>
-
-<!-- INTERACTIVE 3D NOTATION GUIDE MODAL / DRAWER -->
-@if (showNotationGuide()) {
-  <div class="notation-modal-backdrop" (click)="toggleNotationGuide()"></div>
-  <div class="notation-modal" role="dialog" aria-modal="true">
-    <div class="notation-header">
-      <div>
-        <h3 class="notation-title">
-          📖 {{ language() === 'bg' ? 'Справочник за Нотацията на Рубик Куб' : 'Rubik\'s Cube Notation Guide' }}
-        </h3>
-        <p class="notation-subtitle">
-          {{
-            language() === 'bg'
-              ? 'Стандартна международна нотация (Сингмастър). Натиснете „▶ Тествай“, за да видите завъртането в 3D.'
-              : 'Standard Singmaster notation. Click "▶ Test" to see the move rotate live in 3D.'
-          }}
-        </p>
-      </div>
-      <button type="button" class="close-btn" (click)="toggleNotationGuide()">&times;</button>
-    </div>
-
-    <!-- Rule Explanation Cards -->
-    <div class="notation-summary-cards">
-      <div class="notation-rule-card">
-        <span class="rule-symbol">X</span>
-        <div>
-          <strong>{{ language() === 'bg' ? 'Буква без апостроф (R, U, F)' : 'Bare letter (R, U, F)' }}</strong>
-          <p>{{ language() === 'bg' ? 'Завъртане на съответната страна по часовника на 90°.' : '90° clockwise rotation of the face.' }}</p>
-        </div>
-      </div>
-      <div class="notation-rule-card">
-        <span class="rule-symbol">X'</span>
-        <div>
-          <strong>{{ language() === 'bg' ? 'Буква с апостроф Prime (R\', U\', F\')' : 'Prime letter (R\', U\', F\')' }}</strong>
-          <p>{{ language() === 'bg' ? 'Завъртане обратно на часовника на 90°.' : '90° counter-clockwise rotation of the face.' }}</p>
-        </div>
-      </div>
-      <div class="notation-rule-card">
-        <span class="rule-symbol">X2</span>
-        <div>
-          <strong>{{ language() === 'bg' ? 'Буква с двойка (U2, R2, F2)' : 'Double turn (U2, R2, F2)' }}</strong>
-          <p>{{ language() === 'bg' ? 'Двойно завъртане на 180°.' : '180° half-turn rotation.' }}</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- Notation Move Cards Grid -->
-    <div class="notation-grid">
-      @for (item of notationList; track item.code) {
-        <div class="notation-card">
-          <div class="notation-card-top">
-            <span class="notation-badge">{{ item.badge }}</span>
-            <span class="notation-card-name">{{ language() === 'bg' ? item.nameBg : item.nameEn }}</span>
-          </div>
-          <p class="notation-card-desc">{{ language() === 'bg' ? item.descBg : item.descEn }}</p>
-          <button
-            type="button"
-            class="notation-test-btn"
-            [disabled]="isAnimating()"
-            (click)="testNotationMove(item.code)"
-          >
-            <span>▶</span>
-            <span>{{ language() === 'bg' ? 'Тествай в 3D' : 'Test on 3D Cube' }}</span>
-          </button>
-        </div>
-      }
-    </div>
-
-    <div class="notation-footer">
-      <button type="button" class="badge-btn badge-reset" (click)="onReset()">
-        <span>↺</span>
-        <span>{{ t().tutorialResetBtn }}</span>
-      </button>
-      <button type="button" class="nav-btn next-step" (click)="toggleNotationGuide()">
-        <span>{{ language() === 'bg' ? 'Затвори справочника' : 'Close Guide' }}</span>
-      </button>
-    </div>
-  </div>
-}

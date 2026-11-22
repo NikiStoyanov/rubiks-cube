@@ -98,6 +98,19 @@
         <span class="btn-text">{{ t().shareBtn }}</span>
       </button>
 
+      <!-- Visual Cube Grip & Moves Guide Panel Trigger (Sub-pages) -->
+      @if (activePage() !== 'home') {
+        <button type="button" (click)="openGuidePanel()" [title]="t().guideBtn" class="btn-settings-header"
+          [class.active-header-btn]="activePanel() === 'guide'">
+          <svg class="w-3.5 h-3.5 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+          </svg>
+          <span class="btn-text">{{ t().guideBtn }}</span>
+        </button>
+      }
+
       <!-- Keyboard Shortcuts Modal Trigger -->
       <button type="button" (click)="openShortcutsModal()" [title]="t().shortcutsHelpBtn" class="btn-secondary"
         [class.active-header-btn]="activePanel() === 'shortcuts'">
@@ -143,13 +156,13 @@
   </div>
 
   <!-- Main Workspace Layout (Rubik's Cube 3D Application) -->
-  <main class="app-main">
-    <!-- Left Column: 3D Cube Canvas & 3D Manipulator -->
-    <section class="canvas-column" [class.home-canvas-column]="activePage() === 'home'"
+  <main class="app-main" [class.home-full-main]="activePage() === 'home'">
+    <!-- Left Column: Interactive Cube Canvas (Hidden on Home guide page) -->
+    <section class="canvas-column" [class.home-hidden]="activePage() === 'home'"
       [class.tutorial-spotlight]="activePage() === 'tutorial'">
       <!-- 3D WebGL Canvas / 2D Net Container -->
       <div class="viewport-card" [class.home-viewport]="activePage() === 'home'" [class.mode-2d]="viewMode() === '2d'">
-        <!-- Top Control Bar (Unified single row, never collides with instruction text) -->
+        <!-- Top Control Bar (Dedicated header strip above viewport stage) -->
         <div class="viewport-top-bar">
           <div class="view-mode-pill">
             <button type="button" (click)="setViewMode('3d')" class="view-btn" [class.active-3d]="viewMode() === '3d'">
@@ -201,14 +214,7 @@
           </div>
         </div>
 
-        <!-- Instruction Tag (Cleanly positioned at bottom-left, never colliding with top controls) -->
-        @if (activePage() !== 'math') {
-        <div class="canvas-instruction-tag">
-          {{ viewMode() === '3d' ? t().canvasInstructions : t().net2DTitle }}
-        </div>
-        }
-
-        <!-- 3D Paint Floating Mini-Toolbar when active (only in My Cube) -->
+        <!-- 3D Paint Mini-Toolbar when active (only in My Cube) -->
         @if (activePage() === 'custom' && is3DPaintMode()) {
         <div class="paint-3d-toolbar animate-fade-in">
           <div class="paint-3d-badge">
@@ -234,20 +240,27 @@
         </div>
         }
 
-        <!-- 3D Canvas Mount -->
-        <div #cubeContainer class="canvas-mount" [class.active]="viewMode() === '3d'"
-          [class.inactive]="viewMode() !== '3d'" [class.paint-mode]="activePage() === 'custom' && is3DPaintMode()"></div>
+        <!-- Dedicated Unobstructed Stage for 3D WebGL Canvas & 2D Net -->
+        <div class="viewport-stage">
+          <!-- 3D Canvas Mount -->
+          <div #cubeContainer class="canvas-mount" [class.active]="viewMode() === '3d'"
+            [class.inactive]="viewMode() !== '3d'" [class.paint-mode]="activePage() === 'custom' && is3DPaintMode()"></div>
 
-        <!-- 2D Net View Mount -->
-        <div class="net-mount" [class.active]="viewMode() === '2d'" [class.inactive]="viewMode() !== '2d'">
-          <app-cube-2d [net]="net2DFaces()" [selectedPieceType]="selectedPieceType()"
-            [selectedPieceId]="selectedPieceId()" [orbitPieces]="orbitPieces()" [isAnimating]="isAnimating()"
-            [active]="viewMode() === '2d'" [showHighlights]="activePage() === 'math'"
-            (pieceClick)="handlePieceClick($event.type, $event.id)" (faceMove)="handleApplyMove($event)" />
+          <!-- 2D Net View Mount -->
+          <div class="net-mount" [class.active]="viewMode() === '2d'" [class.inactive]="viewMode() !== '2d'">
+            <app-cube-2d [net]="net2DFaces()" [selectedPieceType]="selectedPieceType()"
+              [selectedPieceId]="selectedPieceId()" [orbitPieces]="orbitPieces()" [isAnimating]="isAnimating()"
+              [active]="viewMode() === '2d'" [showHighlights]="activePage() === 'math'"
+              (pieceClick)="handlePieceClick($event.type, $event.id)" (faceMove)="handleApplyMove($event)" />
+          </div>
         </div>
 
-        <!-- Bottom Status Overlay (Only visible in Math Concepts page) -->
-        @if (activePage() === 'math') {
+        <!-- Dedicated Footer Hint Strip (Below stage, never covers the cube) -->
+        @if (activePage() !== 'math') {
+        <div class="canvas-instruction-tag">
+          {{ viewMode() === '3d' ? t().canvasInstructions : t().net2DTitle }}
+        </div>
+        } @else {
         <div class="status-overlay">
           <div class="status-badge">
             {{ t().activeSelection }} {{ selectedPieceType().toUpperCase() }} #{{ selectedPieceId() }} ({{
@@ -269,14 +282,11 @@
         (openSettings)="openSettingsModal()" (explodeChange)="handleExplodeChange($event)"
         (speedChange)="handleSpeedChange($event)" (toggleCycleArrows)="setShowCycleArrows($event)"
         (resetCamera)="handleResetCamera()" />
-
-      <!-- Dynamic Live Math Overlay (Compact Algebra HUD below controls) -->
-      <app-algebra-hud />
       }
     </section>
 
-    <!-- Right Column: Active Tool Panel (Solve, Share, Settings, Shortcuts) or Page Content -->
-    <section class="content-column" [class.home-content-column]="activePage() === 'home' && !activePanel()">
+    <!-- Right Column: Active Tool Panel (Solve, Share, Settings, Shortcuts, Guide) or Full Page Content -->
+    <section class="content-column" [class.home-content-column]="activePage() === 'home'">
       @if (activePanel() === 'solve') {
       <app-solve-modal [isOpen]="true" (close)="closeActivePanel()" (scramble)="handleScramble()" />
       } @else if (activePanel() === 'share') {
@@ -286,13 +296,8 @@
         (openShortcuts)="openShortcutsFromSettings()" (testMove)="handleTestMove()" />
       } @else if (activePanel() === 'shortcuts') {
       <app-shortcuts-modal [isOpen]="true" (close)="closeActivePanel()" />
-      } @else if (activePage() === 'home') {
-      <app-controls-3d [explodeFactor]="explodeFactor()" [animSpeed]="animSpeed()" [showCycleArrows]="showCycleArrows()"
-        [isAnimating]="isAnimating()" (move)="handleApplyMove($event)" (reset)="handleReset()"
-        (scramble)="handleScramble()" (solve)="openSolveModal()" (share)="openShareModal()"
-        (openSettings)="openSettingsModal()" (explodeChange)="handleExplodeChange($event)"
-        (speedChange)="handleSpeedChange($event)" (toggleCycleArrows)="setShowCycleArrows($event)"
-        (resetCamera)="handleResetCamera()" />
+      } @else if (activePanel() === 'guide') {
+      <app-cube-moves-guide (close)="closeActivePanel()" />
       } @else {
       <router-outlet />
       }

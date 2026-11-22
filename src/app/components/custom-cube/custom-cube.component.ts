@@ -21,6 +21,7 @@ import {
 import { type SolveResult, type SolverStage } from '../../math/cube-solver';
 import { FaceName, CubeState, StandardMove } from '../../types/cube';
 import { WebcamScannerComponent } from './webcam-scanner/webcam-scanner.component';
+import { CubeStepVisualComponent } from '../shared/cube-step-visual/cube-step-visual.component';
 
 export interface ColorPaletteItem {
   face: FaceName;
@@ -33,7 +34,7 @@ export interface ColorPaletteItem {
   selector: 'app-custom-cube',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, WebcamScannerComponent],
+  imports: [RouterLink, WebcamScannerComponent, CubeStepVisualComponent],
   templateUrl: './custom-cube.component.html',
   styleUrl: './custom-cube.component.css',
 })
@@ -119,10 +120,8 @@ export class CustomCubeComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    // Automatically enable 3D painting when entering custom cube route
+    // Automatically enable 3D painting when entering custom cube route without overwriting current cube state
     this.cubeStateService.set3DPaintMode(true);
-    // Sync current net to 3D cube model
-    this.cubeStateService.syncNetTo3D(this.editableNet());
   }
 
   // ==========================================

@@ -23,11 +23,11 @@ import { SoundService } from './services/sound.service';
 import { ToastService } from './services/toast.service';
 import { Controls3DComponent } from './components/cube/controls-3d/controls-3d.component';
 import { Cube2DComponent } from './components/cube/cube-2d/cube-2d.component';
-import { AlgebraHudComponent } from './components/cube/algebra-hud/algebra-hud.component';
 import { SolveModalComponent } from './components/shared/solve-modal/solve-modal.component';
 import { ShareModalComponent } from './components/shared/share-modal/share-modal.component';
 import { ShortcutsModalComponent } from './components/shared/shortcuts-modal/shortcuts-modal.component';
 import { SettingsModalComponent } from './components/shared/settings-modal/settings-modal.component';
+import { CubeMovesGuideComponent } from './components/shared/cube-moves-guide/cube-moves-guide.component';
 
 @Component({
   selector: 'app-root',
@@ -37,11 +37,11 @@ import { SettingsModalComponent } from './components/shared/settings-modal/setti
     RouterLinkActive,
     Controls3DComponent,
     Cube2DComponent,
-    AlgebraHudComponent,
     SolveModalComponent,
     ShareModalComponent,
     ShortcutsModalComponent,
     SettingsModalComponent,
+    CubeMovesGuideComponent,
   ],
   templateUrl: './app.html',
   styleUrl: './app.css',
@@ -93,8 +93,8 @@ export class App implements AfterViewInit {
   readonly isSolvable = this.cubeStateService.isSolvable;
   readonly activePieceName = this.cubeStateService.activePieceName;
 
-  // Active Panel Signal ('solve' | 'share' | 'settings' | 'shortcuts' | null)
-  readonly activePanel = signal<'solve' | 'share' | 'settings' | 'shortcuts' | null>(null);
+  // Active Panel Signal ('solve' | 'share' | 'settings' | 'shortcuts' | 'guide' | null)
+  readonly activePanel = signal<'solve' | 'share' | 'settings' | 'shortcuts' | 'guide' | null>(null);
 
   // Computed signals for backward compatibility
   readonly isSolveModalOpen = computed<boolean>(() => this.activePanel() === 'solve');
@@ -148,6 +148,7 @@ export class App implements AfterViewInit {
         renderer.isPaintMode = paint;
       }
       this.activePage();
+      const page = this.activePage();
       this.selectedPieceType();
       this.selectedPieceId();
       this.activeSubgroupId();
@@ -156,6 +157,9 @@ export class App implements AfterViewInit {
       this.analysis();
       this.explodeFactor();
 
+      if (renderer && page !== 'home' && typeof requestAnimationFrame !== 'undefined') {
+        requestAnimationFrame(() => renderer.handleResize());
+      }
       this.updateHighlights();
     });
 
@@ -220,10 +224,16 @@ export class App implements AfterViewInit {
           if (!RubikGroupAlgebra.isIdentity(current)) {
             const history = this.cubeStateService.moveHistory();
             const cleanMoves: StandardMove[] = [];
+            let allHistoryIsMoves = history.length > 0;
             for (const item of history) {
-              cleanMoves.push(...RubikGroupAlgebra.parseAlgorithm(item));
+              const parsed = RubikGroupAlgebra.parseAlgorithm(item);
+              if (parsed.length === 0) {
+                allHistoryIsMoves = false;
+                break;
+              }
+              cleanMoves.push(...parsed);
             }
-            if (cleanMoves.length > 0) {
+            if (allHistoryIsMoves && cleanMoves.length > 0) {
               for (const m of cleanMoves) {
                 renderer.applyMoveInstant(m);
               }
@@ -262,7 +272,7 @@ export class App implements AfterViewInit {
           } else if (action === 'swap') {
             renderer.swapPiecesMesh('corner', 0, 1);
           } else if (action === 'repair') {
-            renderer.resetToIdentity();
+            renderer.applyCustomState(this.cubeState());
           }
         }
         this.updateHighlights();
@@ -514,6 +524,14 @@ export class App implements AfterViewInit {
 
   closeActivePanel(): void {
     this.activePanel.set(null);
+  }
+
+  openGuidePanel(): void {
+    if (this.activePage() === 'home') {
+      this.activePanel.set(null);
+      return;
+    }
+    this.activePanel.update((p) => (p === 'guide' ? null : 'guide'));
   }
 
   openShortcutsFromSettings(): void {

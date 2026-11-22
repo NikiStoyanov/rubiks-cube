@@ -1,17 +1,6 @@
 <div class="controls-card">
-  <!-- Top Header & Fast Actions -->
+  <!-- Fast Actions Bar (No left title) -->
   <div class="controls-header">
-    <div class="header-left">
-      <!-- Layers Icon -->
-      <svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-        stroke-linecap="round" stroke-linejoin="round">
-        <polygon points="12 2 2 7 12 12 22 7 12 2" />
-        <polyline points="2 17 12 22 22 17" />
-        <polyline points="2 12 12 17 22 12" />
-      </svg>
-      <span class="header-title">{{ t().controlsTitle }}</span>
-    </div>
-
     <div class="header-actions">
       <button (click)="resetCamera.emit()" [title]="t().resetCameraTitle" class="btn-icon-sm">
         <!-- Compass Icon -->
@@ -35,7 +24,7 @@
       </button>
 
       <button (click)="solve.emit()" [disabled]="isAnimating() || isSolved()" [title]="t().solveBtn" class="btn-solve">
-        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
           stroke-linecap="round" stroke-linejoin="round">
           <path
             d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
@@ -45,7 +34,7 @@
 
       <button (click)="scramble.emit()" [disabled]="isAnimating()" [title]="t().scrambleBtn" class="btn-scramble">
         <!-- Shuffle Icon -->
-        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
           stroke-linecap="round" stroke-linejoin="round">
           <polyline points="16 3 21 3 21 8" />
           <line x1="4" y1="20" x2="21" y2="3" />
@@ -58,7 +47,7 @@
 
       <button (click)="reset.emit()" [disabled]="isAnimating()" [title]="t().identityBtn" class="btn-reset">
         <!-- RotateCcw Icon -->
-        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
           stroke-linecap="round" stroke-linejoin="round">
           <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
           <path d="M3 3v5h5" />
@@ -69,12 +58,7 @@
   </div>
 
   <!-- Face Turn Action Buttons -->
-  <div>
-    <div class="section-subhead">
-      <span>{{ t().generatorsHeading }}</span>
-      <span class="subhead-tag">{{ t().generatorsSub }}</span>
-    </div>
-    <div class="generators-grid">
+  <div class="generators-grid" [attr.aria-label]="t().generatorsHeading">
       @for (face of faces(); track face.name) {
       <div class="face-col">
         <!-- Clockwise -->
@@ -95,25 +79,11 @@
         </button>
       </div>
       }
-    </div>
   </div>
 
   <!-- Slice moves M, E, S -->
   <div class="slice-section">
-    <div class="section-subhead" style="margin-bottom: 0.35rem;">
-      <span style="display: flex; align-items: center; gap: 0.25rem;">
-        <!-- ArrowRightLeft Icon -->
-        <svg style="width: 0.75rem; height: 0.75rem; color: var(--color-cyan);" viewBox="0 0 24 24" fill="none"
-          stroke="currentColor" stroke-width="2">
-          <path d="m16 3 4 4-4 4" />
-          <path d="M20 7H4" />
-          <path d="m8 21-4-4 4-4" />
-          <path d="M4 17h16" />
-        </svg>
-        {{ t().sliceHeading }}
-      </span>
-    </div>
-    <div class="slice-grid">
+    <div class="slice-grid" [attr.aria-label]="t().sliceHeading">
       @for (m of sliceMoves; track m) {
       <div class="slice-group">
         <button (click)="onMoveClick(m)" [disabled]="isAnimating()" class="slice-btn-main">
@@ -135,7 +105,7 @@
     <div class="history-undo-btns">
       <button type="button" (click)="onUndo()" [disabled]="isAnimating() || moveHistory().length === 0"
         [title]="t().shortcutsUndo + ' (Ctrl+Z)'" class="btn-history-ctrl">
-        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
           stroke-linecap="round" stroke-linejoin="round">
           <path d="M9 14 4 9l5-5" />
           <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" />
@@ -145,7 +115,7 @@
 
       <button type="button" (click)="onRedo()" [disabled]="isAnimating() || redoHistory().length === 0"
         [title]="language() === 'bg' ? 'Повтори хода' : 'Redo move'" class="btn-history-ctrl">
-        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
           stroke-linecap="round" stroke-linejoin="round">
           <path d="m15 14 5-5-5-5" />
           <path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13" />

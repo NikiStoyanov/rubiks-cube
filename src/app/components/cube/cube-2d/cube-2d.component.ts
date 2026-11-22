@@ -47,11 +47,14 @@ export class Cube2DComponent implements AfterViewInit, OnDestroy {
   readonly netGrid = viewChild<ElementRef<HTMLElement>>('netGrid');
   readonly scale = signal<number>(1);
   private resizeObserver?: ResizeObserver;
+  private scaleTimerId?: ReturnType<typeof setTimeout>;
 
   constructor() {
     effect(() => {
       if (this.active()) {
         requestAnimationFrame(() => this.updateScale());
+        if (this.scaleTimerId) clearTimeout(this.scaleTimerId);
+        this.scaleTimerId = setTimeout(() => this.updateScale(), 60);
       }
     });
   }
@@ -68,6 +71,7 @@ export class Cube2DComponent implements AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.resizeObserver?.disconnect();
+    if (this.scaleTimerId) clearTimeout(this.scaleTimerId);
   }
 
   private updateScale(): void {
@@ -84,9 +88,9 @@ export class Cube2DComponent implements AfterViewInit, OnDestroy {
     if (contentWidth > 0 && contentHeight > 0 && availWidth > 0 && availHeight > 0) {
       const scaleX = availWidth / contentWidth;
       const scaleY = availHeight / contentHeight;
-      const fittedScale = Math.min(1, Math.min(scaleX, scaleY));
+      const fittedScale = Math.min(1.15, Math.min(scaleX, scaleY));
       this.ngZone.run(() => {
-        this.scale.set(Math.max(0.4, Number(fittedScale.toFixed(3))));
+        this.scale.set(Math.max(0.25, Number(fittedScale.toFixed(3))));
       });
     }
   }

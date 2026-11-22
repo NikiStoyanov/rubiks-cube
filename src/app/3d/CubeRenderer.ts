@@ -95,7 +95,7 @@ export class RubiksCube3D {
 
     // Camera
     this.camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
-    this.camera.position.set(5.2, 4.5, 6.2);
+    this.camera.position.set(4.2, 3.6, 5.0);
 
     // Renderer
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -1291,17 +1291,18 @@ export class RubiksCube3D {
     return bestDot > 0.25 ? bestMove : null;
   }
 
-  private handleResize = (): void => {
+  public handleResize = (): void => {
     if (!this.container) return;
     const width = this.container.clientWidth;
     const height = this.container.clientHeight;
+    if (width <= 0 || height <= 0) return;
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(width, height);
   };
 
   public resetCamera(): void {
-    this.camera.position.set(5.2, 4.5, 6.2);
+    this.camera.position.set(4.2, 3.6, 5.0);
     this.controls.target.set(0, 0, 0);
     this.controls.update();
   }

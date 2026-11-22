@@ -230,6 +230,23 @@ export class CubeStateService {
   // STATE MUTATING ACTIONS (PURE ALGEBRA)
   // ==========================================
 
+  private commitCubeState(next: CubeState, lastMoveLabel?: string): void {
+    this.previousState.set(this.cubeState());
+    this.cubeState.set(next);
+    if (lastMoveLabel !== undefined) {
+      this.lastMove.set(lastMoveLabel);
+    }
+    this.customNet.set(RubikGroupAlgebra.compute2DNet(next));
+  }
+
+  private syncCubeStateFromCustomNet(label = 'Custom 2D Net'): void {
+    const recon = RubikGroupAlgebra.reconstructFrom2DNet(this.customNet());
+    if (!recon.success || !recon.state) return;
+    this.previousState.set(this.cubeState());
+    this.cubeState.set(RubikGroupAlgebra.cloneState(recon.state));
+    this.lastMove.set(label);
+  }
+
   /**
    * Apply a standard move algebraically and emit animation event.
    * Automatically cancels out or merges adjacent moves on the same face:
@@ -240,8 +257,7 @@ export class CubeStateService {
     const current = this.cubeState();
     const next = RubikGroupAlgebra.applyMove(current, move);
 
-    this.previousState.set(current);
-    this.cubeState.set(next);
+    this.commitCubeState(next);
 
     // Check if new move acts on the same face as the last move in history
     const history = this.moveHistory();
@@ -318,9 +334,7 @@ export class CubeStateService {
       const current = this.cubeState();
       const next = RubikGroupAlgebra.applyMove(current, invMove);
 
-      this.previousState.set(current);
-      this.cubeState.set(next);
-      this.lastMove.set(invMove);
+      this.commitCubeState(next, invMove);
       this.moveHistory.update((h) => h.slice(0, -1));
       this.redoHistory.update((r) => [last, ...r]);
 
@@ -331,9 +345,7 @@ export class CubeStateService {
       const current = this.cubeState();
       const next = RubikGroupAlgebra.applyAlgorithm(current, invertedMoves);
 
-      this.previousState.set(current);
-      this.cubeState.set(next);
-      this.lastMove.set(invertedStr);
+      this.commitCubeState(next, invertedStr);
       this.moveHistory.update((h) => h.slice(0, -1));
       this.redoHistory.update((r) => [last, ...r]);
 
@@ -377,9 +389,7 @@ export class CubeStateService {
     const current = this.cubeState();
     const next = RubikGroupAlgebra.applyAlgorithm(current, moves);
 
-    this.previousState.set(current);
-    this.cubeState.set(next);
-    this.lastMove.set(algoStr);
+    this.commitCubeState(next, algoStr);
     this.moveHistory.update((h) => [...h, algoStr]);
     this.redoHistory.set([]);
 
@@ -393,12 +403,9 @@ export class CubeStateService {
    * Reset cube to solved identity state e in G.
    */
   reset(): void {
-    const current = this.cubeState();
     const identity = RubikGroupAlgebra.createIdentityState();
 
-    this.previousState.set(current);
-    this.cubeState.set(identity);
-    this.lastMove.set('e (Identity)');
+    this.commitCubeState(identity, 'e (Identity)');
     this.moveHistory.set([]);
     this.redoHistory.set([]);
     this.resetRequestSubject.next();
@@ -408,10 +415,7 @@ export class CubeStateService {
    * Directly sets a custom physical CubeState (from physical piece input or 2D net painter).
    */
   setCustomCubeState(state: CubeState, label = 'Physical Cube Input'): void {
-    const current = this.cubeState();
-    this.previousState.set(current);
-    this.cubeState.set(RubikGroupAlgebra.cloneState(state));
-    this.lastMove.set(label);
+    this.commitCubeState(RubikGroupAlgebra.cloneState(state), label);
     this.moveHistory.update((h) => [...h, label]);
     this.customStateRequestSubject.next(state);
   }
@@ -430,6 +434,7 @@ export class CubeStateService {
     this.previousState.set(identity);
     this.cubeState.set(nextState);
     this.lastMove.set(label);
+    this.customNet.set(RubikGroupAlgebra.compute2DNet(nextState));
     this.moveHistory.set(moves);
 
     // Reset 3D renderer to identity, then apply the setup moves instantly
@@ -489,13 +494,15 @@ export class CubeStateService {
       return copy;
     });
 
-    // Broadcast both the updated net to 3D and notify listeners
+    // Broadcast both the updated net to 3D and sync cubeState when valid
+    this.syncCubeStateFromCustomNet('Custom 2D Net');
     this.netSyncSubject.next(this.customNet());
     this.stickerPaintRequestSubject.next({ face, row, col, color });
   }
 
   setCustomNet(net: Net2DFaces): void {
     this.customNet.set(net);
+    this.syncCubeStateFromCustomNet('Custom 2D Net');
     this.netSyncSubject.next(net);
   }
 
@@ -526,6 +533,7 @@ export class CubeStateService {
       return copy;
     });
 
+    this.syncCubeStateFromCustomNet('Webcam Scan');
     this.netSyncSubject.next(this.customNet());
   }
 
@@ -583,9 +591,7 @@ export class CubeStateService {
       next = RubikGroupAlgebra.applyMove(next, m);
     }
 
-    this.previousState.set(current);
-    this.cubeState.set(next);
-    this.lastMove.set(`Scramble (${turnCount} turns)`);
+    this.commitCubeState(next, `Scramble (${turnCount} turns)`);
     this.moveHistory.set(scrambleMoves);
     this.scrambleRequestSubject.next(scrambleMoves);
 
@@ -614,9 +620,7 @@ export class CubeStateService {
         break;
     }
 
-    this.previousState.set(current);
-    this.cubeState.set(next);
-    this.lastMove.set(`Simulated ${action}`);
+    this.commitCubeState(next, `Simulated ${action}`);
     this.tamperRequestSubject.next(action);
   }
 

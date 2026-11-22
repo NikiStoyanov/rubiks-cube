@@ -1,6 +1,6 @@
 <div class="hud-card">
   <!-- Top Bar: Title, Move Badge, and Expand/Collapse Toggle -->
-  <div class="hud-top-bar">
+  <div class="hud-top-bar" [class.is-expanded]="isExpanded()">
     <div class="hud-title-wrap">
       <!-- Activity/Function Icon -->
       <span class="hud-pulse-dot">

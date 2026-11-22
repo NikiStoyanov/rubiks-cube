@@ -2,7 +2,6 @@ import {
   Component,
   ChangeDetectionStrategy,
   DestroyRef,
-  OnInit,
   computed,
   inject,
   signal,
@@ -17,6 +16,8 @@ import {
 } from '../../math/group-algebra';
 import { type SolveResult } from '../../math/cube-solver';
 import { StandardMove } from '../../types/cube';
+import { CubeStepVisualComponent } from '../shared/cube-step-visual/cube-step-visual.component';
+import { CubeMovesGuideComponent } from '../shared/cube-moves-guide/cube-moves-guide.component';
 
 export interface MoveGuideDetail {
   code: StandardMove;
@@ -45,23 +46,15 @@ export const MOVE_DETAILS: Record<string, MoveGuideDetail> = {
   'F2': { code: 'F2', arrow: '🔄', nameBg: 'Лице 180°', nameEn: 'Front Double (180°)', actionBg: 'Завъртете предния слой на 180° (два пъти)', actionEn: 'Rotate front face 180° (two quarter turns)' },
 };
 
-export interface NotationGuideItem {
-  code: StandardMove;
-  nameBg: string;
-  nameEn: string;
-  descBg: string;
-  descEn: string;
-  badge: string;
-}
-
 @Component({
   selector: 'app-cube-tutorial',
   standalone: true,
+  imports: [CubeStepVisualComponent, CubeMovesGuideComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './cube-tutorial.component.html',
   styleUrl: './cube-tutorial.component.css',
 })
-export class CubeTutorialComponent implements OnInit {
+export class CubeTutorialComponent {
   private readonly languageService = inject(LanguageService);
   private readonly cubeStateService = inject(CubeStateService);
   private readonly destroyRef = inject(DestroyRef);
@@ -76,6 +69,7 @@ export class CubeTutorialComponent implements OnInit {
   readonly currentMoveIndex = signal<number>(0);
 
   readonly isStepExecuting = signal<boolean>(false);
+  readonly isStepExpanded = signal<boolean>(true);
   readonly completedSteps = signal<Set<number>>(new Set());
   readonly showMathNote = signal<boolean>(false);
 
@@ -94,137 +88,6 @@ export class CubeTutorialComponent implements OnInit {
   constructor() {
     this.destroyRef.onDestroy(() => this.stopAutoPlay());
   }
-
-  ngOnInit(): void {
-    // Automatically prepare the practice position on the 3D cube when entering tutorial
-    setTimeout(() => {
-      this.setupPracticeCase();
-    }, 150);
-  }
-
-  // Notation reference catalog for Rubik's cube Singmaster notation
-  readonly notationList: NotationGuideItem[] = [
-    {
-      code: 'R',
-      nameBg: 'Дясна страна (Right)',
-      nameEn: 'Right Face',
-      descBg: 'Завъртане на дясната страна по часовниковата стрелка на 90° (нагоре).',
-      descEn: 'Clockwise 90° rotation of the right layer (upwards).',
-      badge: 'R',
-    },
-    {
-      code: "R'",
-      nameBg: 'Дясна обратна (R Prime)',
-      nameEn: 'Right Inverted (Prime)',
-      descBg: 'Завъртане на дясната страна обратно на часовниковата стрелка (надолу).',
-      descEn: 'Counter-clockwise 90° rotation of the right layer (downwards).',
-      badge: "R'",
-    },
-    {
-      code: 'U',
-      nameBg: 'Горна страна (Up)',
-      nameEn: 'Up Face',
-      descBg: 'Завъртане на горната страна по часовниковата стрелка (наляво).',
-      descEn: 'Clockwise 90° rotation of top layer (leftwards).',
-      badge: 'U',
-    },
-    {
-      code: "U'",
-      nameBg: 'Горна обратна (U Prime)',
-      nameEn: 'Up Inverted (Prime)',
-      descBg: 'Завъртане на горната страна обратно на часовника (надясно).',
-      descEn: 'Counter-clockwise 90° rotation of top layer (rightwards).',
-      badge: "U'",
-    },
-    {
-      code: 'F',
-      nameBg: 'Предна страна (Front)',
-      nameEn: 'Front Face',
-      descBg: 'Завъртане на лицевата страна по посока на часовниковата стрелка.',
-      descEn: 'Clockwise 90° rotation of front face facing you.',
-      badge: 'F',
-    },
-    {
-      code: "F'",
-      nameBg: 'Предна обратна (F Prime)',
-      nameEn: 'Front Inverted (Prime)',
-      descBg: 'Завъртане на лицевата страна обратно на часовника.',
-      descEn: 'Counter-clockwise 90° rotation of front face.',
-      badge: "F'",
-    },
-    {
-      code: 'L',
-      nameBg: 'Лява страна (Left)',
-      nameEn: 'Left Face',
-      descBg: 'Завъртане на лявата страна по часовниковата стрелка (надолу).',
-      descEn: 'Clockwise 90° rotation of the left layer (downwards).',
-      badge: 'L',
-    },
-    {
-      code: "L'",
-      nameBg: 'Лява обратна (L Prime)',
-      nameEn: 'Left Inverted (Prime)',
-      descBg: 'Завъртане на лявата страна обратно на часовника (нагоре).',
-      descEn: 'Counter-clockwise 90° rotation of the left layer (upwards).',
-      badge: "L'",
-    },
-    {
-      code: 'D',
-      nameBg: 'Долна страна (Down)',
-      nameEn: 'Down Face',
-      descBg: 'Завъртане на долната основа по часовниковата стрелка.',
-      descEn: 'Clockwise 90° rotation of bottom layer.',
-      badge: 'D',
-    },
-    {
-      code: "D'",
-      nameBg: 'Долна обратна (D Prime)',
-      nameEn: 'Down Inverted (Prime)',
-      descBg: 'Завъртане на долната основа обратно на часовника.',
-      descEn: 'Counter-clockwise 90° rotation of bottom layer.',
-      badge: "D'",
-    },
-    {
-      code: 'B',
-      nameBg: 'Задна страна (Back)',
-      nameEn: 'Back Face',
-      descBg: 'Завъртане на задната страна по часовниковата стрелка.',
-      descEn: 'Clockwise 90° rotation of back layer.',
-      badge: 'B',
-    },
-    {
-      code: "B'",
-      nameBg: 'Задна обратна (B Prime)',
-      nameEn: 'Back Inverted (Prime)',
-      descBg: 'Завъртане на задната страна обратно на часовника.',
-      descEn: 'Counter-clockwise 90° rotation of back layer.',
-      badge: "B'",
-    },
-    {
-      code: 'U2',
-      nameBg: 'Горна двойна (U2)',
-      nameEn: 'Up Double Turn (180°)',
-      descBg: 'Завъртане на горния слой на 180 градуса (2 пъти U).',
-      descEn: 'Half-turn 180° rotation of top face.',
-      badge: 'U2',
-    },
-    {
-      code: 'R2',
-      nameBg: 'Дясна двойна (R2)',
-      nameEn: 'Right Double Turn (180°)',
-      descBg: 'Завъртане на десния слой на 180 градуса (2 пъти R).',
-      descEn: 'Half-turn 180° rotation of right face.',
-      badge: 'R2',
-    },
-    {
-      code: 'F2',
-      nameBg: 'Предна двойна (F2)',
-      nameEn: 'Front Double Turn (180°)',
-      descBg: 'Завъртане на предния слой на 180 градуса (2 пъти F).',
-      descEn: 'Half-turn 180° rotation of front face.',
-      badge: 'F2',
-    },
-  ];
 
   // Quick move buttons for interactive manual practice
   readonly manualMoveKeys: StandardMove[] = [
@@ -306,6 +169,14 @@ export class CubeTutorialComponent implements OnInit {
     const c = this.currentCase();
     const cId = c?.id;
 
+    if (step.id === 'white_daisy') {
+      return {
+        icon: '🌼',
+        textBg: 'Дръжте ЖЪЛТИЯ център НАГОРЕ (U). Гледайте ПРЕДНАТА стена (FRONT FACE) и качете 4-те бели ръба около жълтия център; при нужда завъртайте U за празно място!',
+        textEn: 'Hold the YELLOW center UP (U). Look at the FRONT FACE and bring all 4 white edges around yellow; turn U first if the top spot already has a petal!',
+      };
+    }
+
     if (step.id === 'white_cross') {
       if (cId === 'daisy') {
         return {
@@ -359,55 +230,55 @@ export class CubeTutorialComponent implements OnInit {
       };
     }
 
-    if (step.id === 'orient_corners_sune') {
-      if (cId === 'fish') {
+    if (step.id === 'align_yellow_edges') {
+      if (cId === 'adjacent_swap') {
         return {
-          icon: '🐟',
-          textBg: 'ЖЪЛТОТО е отгоре (U). Завъртете куба така, че главата на рибката (единственият жълт връх) да сочи долу-вляво ↙️.',
-          textEn: 'YELLOW on top (U). Rotate cube so fish head (single yellow corner) points bottom-left ↙️.',
+          icon: '🔄',
+          textBg: 'ЖЪЛТОТО е отгоре (U). Дръжте двата съвпадащи ръба отзад (B) и отдясно (R). Алгоритъмът ще размени предния и левия!',
+          textEn: 'YELLOW on top (U). Hold two matching edges at Back (B) and Right (R). Algorithm swaps Front and Left!',
         };
       }
-      if (cId === 'cross_no_corners') {
+      if (cId === 'opposite_swap') {
         return {
-          icon: '👀',
-          textBg: 'ЖЪЛТОТО е отгоре (U). Завъртете куба така, че жълтият фар на лявата страна да сочи наляво ⬅️.',
-          textEn: 'YELLOW on top (U). Rotate cube so yellow headlight on left face points left ⬅️.',
+          icon: '↔️',
+          textBg: 'ЖЪЛТОТО е отгоре (U). При срещуположни съвпадащи ръбове изпълнете алгоритъма веднъж, за да станат съседни.',
+          textEn: 'YELLOW on top (U). For opposite matching edges, execute algorithm once to get adjacent matching edges.',
         };
       }
       return {
-        icon: '🟡',
-        textBg: 'ЖЪЛТОТО е отгоре (U). Дръжте така, че предният ляв връх да има жълто, сочещо напред.',
-        textEn: 'YELLOW on top (U). Hold so front-left corner has yellow facing front.',
+        icon: '✓',
+        textBg: 'ЖЪЛТОТО е отгоре (U). Всички 4 ръба съвпадат със страничните центрове — преминете към Стъпка 6!',
+        textEn: 'YELLOW on top (U). All 4 edges match their centers — proceed to Step 6!',
       };
     }
 
-    if (step.id === 'permute_corners') {
-      if (cId === 'headlights_back') {
+    if (step.id === 'position_yellow_corners') {
+      if (cId === 'one_corner_correct') {
         return {
-          icon: '🚗',
-          textBg: 'Дръжте стената с двата еднакви ъгъла („фаровете“) откъм ГЪРБА (задната страна B).',
-          textEn: 'Hold face with two matching corner stickers (headlights) at the BACK (B face).',
+          icon: '🎯',
+          textBg: 'ЖЪЛТОТО е отгоре (U). Дръжте правилния връх отпред-вдясно (UFR). Алгоритъмът циклира останалите 3 върха.',
+          textEn: 'YELLOW on top (U). Hold the correct corner at Front-Right (UFR). Algorithm cycles the other 3 corners.',
         };
       }
       return {
         icon: '🔍',
-        textBg: 'Ако няма фарове никъде, изпълнете от произволна страна; след това ще се появят фарове и ги сложете отзад.',
-        textEn: 'If no headlights anywhere, execute from any side; headlights will appear, then place them at the back.',
+        textBg: 'ЖЪЛТОТО е отгоре (U). Ако няма нито един верен връх, изпълнете от произволна страна; след това ще има 1 верен връх.',
+        textEn: 'YELLOW on top (U). If no corners in place, execute from any side; then 1 corner will be in place.',
       };
     }
 
-    if (step.id === 'permute_edges_solved') {
-      if (cId === 'clockwise' || cId === 'counter_clockwise') {
+    if (step.id === 'orient_yellow_corners_solved') {
+      if (cId === 'next_corner') {
         return {
-          icon: '🏁',
-          textBg: 'Дръжте напълно готовата едноцветна стена откъм ГЪРБА (задната страна B). Останалите 3 ръба се циклират.',
-          textEn: 'Hold fully solved solid face at the BACK (B face). Remaining 3 edges cycle into place.',
+          icon: '👆',
+          textBg: 'Не въртете целия куб! Завъртете САМО горния слой (U\' / U), за да вкарате следващия обърнат ъгъл отпред-вдясно (UFR).',
+          textEn: 'Do NOT rotate the whole cube! Turn ONLY the top face (U\' / U) to bring the next twisted corner into UFR.',
         };
       }
       return {
-        icon: '🔄',
-        textBg: 'Ако няма готова стена, изпълнете формулата веднъж; ще получите готова стена — сложете я отзад и повторете.',
-        textEn: 'If no solid face, execute once; you will get one solved face — place it at back and repeat.',
+        icon: '🏆',
+        textBg: 'ЖЪЛТОТО е отгоре (U). Дръжте ненареден връх отпред-вдясно (UFR) и повтаряйте R\' D\' R D, докато жълтото отиде отгоре. Въртете САМО горната страна (U) за следващия връх!',
+        textEn: 'YELLOW on top (U). Hold unsolved corner at Front-Right (UFR) and repeat R\' D\' R D until yellow faces Up. Turn ONLY the U face to bring next corner!',
       };
     }
 
@@ -444,189 +315,38 @@ export class CubeTutorialComponent implements OnInit {
         descEn: 'Rotate front clockwise (F) → execute the familiar Right Trigger (R U R\' U\') → rotate front counter-clockwise (F\'). Super easy!',
       };
     }
-    if (step.id === 'orient_corners_sune') {
+    if (step.id === 'align_yellow_edges') {
       return {
-        titleBg: 'Трансформация „Сюне“ (Sune)',
-        titleEn: 'Sune Transformation',
-        descBg: '⬆️ Вдигаш десния → ⬅️ Горният бяга → ⬇️ Сваляш десния → ⬅️ Горният продължава → ⬆️ Вдигаш десния → 🔄 Двойно завъртане на 180° и ⬇️ сваляш!',
-        descEn: '⬆️ Right up → ⬅️ Top moves → ⬇️ Right down → ⬅️ Top moves again → ⬆️ Right up → 🔄 Double 180° turn and ⬇️ down!',
+        titleBg: 'Размяна на съседни ръбове [R U R\' U R U2 R\' U]',
+        titleEn: 'Edge Alignment Algorithm [R U R\' U R U2 R\' U]',
+        descBg: '⬆️ Вдигаш десния → ⬅️ Горният бяга наляво → ⬇️ Сваляш десния → ⬅️ Горният продължава → ⬆️ Вдигаш десния → 🔄 Двойно завъртане 180° → ⬇️ Сваляш → ⬅️ Довършваш с U!',
+        descEn: '⬆️ Right up → ⬅️ Top left → ⬇️ Right down → ⬅️ Top left again → ⬆️ Right up → 🔄 Double turn 180° → ⬇️ Down → ⬅️ Align with U!',
       };
     }
-    if (step.id === 'permute_corners') {
+    if (step.id === 'position_yellow_corners') {
       return {
-        titleBg: 'A-пермутация („Фарове“)',
-        titleEn: 'A-Permutation (Headlights)',
-        descBg: 'R\' F R\' B2 R F\' R\' B2 R2. Разменя предните 2 върха и запазва фаровете отзад!',
-        descEn: 'R\' F R\' B2 R F\' R\' B2 R2. Swaps the 2 front corners while keeping the back headlights intact!',
+        titleBg: 'Алгоритъм на Никлас (Пермутация на върхове) [U R U\' L\' U R\' U\' L]',
+        titleEn: 'Niklas Corner Permutation [U R U\' L\' U R\' U\' L]',
+        descBg: '⬅️ Горна наляво → ⬆️ Дясна нагоре → ➡️ Горна надясно → ⬆️ Лява нагоре → ⬅️ Връщаш горната → ⬇️ Дясна надолу → ➡️ Връщаш горната → ⬇️ Лява надолу. Перфектно циклира 3 върха!',
+        descEn: '⬅️ Top left → ⬆️ Right up → ➡️ Top right → ⬆️ Left up → ⬅️ Undo top → ⬇️ Right down → ➡️ Undo top → ⬇️ Left down. Pure 3-cycle of corners!',
       };
     }
-    if (step.id === 'permute_edges_solved') {
+    if (step.id === 'orient_yellow_corners_solved') {
       return {
-        titleBg: 'U-пермутация (Финално нареждане!)',
-        titleEn: 'U-Permutation (Final Solve!)',
-        descBg: 'Разменя по часовника последните 3 нерешени ръба. Дръж готовата стена отзад и кубът е 100% нареден!',
-        descEn: 'Cycles the remaining 3 unsolved edges clockwise. Keep solid face at back and cube is 100% solved!',
+        titleBg: 'Комутатор за върхове [R\' D\' R D]',
+        titleEn: 'Corner Commutator [R\' D\' R D]',
+        descBg: '⬇️ Дясна надолу → ⬅️ Долна наляво → ⬆️ Дясна нагоре → ➡️ Долна надясно. Повтаряш 2 или 4 пъти, докато жълтото отиде отгоре. Не върти кубчето — завъртай само горната страна с U за следващия ъгъл!',
+        descEn: '⬇️ Right down → ⬅️ Bottom left → ⬆️ Right up → ➡️ Bottom right. Repeat 2 or 4 times until yellow is UP. Never rotate the cube — turn only the U face for the next corner!',
       };
     }
     return null;
-  });
-
-  readonly currentCasePattern = computed<string[][]>(() => {
-    const step = this.currentStep();
-    const c = this.currentCase();
-    const cId = c?.id;
-    const Y = '#fbbf24'; // yellow
-    const W = '#f8fafc'; // white
-    const D = '#334155'; // dim / neutral grey
-    const G = '#10b981'; // green
-    const R = '#ef4444'; // red
-    const B = '#3b82f6'; // blue
-    const O = '#f97316'; // orange
-
-    if (step.id === 'white_cross') {
-      if (cId === 'daisy') {
-        return [
-          [D, W, D],
-          [W, Y, W],
-          [D, W, D],
-        ];
-      }
-      return [
-        [D, W, D],
-        [W, W, W],
-        [D, W, D],
-      ];
-    }
-
-    if (step.id === 'first_layer_corners') {
-      if (cId === 'white_up') {
-        return [
-          [D, W, D],
-          [W, W, W],
-          [D, W, W],
-        ];
-      }
-      return [
-        [D, W, D],
-        [W, W, W],
-        [D, W, B],
-      ];
-    }
-
-    if (step.id === 'second_layer_edges') {
-      if (cId === 'insert_left') {
-        return [
-          [D, G, D],
-          [D, G, D],
-          [B, G, D],
-        ];
-      }
-      return [
-        [D, G, D],
-        [D, G, D],
-        [D, G, R],
-      ];
-    }
-
-    if (step.id === 'yellow_cross') {
-      if (cId === 'dot') {
-        return [
-          [D, D, D],
-          [D, Y, D],
-          [D, D, D],
-        ];
-      }
-      if (cId === 'l_shape') {
-        return [
-          [D, Y, D],
-          [Y, Y, D],
-          [D, D, D],
-        ];
-      }
-      if (cId === 'horizontal_line') {
-        return [
-          [D, D, D],
-          [Y, Y, Y],
-          [D, D, D],
-        ];
-      }
-      return [
-        [D, Y, D],
-        [Y, Y, Y],
-        [D, Y, D],
-      ];
-    }
-
-    if (step.id === 'orient_corners_sune') {
-      if (cId === 'fish') {
-        return [
-          [D, Y, D],
-          [Y, Y, Y],
-          [Y, Y, D],
-        ];
-      }
-      if (cId === 'cross_no_corners') {
-        return [
-          [D, Y, D],
-          [Y, Y, Y],
-          [D, Y, D],
-        ];
-      }
-      if (cId === 'two_corners') {
-        return [
-          [Y, Y, D],
-          [Y, Y, Y],
-          [Y, Y, D],
-        ];
-      }
-      return [
-        [D, Y, D],
-        [Y, Y, Y],
-        [Y, Y, D],
-      ];
-    }
-
-    if (step.id === 'permute_corners') {
-      if (cId === 'headlights_back') {
-        return [
-          [G, D, G],
-          [D, Y, D],
-          [R, D, B],
-        ];
-      }
-      return [
-        [G, D, O],
-        [D, Y, D],
-        [R, D, B],
-      ];
-    }
-
-    if (step.id === 'permute_edges_solved') {
-      if (cId === 'clockwise' || cId === 'counter_clockwise') {
-        return [
-          [G, G, G],
-          [O, Y, R],
-          [B, G, B],
-        ];
-      }
-      return [
-        [G, R, G],
-        [O, Y, B],
-        [B, O, B],
-      ];
-    }
-
-    return [
-      [D, Y, D],
-      [Y, Y, Y],
-      [D, Y, D],
-    ];
   });
 
   prevStep(): void {
     if (this.currentStepIndex() > 0) {
       this.stopAutoPlay();
       this.currentStepIndex.update((i) => i - 1);
+      this.isStepExpanded.set(true);
       this.selectedCaseIndex.set(0);
       this.currentMoveIndex.set(0);
       this.showMathNote.set(false);
@@ -639,6 +359,7 @@ export class CubeTutorialComponent implements OnInit {
     if (this.currentStepIndex() < this.steps.length - 1) {
       this.stopAutoPlay();
       this.currentStepIndex.update((i) => i + 1);
+      this.isStepExpanded.set(true);
       this.selectedCaseIndex.set(0);
       this.currentMoveIndex.set(0);
       this.showMathNote.set(false);
@@ -650,6 +371,7 @@ export class CubeTutorialComponent implements OnInit {
   selectStep(index: number): void {
     this.stopAutoPlay();
     this.currentStepIndex.set(index);
+    this.isStepExpanded.set(true);
     this.selectedCaseIndex.set(0);
     this.currentMoveIndex.set(0);
     this.showMathNote.set(false);
@@ -657,12 +379,20 @@ export class CubeTutorialComponent implements OnInit {
     this.setupPracticeCase();
   }
 
+  toggleStepAccordion(index: number): void {
+    if (this.currentStepIndex() === index) {
+      this.stopAutoPlay();
+      this.isStepExpanded.update((open) => !open);
+      return;
+    }
+    this.selectStep(index);
+  }
+
   selectCase(index: number): void {
     this.stopAutoPlay();
     this.selectedCaseIndex.set(index);
     this.currentMoveIndex.set(0);
     this.practiceFeedback.set(null);
-    this.setupPracticeCase();
   }
 
   toggleMathNote(): void {
@@ -688,9 +418,15 @@ export class CubeTutorialComponent implements OnInit {
     this.showSolver.set(true);
   }
 
-  jumpToStage(stageNumber: number): void {
+  jumpToStage(stageIdOrNumber: string | number): void {
     this.showSolver.set(false);
-    this.selectStep(stageNumber - 1);
+    const idx =
+      typeof stageIdOrNumber === 'string'
+        ? this.steps.findIndex((s) => s.id === stageIdOrNumber)
+        : stageIdOrNumber - 1;
+    if (idx >= 0 && idx < this.steps.length) {
+      this.selectStep(idx);
+    }
   }
 
   setPlaybackSpeed(speed: number): void {
@@ -706,11 +442,11 @@ export class CubeTutorialComponent implements OnInit {
     const curCase = this.currentCase();
     const curStep = this.currentStep();
 
-    // Priority: case setupMoves -> step setupAlgorithm -> algebraic inverse of algorithm
+    // Priority: case setupMoves (including explicit '') -> step setupAlgorithm -> algebraic inverse
     const setupSeq =
-      curCase?.setupMoves ||
-      curStep.setupAlgorithm ||
-      RubikGroupAlgebra.invertAlgorithm(this.activeAlgorithm());
+      curCase?.setupMoves !== undefined
+        ? curCase.setupMoves
+        : curStep.setupAlgorithm || RubikGroupAlgebra.invertAlgorithm(this.activeAlgorithm());
 
     const label = this.isBg
       ? `Позиция: ${curCase ? curCase.nameBg : curStep.titleBg}`
@@ -797,6 +533,8 @@ export class CubeTutorialComponent implements OnInit {
   }
 
   private startAutoPlay(): void {
+    if (this.currentStepMoves().length === 0) return;
+
     if (this.currentMoveIndex() >= this.currentStepMoves().length) {
       this.setupPracticeCase();
       setTimeout(() => this.runAutoPlayStep(), 350);
@@ -851,8 +589,10 @@ export class CubeTutorialComponent implements OnInit {
    * Execute entire algorithm at once with 3D animation.
    */
   onExecuteAlgorithm(): void {
+    const algo = this.activeAlgorithm().trim();
+    if (!algo || this.currentStepMoves().length === 0) return;
+
     const stepIdx = this.currentStepIndex();
-    const algo = this.activeAlgorithm();
     this.isStepExecuting.set(true);
     this.stopAutoPlay();
 
@@ -915,13 +655,6 @@ export class CubeTutorialComponent implements OnInit {
         });
       }
     });
-  }
-
-  /**
-   * Directly test a notation move from the Notation Guide.
-   */
-  testNotationMove(move: StandardMove): void {
-    this.cubeStateService.applyMove(move);
   }
 
   onReset(): void {

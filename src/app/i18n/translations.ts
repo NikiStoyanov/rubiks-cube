@@ -429,8 +429,32 @@ export interface Translations {
   tutorialOrientationTitle: string;
   tutorialMnemonicTitle: string;
   tutorialPatternTitle: string;
+  visualTargetTitle: string;
+  visualCaseTitle: string;
+  tutorialGuideTitle: string;
+  tutorialWhenToUse: string;
+  tutorialCaseCompareTitle: string;
+  tutorialSelectedCaseBadge: string;
+  tutorialNoMovesBadge: string;
   tutorialHintBtn: string;
   tutorialReloadCaseBtn: string;
+  guideBtn: string;
+  guidePanelTitle: string;
+  guidePanelSubtitle: string;
+  guideHoldSectionTitle: string;
+  guideMovesSectionTitle: string;
+  heroBadge1: string;
+  heroBadge2: string;
+  heroBadge3: string;
+  heroTitle: string;
+  heroSubtitle: string;
+  heroCtaTutorial: string;
+  heroCtaCustom: string;
+  heroStat1Lbl: string;
+  heroStat2Lbl: string;
+  heroStat3Lbl: string;
+  heroStat4Lbl: string;
+  heroVisualCaption: string;
 
   // Shared Modal Actions
   modalCloseBtn: string;
@@ -876,7 +900,7 @@ export const translations: Record<Language, Translations> = {
     academyBadge: 'Beginner Academy',
     stepCounterStep: 'Step',
     stepCounterOf: 'of',
-    tutorialNotationBtn: 'Notation',
+    tutorialNotationBtn: 'Hold & Moves',
     tutorialResetBtn: 'Reset',
     tutorialSolveBtn: 'Solve My Cube',
     tutorialHideSolveBtn: 'Hide Solver',
@@ -898,8 +922,32 @@ export const translations: Record<Language, Translations> = {
     tutorialOrientationTitle: 'How to Hold the Cube:',
     tutorialMnemonicTitle: 'Easy Memory Trick:',
     tutorialPatternTitle: 'Target Pattern (Top View):',
+    visualTargetTitle: 'Target Look:',
+    visualCaseTitle: 'Current Case:',
+    tutorialGuideTitle: 'Step-by-Step Detailed Guide:',
+    tutorialWhenToUse: 'How to spot:',
+    tutorialCaseCompareTitle: 'Compare Cases (Pick yours):',
+    tutorialSelectedCaseBadge: 'Active',
+    tutorialNoMovesBadge: 'No moves needed',
     tutorialHintBtn: '💡 Hint',
     tutorialReloadCaseBtn: '🔄 Reload Case',
+    guideBtn: 'Grip & Moves',
+    guidePanelTitle: 'Cube Grip & Visual Move Guide',
+    guidePanelSubtitle: 'Visual illustrations showing how to hold the cube cleanly and how every single move rotates.',
+    guideHoldSectionTitle: 'How to Hold the Cube & Read Turns',
+    guideMovesSectionTitle: 'Visual Preview of Every Move',
+    heroBadge1: '3×3×3 Visual Academy',
+    heroBadge2: '8-Step Official Guide',
+    heroBadge3: 'Group Theory Lab',
+    heroTitle: 'Master the Rubik’s Cube — Step by Step & Visually',
+    heroSubtitle: 'Learn proper cube grip, inspect live on-hover animated previews for every turn below, or jump straight into interactive 3D lessons, camera scanning, and algebraic analysis.',
+    heroCtaTutorial: 'Start 3D Tutorials',
+    heroCtaCustom: 'Scan / Enter My Cube',
+    heroStat1Lbl: 'Valid Cube States',
+    heroStat2Lbl: 'Official Steps',
+    heroStat3Lbl: 'Hover Move Previews',
+    heroStat4Lbl: 'Fixed Centers',
+    heroVisualCaption: 'Interactive Grip & Move Map',
   },
   bg: {
     appTitle: 'Групови действия върху Кубчето на Рубик',
@@ -1320,7 +1368,7 @@ export const translations: Record<Language, Translations> = {
     academyBadge: 'Академия за начинаещи',
     stepCounterStep: 'Стъпка',
     stepCounterOf: 'от',
-    tutorialNotationBtn: 'Нотация',
+    tutorialNotationBtn: 'Захват и Ходове',
     tutorialResetBtn: 'Ресет',
     tutorialSolveBtn: 'Реши моето кубче',
     tutorialHideSolveBtn: 'Скрий Решителя',
@@ -1342,7 +1390,31 @@ export const translations: Record<Language, Translations> = {
     tutorialOrientationTitle: 'Как да държите кубчето:',
     tutorialMnemonicTitle: 'Лесно запомняне на формулата:',
     tutorialPatternTitle: 'Търсен модел (Изглед отгоре):',
+    visualTargetTitle: 'Трябва да изглежда така:',
+    visualCaseTitle: 'Текуща ситуация:',
+    tutorialGuideTitle: 'Подробно обяснение стъпка по стъпка:',
+    tutorialWhenToUse: 'Как да го разпознаете:',
+    tutorialCaseCompareTitle: 'Различаване на случаите (Изберете вашия):',
+    tutorialSelectedCaseBadge: 'Избран',
+    tutorialNoMovesBadge: 'Не са нужни ходове',
     tutorialHintBtn: '💡 Подсказка',
     tutorialReloadCaseBtn: '🔄 Зареди отначало',
+    guideBtn: 'Захват и Ходове',
+    guidePanelTitle: 'Как се държи кубчето и превю на ходовете',
+    guidePanelSubtitle: 'Визуални картинки за правилния захват на кубчето и посоката на всеки отделен ход.',
+    guideHoldSectionTitle: 'Как е добре да държите кубчето като цяло',
+    guideMovesSectionTitle: 'Визуално превю на всеки ход (с картинки)',
+    heroBadge1: '3×3×3 Визуална Академия',
+    heroBadge2: '8 Официални Стъпки',
+    heroBadge3: 'Теория на Групите',
+    heroTitle: 'Научи се да редиш Кубчето на Рубик — ясно и визуално',
+    heroSubtitle: 'Виж как се държи кубчето правилно, разгледай анимираното превю при посочване на всеки ход по-долу и премини към интерактивните 3D уроци, скенер с камера или математическата лаборатория.',
+    heroCtaTutorial: 'Започни 3D Уроците',
+    heroCtaCustom: 'Въведи Моето Кубче',
+    heroStat1Lbl: 'Възможни позиции',
+    heroStat2Lbl: 'Стъпки в урока',
+    heroStat3Lbl: 'Анимирани хода (Hover)',
+    heroStat4Lbl: 'Фиксирани центъра',
+    heroVisualCaption: 'Карта на захвата и стените',
   },
 };
