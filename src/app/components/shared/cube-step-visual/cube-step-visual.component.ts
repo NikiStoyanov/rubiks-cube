@@ -28,7 +28,16 @@ export interface CubeDiagramSpec {
     | 'daisy-r'
     | 'daisy-fr'
     | 'daisy-fprime-r'
-    | 'daisy-f2';
+    | 'daisy-f2'
+    | 'white-left-trigger'
+    | 'white-right-trigger'
+    | 'white-bottom-eject'
+    | 'edge-left'
+    | 'edge-right'
+    | 'edge-eject'
+    | 'corner-yellow-left'
+    | 'matching-left-corners'
+    | 'back-face-solved';
   /** Subtle 'FRONT' label under Front face to clarify orientation */
   showFrontLabel?: boolean;
 }
@@ -54,6 +63,21 @@ const TOKEN_COLORS: Record<CellToken, string> = {
   R: FACE_COLORS.R,
   X: MUTED_FILL,
 };
+
+const FRONT_FACE_TOKEN_MAP: Record<FaceName, Record<FaceName, FaceName>> = {
+  F: { U: 'U', D: 'D', F: 'F', R: 'R', B: 'B', L: 'L' },
+  R: { U: 'U', D: 'D', F: 'R', R: 'B', B: 'L', L: 'F' },
+  B: { U: 'U', D: 'D', F: 'B', R: 'L', B: 'F', L: 'R' },
+  L: { U: 'U', D: 'D', F: 'L', R: 'F', B: 'R', L: 'B' },
+  U: { U: 'U', D: 'D', F: 'F', R: 'R', B: 'B', L: 'L' },
+  D: { U: 'U', D: 'D', F: 'F', R: 'R', B: 'B', L: 'L' },
+};
+
+function remapFaceGrid(grid: FaceGrid, faceMap: Record<FaceName, FaceName>): FaceGrid {
+  return grid.map((row) =>
+    row.map((cell) => (cell === 'X' ? 'X' : faceMap[cell])) as [CellToken, CellToken, CellToken]
+  ) as FaceGrid;
+}
 
 function makeBlankGrid(center?: FaceName): FaceGrid {
   return [
@@ -154,6 +178,21 @@ const GOAL_SPECS: Record<string, CubeDiagramSpec> = {
     ],
   },
 
+  // Stage 6: Full Yellow Face on Top (F2L solved, side colors of U layer don't matter yet)
+  yellow_face: {
+    u: makeFullGrid('U'),
+    f: [
+      ['X', 'X', 'X'],
+      ['F', 'F', 'F'],
+      ['F', 'F', 'F'],
+    ],
+    r: [
+      ['X', 'X', 'X'],
+      ['R', 'R', 'R'],
+      ['R', 'R', 'R'],
+    ],
+  },
+
   // Stage 5: Align Yellow Cross Edges with Lateral Centers
   align_yellow_edges: {
     u: [
@@ -173,24 +212,19 @@ const GOAL_SPECS: Record<string, CubeDiagramSpec> = {
     ],
   },
 
-  // Stage 6: Position Yellow Corners into Home Slots (correctly placed, may be twisted)
+  // Stage 7: Position Yellow Corners (Full Yellow Face + aligned top corners, F2L solved)
   position_yellow_corners: {
-    u: [
-      ['U', 'U', 'U'],
-      ['U', 'U', 'U'],
-      ['F', 'U', 'F'],
-    ],
+    u: makeFullGrid('U'),
     f: [
-      ['L', 'F', 'R'],
+      ['F', 'X', 'F'],
       ['F', 'F', 'F'],
       ['F', 'F', 'F'],
     ],
     r: [
-      ['U', 'R', 'R'],
+      ['R', 'X', 'R'],
       ['R', 'R', 'R'],
       ['R', 'R', 'R'],
     ],
-    highlightUFR: true,
   },
 
   // Stage 7: Orient Yellow Corners (100% Solved Cube!)
@@ -261,7 +295,7 @@ const CASE_SPECS: Record<string, CubeDiagramSpec> = {
     showFrontLabel: true,
   },
 
-  // Step 2 (White Cross) Cases
+  // Step 2 (White Cross) Case
   daisy: {
     u: [
       ['X', 'D', 'X'],
@@ -279,44 +313,32 @@ const CASE_SPECS: Record<string, CubeDiagramSpec> = {
       ['X', 'X', 'X'],
     ],
   },
-  flipped_bottom: {
-    u: makeBlankGrid('U'),
-    f: [
-      ['X', 'X', 'X'],
-      ['X', 'F', 'X'],
-      ['X', 'D', 'X'],
-    ],
-    r: [
-      ['X', 'X', 'X'],
-      ['X', 'R', 'X'],
-      ['X', 'R', 'X'],
-    ],
-    d: [
-      ['X', 'F', 'X'],
-      ['D', 'D', 'D'],
-      ['X', 'D', 'X'],
-    ],
-  },
-  equatorial: {
-    u: makeBlankGrid('U'),
-    f: [
-      ['X', 'X', 'X'],
-      ['X', 'F', 'D'],
-      ['X', 'X', 'X'],
-    ],
-    r: [
-      ['X', 'X', 'X'],
-      ['F', 'R', 'X'],
-      ['X', 'R', 'X'],
-    ],
-    d: [
-      ['X', 'X', 'X'],
-      ['D', 'D', 'D'],
-      ['X', 'D', 'X'],
-    ],
-  },
 
-  // Step 2 Cases (Corner at UFR above empty DFR slot)
+  // Step 3 Cases (4 Official Rubik's White Corner Cases)
+  white_top_left: {
+    u: [
+      ['X', 'X', 'X'],
+      ['X', 'U', 'X'],
+      ['L', 'X', 'X'],
+    ],
+    f: [
+      ['F', 'X', 'X'],
+      ['X', 'F', 'X'],
+      ['X', 'F', 'X'],
+    ],
+    r: [
+      ['X', 'X', 'X'],
+      ['X', 'R', 'X'],
+      ['X', 'R', 'X'],
+    ],
+    d: [
+      ['X', 'D', 'X'],
+      ['D', 'D', 'D'],
+      ['X', 'D', 'X'],
+    ],
+    overlayHint: 'white-left-trigger',
+    showFrontLabel: true,
+  },
   white_right: {
     u: [
       ['X', 'X', 'X'],
@@ -339,29 +361,8 @@ const CASE_SPECS: Record<string, CubeDiagramSpec> = {
       ['D', 'D', 'D'],
     ],
     highlightUFR: true,
-  },
-  white_front: {
-    u: [
-      ['X', 'X', 'X'],
-      ['X', 'U', 'X'],
-      ['X', 'X', 'F'],
-    ],
-    f: [
-      ['X', 'X', 'D'],
-      ['X', 'F', 'X'],
-      ['F', 'F', 'X'],
-    ],
-    r: [
-      ['R', 'X', 'X'],
-      ['X', 'R', 'X'],
-      ['X', 'R', 'R'],
-    ],
-    d: [
-      ['D', 'D', 'X'],
-      ['D', 'D', 'D'],
-      ['D', 'D', 'D'],
-    ],
-    highlightUFR: true,
+    overlayHint: 'white-right-trigger',
+    showFrontLabel: true,
   },
   white_up: {
     u: [
@@ -385,9 +386,30 @@ const CASE_SPECS: Record<string, CubeDiagramSpec> = {
       ['D', 'D', 'D'],
     ],
     highlightUFR: true,
+    showFrontLabel: true,
+  },
+  white_bottom: {
+    u: makeBlankGrid('U'),
+    f: [
+      ['X', 'X', 'X'],
+      ['X', 'F', 'X'],
+      ['F', 'F', 'R'],
+    ],
+    r: [
+      ['X', 'X', 'X'],
+      ['X', 'R', 'X'],
+      ['D', 'R', 'R'],
+    ],
+    d: [
+      ['D', 'D', 'F'],
+      ['D', 'D', 'D'],
+      ['D', 'D', 'D'],
+    ],
+    overlayHint: 'white-bottom-eject',
+    showFrontLabel: true,
   },
 
-  // Step 3 Cases
+  // Step 4 Cases
   insert_right: {
     u: [
       ['X', 'X', 'X'],
@@ -404,6 +426,8 @@ const CASE_SPECS: Record<string, CubeDiagramSpec> = {
       ['X', 'R', 'R'],
       ['R', 'R', 'R'],
     ],
+    overlayHint: 'edge-right',
+    showFrontLabel: true,
   },
   insert_left: {
     u: [
@@ -421,9 +445,15 @@ const CASE_SPECS: Record<string, CubeDiagramSpec> = {
       ['R', 'R', 'R'],
       ['R', 'R', 'R'],
     ],
+    overlayHint: 'edge-left',
+    showFrontLabel: true,
   },
   stuck_middle: {
-    u: makeBlankGrid('U'),
+    u: [
+      ['X', 'X', 'X'],
+      ['X', 'U', 'X'],
+      ['X', 'U', 'X'],
+    ],
     f: [
       ['X', 'X', 'X'],
       ['F', 'F', 'R'],
@@ -434,9 +464,11 @@ const CASE_SPECS: Record<string, CubeDiagramSpec> = {
       ['F', 'R', 'R'],
       ['R', 'R', 'R'],
     ],
+    overlayHint: 'edge-eject',
+    showFrontLabel: true,
   },
 
-  // Step 4 Cases
+  // Step 5 Cases
   l_shape: {
     u: [
       ['X', 'U', 'X'],
@@ -453,6 +485,7 @@ const CASE_SPECS: Record<string, CubeDiagramSpec> = {
       ['R', 'R', 'R'],
       ['R', 'R', 'R'],
     ],
+    showFrontLabel: true,
   },
   horizontal_line: {
     u: [
@@ -470,6 +503,7 @@ const CASE_SPECS: Record<string, CubeDiagramSpec> = {
       ['R', 'R', 'R'],
       ['R', 'R', 'R'],
     ],
+    showFrontLabel: true,
   },
   dot: {
     u: makeBlankGrid('U'),
@@ -483,9 +517,67 @@ const CASE_SPECS: Record<string, CubeDiagramSpec> = {
       ['R', 'R', 'R'],
       ['R', 'R', 'R'],
     ],
+    showFrontLabel: true,
   },
 
-  // Step 5 Cases
+  // Step 6 Cases (The Yellow Face - Sune)
+  no_corners_yellow: {
+    u: [
+      ['X', 'U', 'X'],
+      ['U', 'U', 'U'],
+      ['X', 'U', 'X'],
+    ],
+    f: [
+      ['X', 'X', 'X'],
+      ['F', 'F', 'F'],
+      ['F', 'F', 'F'],
+    ],
+    r: [
+      ['X', 'X', 'X'],
+      ['R', 'R', 'R'],
+      ['R', 'R', 'R'],
+    ],
+    overlayHint: 'corner-yellow-left',
+    showFrontLabel: true,
+  },
+  one_corner_yellow: {
+    u: [
+      ['X', 'U', 'X'],
+      ['U', 'U', 'U'],
+      ['U', 'U', 'X'],
+    ],
+    f: [
+      ['X', 'X', 'X'],
+      ['F', 'F', 'F'],
+      ['F', 'F', 'F'],
+    ],
+    r: [
+      ['X', 'X', 'X'],
+      ['R', 'R', 'R'],
+      ['R', 'R', 'R'],
+    ],
+    showFrontLabel: true,
+  },
+  two_corners_yellow: {
+    u: [
+      ['U', 'U', 'X'],
+      ['U', 'U', 'U'],
+      ['X', 'U', 'U'],
+    ],
+    f: [
+      ['U', 'X', 'X'],
+      ['F', 'F', 'F'],
+      ['F', 'F', 'F'],
+    ],
+    r: [
+      ['X', 'X', 'X'],
+      ['R', 'R', 'R'],
+      ['R', 'R', 'R'],
+    ],
+    showFrontLabel: true,
+  },
+
+  // Step 6 Cases (Legacy Solver Alignment)
   adjacent_swap: {
     u: [
       ['X', 'U', 'X'],
@@ -524,7 +616,38 @@ const CASE_SPECS: Record<string, CubeDiagramSpec> = {
   },
   all_aligned: GOAL_SPECS['align_yellow_edges'],
 
-  // Step 6 Cases
+  // Step 7 Cases (Position Yellow Corners - Left Headlights + Sune)
+  no_matching_corners: {
+    u: makeFullGrid('U'),
+    f: [
+      ['L', 'X', 'R'],
+      ['F', 'F', 'F'],
+      ['F', 'F', 'F'],
+    ],
+    r: [
+      ['B', 'X', 'L'],
+      ['R', 'R', 'R'],
+      ['R', 'R', 'R'],
+    ],
+    showFrontLabel: true,
+  },
+  two_matching_corners: {
+    u: makeFullGrid('U'),
+    f: [
+      ['F', 'X', 'R'],
+      ['F', 'F', 'F'],
+      ['F', 'F', 'F'],
+    ],
+    r: [
+      ['B', 'X', 'F'],
+      ['R', 'R', 'R'],
+      ['R', 'R', 'R'],
+    ],
+    overlayHint: 'matching-left-corners',
+    showFrontLabel: true,
+  },
+
+  // Step 7 Cases (Legacy Solver Corner Cycling)
   one_corner_correct: {
     u: [
       ['L', 'U', 'F'],
@@ -561,7 +684,39 @@ const CASE_SPECS: Record<string, CubeDiagramSpec> = {
     ],
   },
 
-  // Step 7 Cases
+  // Step 8 Cases (Position Yellow Edges - Solved Face at Back)
+  solved_face_back: {
+    u: makeFullGrid('U'),
+    f: [
+      ['F', 'L', 'F'],
+      ['F', 'F', 'F'],
+      ['F', 'F', 'F'],
+    ],
+    r: [
+      ['R', 'F', 'R'],
+      ['R', 'R', 'R'],
+      ['R', 'R', 'R'],
+    ],
+    overlayHint: 'back-face-solved',
+    showFrontLabel: true,
+  },
+  no_solved_face: {
+    u: makeFullGrid('U'),
+    f: [
+      ['F', 'B', 'F'],
+      ['F', 'F', 'F'],
+      ['F', 'F', 'F'],
+    ],
+    r: [
+      ['R', 'L', 'R'],
+      ['R', 'R', 'R'],
+      ['R', 'R', 'R'],
+    ],
+    overlayHint: 'swap-edges',
+    showFrontLabel: true,
+  },
+
+  // Step 8 Cases (Legacy Solver Final Twist)
   yellow_right: {
     u: [
       ['U', 'U', 'U'],
@@ -785,6 +940,55 @@ const CASE_SPECS: Record<string, CubeDiagramSpec> = {
             <path d="M 62 122 Q 46 92 67 62" fill="none" stroke="#4ade80" stroke-width="2.4" stroke-linecap="round" />
             <polygon points="71,58 63,62 69,67" fill="#4ade80" />
           </g>
+        } @else if (spec().overlayHint === 'white-left-trigger') {
+          <g pointer-events="none">
+            <polygon points="29,51 35,48 35,66 29,63" fill="#f8fafc" stroke="#090d16" stroke-width="0.9" stroke-linejoin="round" />
+            <path d="M 27 65 Q 25 83 34 99" fill="none" stroke="#fb923c" stroke-width="2.2" stroke-linecap="round" />
+            <polygon points="36,104 29,98 37,96" fill="#fb923c" />
+          </g>
+        } @else if (spec().overlayHint === 'white-right-trigger') {
+          <g pointer-events="none">
+            <path d="M 101 82 Q 108 99 101 114" fill="none" stroke="#f87171" stroke-width="2.2" stroke-linecap="round" />
+            <polygon points="99,119 98,111 105,114" fill="#f87171" />
+          </g>
+        } @else if (spec().overlayHint === 'white-bottom-eject') {
+          <g pointer-events="none">
+            <path d="M 101 118 Q 108 100 101 84" fill="none" stroke="#ef4444" stroke-width="2.4" stroke-linecap="round" />
+            <polygon points="99,79 97,87 105,85" fill="#ef4444" />
+          </g>
+        } @else if (spec().overlayHint === 'edge-left') {
+          <g pointer-events="none">
+            <path d="M 62 73 Q 52 70 48 80" fill="none" stroke="#fb923c" stroke-width="2.4" stroke-linecap="round" />
+            <polygon points="44,84 45,76 51,81" fill="#fb923c" />
+          </g>
+        } @else if (spec().overlayHint === 'edge-right') {
+          <g pointer-events="none">
+            <path d="M 62 73 Q 75 81 78 96" fill="none" stroke="#f87171" stroke-width="2.4" stroke-linecap="round" />
+            <polygon points="79,101 74,95 82,95" fill="#f87171" />
+          </g>
+        } @else if (spec().overlayHint === 'edge-eject') {
+          <g pointer-events="none">
+            <path d="M 96 103 Q 106 94 104 79" fill="none" stroke="#ef4444" stroke-width="2.4" stroke-linecap="round" />
+            <polygon points="104,74 100,81 108,81" fill="#ef4444" />
+          </g>
+        } @else if (spec().overlayHint === 'corner-yellow-left') {
+          <g pointer-events="none">
+            <polygon points="34,49 23,54 23,67 34,63" fill="#eab308" stroke="#fef08a" stroke-width="1.2" />
+            <path d="M 21 59 L 13 59" fill="none" stroke="#eab308" stroke-width="2" stroke-linecap="round" />
+            <polygon points="10,59 15,56 15,62" fill="#eab308" />
+          </g>
+        } @else if (spec().overlayHint === 'matching-left-corners') {
+          <g pointer-events="none">
+            <polygon points="36,48 26,42 43,32 53,38" [attr.fill]="leftFaceColor()" stroke="#f8fafc" stroke-width="1.1" />
+            <polygon points="71,28 61,22 78,12 88,18" [attr.fill]="leftFaceColor()" stroke="#f8fafc" stroke-width="1.1" />
+          </g>
+        } @else if (spec().overlayHint === 'back-face-solved') {
+          <g transform="translate(128, 22)" pointer-events="none">
+            <rect x="-18" y="-9" width="36" height="16" rx="8" fill="#0f172a" stroke="#10b981" stroke-width="1.2" />
+            <text x="0" y="2" text-anchor="middle" fill="#34d399" font-size="6.4" font-weight="800" font-family="system-ui, sans-serif">
+              BACK ✓
+            </text>
+          </g>
         }
 
         @if (spec().showFrontLabel) {
@@ -865,6 +1069,7 @@ const CASE_SPECS: Record<string, CubeDiagramSpec> = {
   styles: `
     :host {
       display: inline-flex;
+      max-width: 100%;
     }
 
     .visual-wrap {
@@ -875,7 +1080,10 @@ const CASE_SPECS: Record<string, CubeDiagramSpec> = {
       background: rgba(15, 23, 42, 0.85);
       border: 1px solid rgba(51, 65, 85, 0.75);
       border-radius: 0.85rem;
-      padding: 0.5rem 0.65rem;
+      padding: var(--cube-visual-padding, 0.5rem 0.65rem);
+      width: var(--cube-visual-width, auto);
+      max-width: 100%;
+      box-sizing: border-box;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 4px 12px rgba(0, 0, 0, 0.3);
     }
 
@@ -903,8 +1111,9 @@ const CASE_SPECS: Record<string, CubeDiagramSpec> = {
     }
 
     .cube-svg {
-      height: 112px;
-      width: auto;
+      height: var(--cube-svg-height, 112px);
+      width: var(--cube-svg-width, auto);
+      max-width: 100%;
       display: block;
     }
 
@@ -915,15 +1124,15 @@ const CASE_SPECS: Record<string, CubeDiagramSpec> = {
     }
 
     .visual-wrap.size-xs .cube-svg {
-      height: 42px;
+      height: var(--cube-svg-height, 42px);
     }
 
     .visual-wrap.size-sm .cube-svg {
-      height: 92px;
+      height: var(--cube-svg-height, 92px);
     }
 
     .visual-wrap.size-lg .cube-svg {
-      height: 128px;
+      height: var(--cube-svg-height, 128px);
     }
 
     .view-caption {
@@ -942,6 +1151,8 @@ export class CubeStepVisualComponent {
   readonly caseId = input<string | undefined>(undefined);
   readonly mode = input<'goal' | 'case'>('goal');
   readonly size = input<'xs' | 'sm' | 'md' | 'lg'>('md');
+  readonly frontFace = input<FaceName>('F');
+  readonly leftFaceColor = computed<string>(() => FACE_COLORS[FRONT_FACE_TOKEN_MAP[this.frontFace()]['L']]);
   readonly label = input<string>('');
   readonly showCaption = input<boolean>(true);
 
@@ -1008,13 +1219,33 @@ export class CubeStepVisualComponent {
   })();
 
   readonly spec = computed<CubeDiagramSpec>(() => {
-    if (this.mode() === 'case') {
-      const cId = this.caseId();
-      if (cId && CASE_SPECS[cId]) {
-        return CASE_SPECS[cId];
-      }
+    const baseSpec =
+      this.mode() === 'case' && this.caseId() && CASE_SPECS[this.caseId()!]
+        ? CASE_SPECS[this.caseId()!]
+        : GOAL_SPECS[this.stepId()] ?? GOAL_SPECS['orient_yellow_corners_solved'];
+
+    const ff = this.frontFace();
+    if (
+      ff !== 'F' &&
+      (this.stepId() === 'white_daisy' ||
+        this.stepId() === 'white_cross' ||
+        this.stepId() === 'first_layer_corners' ||
+        this.stepId() === 'second_layer_edges' ||
+        this.stepId() === 'yellow_cross' ||
+        this.stepId() === 'yellow_face' ||
+        this.stepId() === 'position_yellow_corners' ||
+        this.stepId() === 'orient_yellow_corners_solved')
+    ) {
+      const map = FRONT_FACE_TOKEN_MAP[ff];
+      return {
+        ...baseSpec,
+        u: remapFaceGrid(baseSpec.u, map),
+        f: remapFaceGrid(baseSpec.f, map),
+        r: remapFaceGrid(baseSpec.r, map),
+        d: baseSpec.d ? remapFaceGrid(baseSpec.d, map) : undefined,
+      };
     }
-    return GOAL_SPECS[this.stepId()] ?? GOAL_SPECS['orient_yellow_corners_solved'];
+    return baseSpec;
   });
 
   readonly uPolygons = computed<SvgPoly[]>(() => {

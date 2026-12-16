@@ -19,6 +19,7 @@ import { LanguageService } from '../../../services/language.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule],
   templateUrl: './order-cycle-stepper.component.html',
+  styleUrl: './order-cycle-stepper.component.css',
 })
 export class OrderCycleStepperComponent {
   private readonly languageService = inject(LanguageService);

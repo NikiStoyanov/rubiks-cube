@@ -14,6 +14,7 @@ import { LanguageService } from '../../../services/language.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MathViewComponent],
   templateUrl: './orbit-visualizer.component.html',
+  styleUrl: './orbit-visualizer.component.css',
 })
 export class OrbitVisualizerComponent {
   private languageService = inject(LanguageService);

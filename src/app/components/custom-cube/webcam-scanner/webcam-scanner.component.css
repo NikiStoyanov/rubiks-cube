@@ -634,3 +634,11 @@
   color: var(--text-secondary);
 }
 
+.icon-amber {
+  color: #fbbf24;
+}
+
+.icon-purple {
+  color: #c084fc;
+}
+

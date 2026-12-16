@@ -17,412 +17,1024 @@ import { ViewMode } from '../../../types/cube';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (isOpen()) {
-      <div
-        class="w-full bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden flex flex-col animate-fade-in"
-      >
+      <div class="settings-card animate-fade-in">
         <!-- Modal Header -->
-        <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800 bg-slate-900/90 shrink-0">
-            <div class="flex items-center gap-3">
-              <div
-                class="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-500/35 flex items-center justify-center text-cyan-400 shadow-sm shadow-cyan-500/20"
-              >
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
-                  <circle cx="12" cy="12" r="3"/>
-                </svg>
+        <div class="settings-header">
+          <div class="settings-header-left">
+            <div class="settings-header-icon">
+              <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </div>
+            <div>
+              <h2 class="settings-title">
+                <span>{{ t().settingsTitle }}</span>
+                <span class="settings-pref-badge">Preferences</span>
+              </h2>
+              <p class="settings-subtitle">{{ t().settingsSubtitle }}</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            (click)="close.emit()"
+            class="settings-close-btn"
+            [title]="t().settingsCloseBtn"
+          >
+            &times;
+          </button>
+        </div>
+
+        <!-- Modal Scrollable Content -->
+        <div class="settings-body custom-scrollbar">
+
+          <!-- 1. Rotation & Animation Speed (Бързина на въртене) -->
+          <section class="settings-section">
+            <div class="section-head">
+              <div class="section-head-left">
+                <div class="section-icon section-icon--amber">
+                  <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m12 14 4-4" />
+                    <path d="M3.34 19a10 10 0 1 1 17.32 0" />
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="section-title">{{ t().settingsMotionSection }}</h3>
+                  <p class="section-desc">{{ t().settingsMotionDesc }}</p>
+                </div>
               </div>
+
               <div>
-                <h2 class="text-base sm:text-lg font-bold text-white tracking-tight flex items-center gap-2">
-                  <span>{{ t().settingsTitle }}</span>
-                  <span class="text-[0.65rem] font-mono px-1.5 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-800">
-                    Preferences
-                  </span>
-                </h2>
-                <p class="text-xs text-slate-400 mt-0.5 line-clamp-1">{{ t().settingsSubtitle }}</p>
+                <span class="speed-badge">
+                  {{ currentSpeedLabel() }} ({{ Math.round((animSpeed() / 0.45) * 100) }}%)
+                </span>
               </div>
             </div>
-            <button
-              type="button"
-              (click)="close.emit()"
-              class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 transition-colors text-xl leading-none"
-              [title]="t().settingsCloseBtn"
-            >
-              &times;
-            </button>
-          </div>
 
-          <!-- Modal Scrollable Content -->
-          <div class="p-5 overflow-y-auto flex flex-col gap-5 text-sm custom-scrollbar">
-
-            <!-- 1. Rotation & Animation Speed (Бързина на въртене) -->
-            <section class="bg-slate-800/70 border border-slate-700/60 rounded-xl p-4 flex flex-col gap-3">
-              <div class="flex items-center justify-between flex-wrap gap-2">
-                <div class="flex items-center gap-2.5">
-                  <div class="w-7 h-7 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="m12 14 4-4" />
-                      <path d="M3.34 19a10 10 0 1 1 17.32 0" />
-                    </svg>
-                  </div>
-                  <div>
-                    <h3 class="text-sm font-semibold text-white">{{ t().settingsMotionSection }}</h3>
-                    <p class="text-xs text-slate-400">{{ t().settingsMotionDesc }}</p>
-                  </div>
-                </div>
-
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-mono px-2 py-0.5 rounded-full bg-slate-900 border border-slate-700 text-amber-300 font-bold">
-                    {{ currentSpeedLabel() }} ({{ Math.round((animSpeed() / 0.45) * 100) }}%)
-                  </span>
-                </div>
-              </div>
-
-              <!-- Speed Presets -->
-              <div class="grid grid-cols-3 gap-2 pt-1">
-                <button
-                  type="button"
-                  (click)="setPresetSpeed(0.08)"
-                  class="py-1.5 px-2 rounded-lg text-xs font-medium border transition-all text-center flex items-center justify-center gap-1.5"
-                  [class]="animSpeed() <= 0.12 ? 'bg-amber-500/20 border-amber-500/60 text-amber-300 font-bold shadow-sm' : 'bg-slate-900/60 border-slate-700/60 text-slate-300 hover:bg-slate-850'"
-                >
-                  <span>🐢</span>
-                  <span>{{ t().settingsSpeedSlow }}</span>
-                </button>
-                <button
-                  type="button"
-                  (click)="setPresetSpeed(0.22)"
-                  class="py-1.5 px-2 rounded-lg text-xs font-medium border transition-all text-center flex items-center justify-center gap-1.5"
-                  [class]="animSpeed() > 0.12 && animSpeed() <= 0.3 ? 'bg-amber-500/20 border-amber-500/60 text-amber-300 font-bold shadow-sm' : 'bg-slate-900/60 border-slate-700/60 text-slate-300 hover:bg-slate-850'"
-                >
-                  <span>⚡</span>
-                  <span>{{ t().settingsSpeedNormal }}</span>
-                </button>
-                <button
-                  type="button"
-                  (click)="setPresetSpeed(0.42)"
-                  class="py-1.5 px-2 rounded-lg text-xs font-medium border transition-all text-center flex items-center justify-center gap-1.5"
-                  [class]="animSpeed() > 0.3 ? 'bg-amber-500/20 border-amber-500/60 text-amber-300 font-bold shadow-sm' : 'bg-slate-900/60 border-slate-700/60 text-slate-300 hover:bg-slate-850'"
-                >
-                  <span>🚀</span>
-                  <span>{{ t().settingsSpeedFast }}</span>
-                </button>
-              </div>
-
-              <!-- Continuous Speed Slider -->
-              <div class="flex items-center gap-3 pt-1">
-                <span class="text-xs text-slate-400 font-mono">0.05</span>
-                <input
-                  type="range"
-                  min="0.05"
-                  max="0.45"
-                  step="0.01"
-                  [value]="animSpeed()"
-                  (input)="onSpeedInput($event)"
-                  class="flex-1 h-2 bg-slate-900 rounded-lg appearance-none cursor-pointer accent-amber-400"
-                />
-                <span class="text-xs text-slate-400 font-mono">0.45</span>
-
-                <!-- Quick Test Turn Button -->
-                <button
-                  type="button"
-                  (click)="triggerTestMove()"
-                  class="ml-2 px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/40 hover:bg-amber-500/25 text-amber-300 text-xs font-medium transition-colors flex items-center gap-1.5 shrink-0"
-                  [title]="t().settingsTestMoveBtn"
-                >
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <polyline points="23 4 23 10 17 10" />
-                    <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
-                  </svg>
-                  <span>{{ t().settingsTestMoveBtn }}</span>
-                </button>
-              </div>
-            </section>
-
-            <!-- 2. Interface Language (Език) -->
-            <section class="bg-slate-800/70 border border-slate-700/60 rounded-xl p-4 flex flex-col gap-3">
-              <div class="flex items-center gap-2.5">
-                <div class="w-7 h-7 rounded-lg bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="m5 8 6 6" />
-                    <path d="m4 14 6-6 2-3" />
-                    <path d="M2 5h12" />
-                    <path d="M7 2h1" />
-                    <path d="m22 22-5-10-5 10" />
-                    <path d="M14 18h6" />
-                  </svg>
-                </div>
-                <div>
-                  <h3 class="text-sm font-semibold text-white">{{ t().settingsLanguageSection }}</h3>
-                  <p class="text-xs text-slate-400">{{ language() === 'bg' ? 'Текущ език: Български' : 'Current Language: English' }}</p>
-                </div>
-              </div>
-
-              <!-- Two Segmented Language Cards -->
-              <div class="grid grid-cols-2 gap-3 pt-1">
-                <!-- Bulgarian -->
-                <button
-                  type="button"
-                  (click)="setLanguage('bg')"
-                  class="flex items-center justify-between p-3 rounded-xl border text-left transition-all cursor-pointer"
-                  [class]="language() === 'bg'
-                    ? 'bg-cyan-950/40 border-cyan-500 text-white shadow-md shadow-cyan-900/30 ring-1 ring-cyan-500/50'
-                    : 'bg-slate-900/60 border-slate-700/60 text-slate-300 hover:bg-slate-800/80'"
-                >
-                  <div class="flex items-center gap-2.5">
-                    <span class="text-xl">🇧🇬</span>
-                    <div>
-                      <div class="font-bold text-xs sm:text-sm">Български</div>
-                      <div class="text-[0.65rem] text-slate-400 font-mono">BG (Роден език)</div>
-                    </div>
-                  </div>
-                  @if (language() === 'bg') {
-                    <div class="w-5 h-5 rounded-full bg-cyan-500 text-slate-950 flex items-center justify-center text-xs font-bold">
-                      ✓
-                    </div>
-                  }
-                </button>
-
-                <!-- English -->
-                <button
-                  type="button"
-                  (click)="setLanguage('en')"
-                  class="flex items-center justify-between p-3 rounded-xl border text-left transition-all cursor-pointer"
-                  [class]="language() === 'en'
-                    ? 'bg-cyan-950/40 border-cyan-500 text-white shadow-md shadow-cyan-900/30 ring-1 ring-cyan-500/50'
-                    : 'bg-slate-900/60 border-slate-700/60 text-slate-300 hover:bg-slate-800/80'"
-                >
-                  <div class="flex items-center gap-2.5">
-                    <span class="text-xl">🇬🇧</span>
-                    <div>
-                      <div class="font-bold text-xs sm:text-sm">English</div>
-                      <div class="text-[0.65rem] text-slate-400 font-mono">EN (International)</div>
-                    </div>
-                  </div>
-                  @if (language() === 'en') {
-                    <div class="w-5 h-5 rounded-full bg-cyan-500 text-slate-950 flex items-center justify-center text-xs font-bold">
-                      ✓
-                    </div>
-                  }
-                </button>
-              </div>
-            </section>
-
-            <!-- 3. Audio & Sound FX (Звуци) -->
-            <section class="bg-slate-800/70 border border-slate-700/60 rounded-xl p-4 flex flex-col gap-3">
-              <div class="flex items-center justify-between flex-wrap gap-2">
-                <div class="flex items-center gap-2.5">
-                  <div
-                    class="w-7 h-7 rounded-lg flex items-center justify-center"
-                    [class]="!soundService.isMuted() ? 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-400' : 'bg-slate-700/40 border border-slate-600/40 text-slate-400'"
-                  >
-                    @if (!soundService.isMuted()) {
-                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-                      </svg>
-                    } @else {
-                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-                        <line x1="22" x2="16" y1="9" y2="15" />
-                        <line x1="16" x2="22" y1="9" y2="15" />
-                      </svg>
-                    }
-                  </div>
-                  <div>
-                    <h3 class="text-sm font-semibold text-white">{{ t().settingsAudioSection }}</h3>
-                    <p class="text-xs text-slate-400">{{ t().settingsAudioDesc }}</p>
-                  </div>
-                </div>
-
-                <!-- On/Off Switch Button -->
-                <button
-                  type="button"
-                  (click)="toggleSound()"
-                  class="flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-semibold transition-all"
-                  [class]="!soundService.isMuted()
-                    ? 'bg-emerald-500/20 border-emerald-500/60 text-emerald-300'
-                    : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-slate-200'"
-                >
-                  <span class="w-2 h-2 rounded-full" [class]="!soundService.isMuted() ? 'bg-emerald-400 animate-pulse' : 'bg-slate-500'"></span>
-                  <span>{{ !soundService.isMuted() ? t().soundOn : t().soundOff }}</span>
-                </button>
-              </div>
-
-              <!-- Test Sound Button -->
-              <div class="flex items-center justify-between pt-1 border-t border-slate-700/40 text-xs">
-                <span class="text-slate-400">{{ t().settingsAudioToggle }}</span>
-                <button
-                  type="button"
-                  (click)="testSound()"
-                  class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-slate-500 text-slate-200 text-xs font-medium transition-colors flex items-center gap-1.5"
-                  [title]="t().settingsAudioTestLabel"
-                >
-                  <svg class="w-3.5 h-3.5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-                  </svg>
-                  <span>{{ t().settingsAudioTest }}</span>
-                </button>
-              </div>
-            </section>
-
-            <!-- 4. 3D Visualization & View Mode (3D Визуализация и Изглед) -->
-            <section class="bg-slate-800/70 border border-slate-700/60 rounded-xl p-4 flex flex-col gap-4">
-              <div class="flex items-center gap-2.5">
-                <div class="w-7 h-7 rounded-lg bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
-                    <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
-                    <line x1="12" y1="22.08" x2="12" y2="12" />
-                  </svg>
-                </div>
-                <div>
-                  <h3 class="text-sm font-semibold text-white">{{ t().settingsViewSection }}</h3>
-                  <p class="text-xs text-slate-400">{{ t().cycleVectorsToggle }}, {{ t().explodedView }} & {{ t().viewModeSetting }}</p>
-                </div>
-              </div>
-
-              <!-- Swipe to Turn Toggle -->
-              <div class="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-slate-900/60 border border-slate-700/40">
-                <div>
-                  <div class="font-medium text-xs text-slate-200">{{ t().swipeToTurnToggle }}</div>
-                  <div class="text-[0.68rem] text-slate-400">{{ t().swipeToTurnDesc }}</div>
-                </div>
-                <button
-                  type="button"
-                  (click)="toggleSwipeToTurn()"
-                  class="w-11 h-6 rounded-full p-0.5 transition-colors duration-200 ease-in-out shrink-0"
-                  [class]="swipeToTurn() ? 'bg-cyan-500' : 'bg-slate-700'"
-                >
-                  <div
-                    class="w-5 h-5 rounded-full bg-white shadow-md transform transition-transform duration-200 ease-in-out"
-                    [class]="swipeToTurn() ? 'translate-x-5' : 'translate-x-0'"
-                  ></div>
-                </button>
-              </div>
-
-              <!-- Cycle Vectors Toggle -->
-              <div class="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-slate-900/60 border border-slate-700/40">
-                <div>
-                  <div class="font-medium text-xs text-slate-200">{{ t().cycleVectorsToggle }}</div>
-                  <div class="text-[0.68rem] text-slate-400">{{ t().settingsCycleArrowsDesc }}</div>
-                </div>
-                <button
-                  type="button"
-                  (click)="toggleCycleArrows()"
-                  class="w-11 h-6 rounded-full p-0.5 transition-colors duration-200 ease-in-out shrink-0"
-                  [class]="showCycleArrows() ? 'bg-indigo-600' : 'bg-slate-700'"
-                >
-                  <div
-                    class="w-5 h-5 rounded-full bg-white shadow-md transform transition-transform duration-200 ease-in-out"
-                    [class]="showCycleArrows() ? 'translate-x-5' : 'translate-x-0'"
-                  ></div>
-                </button>
-              </div>
-
-              <!-- Exploded View Slider -->
-              <div class="flex flex-col gap-2 p-2.5 rounded-lg bg-slate-900/60 border border-slate-700/40">
-                <div class="flex items-center justify-between text-xs">
-                  <div>
-                    <span class="font-medium text-slate-200">{{ t().explodedView }}</span>
-                    <span class="text-[0.68rem] text-slate-400 block">{{ t().settingsExplodedDesc }}</span>
-                  </div>
-                  <span class="font-mono text-cyan-400 font-bold text-xs bg-slate-850 px-2 py-0.5 rounded border border-slate-700">
-                    {{ Math.round(explodeFactor() * 100) }}%
-                  </span>
-                </div>
-                <div class="flex items-center gap-3">
-                  <span class="text-[0.7rem] text-slate-500 font-mono">0%</span>
-                  <input
-                    type="range"
-                    min="0"
-                    max="1"
-                    step="0.02"
-                    [value]="explodeFactor()"
-                    (input)="onExplodeInput($event)"
-                    class="flex-1 h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400"
-                  />
-                  <span class="text-[0.7rem] text-slate-500 font-mono">100%</span>
-                </div>
-              </div>
-
-              <!-- View Mode Preference (3D vs 2D Net) -->
-              <div class="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-slate-900/60 border border-slate-700/40">
-                <div>
-                  <div class="font-medium text-xs text-slate-200">{{ t().viewModeSetting }}</div>
-                  <div class="text-[0.68rem] text-slate-400">3D WebGL vs 2D Net</div>
-                </div>
-                <div class="flex items-center gap-1 bg-slate-850 p-1 rounded-lg border border-slate-700">
-                  <button
-                    type="button"
-                    (click)="setViewMode('3d')"
-                    class="px-2.5 py-1 rounded text-xs font-semibold transition-all"
-                    [class]="viewMode() === '3d' ? 'bg-cyan-500 text-slate-950 font-bold shadow' : 'text-slate-400 hover:text-white'"
-                  >
-                    3D
-                  </button>
-                  <button
-                    type="button"
-                    (click)="setViewMode('2d')"
-                    class="px-2.5 py-1 rounded text-xs font-semibold transition-all"
-                    [class]="viewMode() === '2d' ? 'bg-cyan-500 text-slate-950 font-bold shadow' : 'text-slate-400 hover:text-white'"
-                  >
-                    2D
-                  </button>
-                </div>
-              </div>
-            </section>
-
-            <!-- 5. Keyboard Shortcuts Quick Link -->
-            <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-800/40 border border-slate-700/40 text-xs">
-              <div class="flex items-center gap-2.5">
-                <div class="w-6 h-6 rounded bg-slate-700/60 flex items-center justify-center text-slate-300">
-                  <kbd class="font-mono text-xs font-bold">?</kbd>
-                </div>
-                <div>
-                  <div class="font-medium text-slate-200">{{ t().shortcutsHelpBtn }}</div>
-                  <div class="text-slate-400 text-[0.68rem]">{{ t().shortcutsModalDesc }}</div>
-                </div>
-              </div>
+            <!-- Speed Presets -->
+            <div class="speed-presets-grid">
               <button
                 type="button"
-                (click)="openShortcuts.emit()"
-                class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-600 hover:border-slate-400 text-cyan-300 text-xs font-semibold transition-colors flex items-center gap-1"
+                (click)="setPresetSpeed(0.08)"
+                class="speed-preset-btn"
+                [class.is-active]="animSpeed() <= 0.12"
               >
-                <span>{{ t().shortcutsModalTitle }}</span>
-                <span>&rarr;</span>
+                <span>🐢</span>
+                <span>{{ t().settingsSpeedSlow }}</span>
+              </button>
+              <button
+                type="button"
+                (click)="setPresetSpeed(0.22)"
+                class="speed-preset-btn"
+                [class.is-active]="animSpeed() > 0.12 && animSpeed() <= 0.3"
+              >
+                <span>⚡</span>
+                <span>{{ t().settingsSpeedNormal }}</span>
+              </button>
+              <button
+                type="button"
+                (click)="setPresetSpeed(0.42)"
+                class="speed-preset-btn"
+                [class.is-active]="animSpeed() > 0.3"
+              >
+                <span>🚀</span>
+                <span>{{ t().settingsSpeedFast }}</span>
               </button>
             </div>
 
-          </div>
+            <!-- Continuous Speed Slider -->
+            <div class="slider-row">
+              <span class="slider-bound">0.05</span>
+              <input
+                type="range"
+                min="0.05"
+                max="0.45"
+                step="0.01"
+                [value]="animSpeed()"
+                (input)="onSpeedInput($event)"
+                class="range-input range-input--amber"
+              />
+              <span class="slider-bound">0.45</span>
 
-          <!-- Modal Footer -->
-          <div class="flex items-center justify-between px-5 py-3.5 border-t border-slate-800 bg-slate-900/90 shrink-0">
+              <!-- Quick Test Turn Button -->
+              <button
+                type="button"
+                (click)="triggerTestMove()"
+                class="test-turn-btn"
+                [title]="t().settingsTestMoveBtn"
+              >
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="23 4 23 10 17 10" />
+                  <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+                </svg>
+                <span>{{ t().settingsTestMoveBtn }}</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- 2. Interface Language (Език) -->
+          <section class="settings-section">
+            <div class="section-head-left">
+              <div class="section-icon section-icon--cyan">
+                <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m5 8 6 6" />
+                  <path d="m4 14 6-6 2-3" />
+                  <path d="M2 5h12" />
+                  <path d="M7 2h1" />
+                  <path d="m22 22-5-10-5 10" />
+                  <path d="M14 18h6" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="section-title">{{ t().settingsLanguageSection }}</h3>
+                <p class="section-desc">{{ language() === 'bg' ? 'Текущ език: Български' : 'Current Language: English' }}</p>
+              </div>
+            </div>
+
+            <!-- Two Segmented Language Cards -->
+            <div class="lang-grid">
+              <!-- Bulgarian -->
+              <button
+                type="button"
+                (click)="setLanguage('bg')"
+                class="lang-card"
+                [class.is-active]="language() === 'bg'"
+              >
+                <div class="lang-card-left">
+                  <span class="lang-flag">🇧🇬</span>
+                  <div>
+                    <div class="lang-name">Български</div>
+                    <div class="lang-code">BG (Роден език)</div>
+                  </div>
+                </div>
+                @if (language() === 'bg') {
+                  <div class="lang-check">✓</div>
+                }
+              </button>
+
+              <!-- English -->
+              <button
+                type="button"
+                (click)="setLanguage('en')"
+                class="lang-card"
+                [class.is-active]="language() === 'en'"
+              >
+                <div class="lang-card-left">
+                  <span class="lang-flag">🇬🇧</span>
+                  <div>
+                    <div class="lang-name">English</div>
+                    <div class="lang-code">EN (International)</div>
+                  </div>
+                </div>
+                @if (language() === 'en') {
+                  <div class="lang-check">✓</div>
+                }
+              </button>
+            </div>
+          </section>
+
+          <!-- 3. Audio & Sound FX (Звуци) -->
+          <section class="settings-section">
+            <div class="section-head">
+              <div class="section-head-left">
+                <div
+                  class="section-icon"
+                  [class.section-icon--emerald]="!soundService.isMuted()"
+                  [class.section-icon--muted]="soundService.isMuted()"
+                >
+                  @if (!soundService.isMuted()) {
+                    <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                      <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                      <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                    </svg>
+                  } @else {
+                    <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                      <line x1="22" x2="16" y1="9" y2="15" />
+                      <line x1="16" x2="22" y1="9" y2="15" />
+                    </svg>
+                  }
+                </div>
+                <div>
+                  <h3 class="section-title">{{ t().settingsAudioSection }}</h3>
+                  <p class="section-desc">{{ t().settingsAudioDesc }}</p>
+                </div>
+              </div>
+
+              <!-- On/Off Switch Button -->
+              <button
+                type="button"
+                (click)="toggleSound()"
+                class="sound-switch-btn"
+                [class.is-on]="!soundService.isMuted()"
+              >
+                <span
+                  class="sound-dot"
+                  [class.is-on]="!soundService.isMuted()"
+                  [class.animate-pulse]="!soundService.isMuted()"
+                ></span>
+                <span>{{ !soundService.isMuted() ? t().soundOn : t().soundOff }}</span>
+              </button>
+            </div>
+
+            <!-- Test Sound Button -->
+            <div class="sound-test-row">
+              <span class="sound-test-label">{{ t().settingsAudioToggle }}</span>
+              <button
+                type="button"
+                (click)="testSound()"
+                class="sound-test-btn"
+                [title]="t().settingsAudioTestLabel"
+              >
+                <svg class="icon-sm sound-test-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                </svg>
+                <span>{{ t().settingsAudioTest }}</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- 4. 3D Visualization & View Mode (3D Визуализация и Изглед) -->
+          <section class="settings-section settings-section--spacious">
+            <div class="section-head-left">
+              <div class="section-icon section-icon--indigo">
+                <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                  <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+                  <line x1="12" y1="22.08" x2="12" y2="12" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="section-title">{{ t().settingsViewSection }}</h3>
+                <p class="section-desc">{{ t().cycleVectorsToggle }}, {{ t().explodedView }} & {{ t().viewModeSetting }}</p>
+              </div>
+            </div>
+
+            <!-- Swipe to Turn Toggle -->
+            <div class="setting-row">
+              <div>
+                <div class="setting-row-title">{{ t().swipeToTurnToggle }}</div>
+                <div class="setting-row-desc">{{ t().swipeToTurnDesc }}</div>
+              </div>
+              <button
+                type="button"
+                (click)="toggleSwipeToTurn()"
+                class="toggle-track"
+                [class.is-cyan]="swipeToTurn()"
+              >
+                <div class="toggle-knob" [class.is-on]="swipeToTurn()"></div>
+              </button>
+            </div>
+
+            <!-- Cycle Vectors Toggle -->
+            <div class="setting-row">
+              <div>
+                <div class="setting-row-title">{{ t().cycleVectorsToggle }}</div>
+                <div class="setting-row-desc">{{ t().settingsCycleArrowsDesc }}</div>
+              </div>
+              <button
+                type="button"
+                (click)="toggleCycleArrows()"
+                class="toggle-track"
+                [class.is-indigo]="showCycleArrows()"
+              >
+                <div class="toggle-knob" [class.is-on]="showCycleArrows()"></div>
+              </button>
+            </div>
+
+            <!-- Exploded View Slider -->
+            <div class="setting-row--col">
+              <div class="explode-header">
+                <div>
+                  <span class="setting-row-title">{{ t().explodedView }}</span>
+                  <span class="setting-row-desc">{{ t().settingsExplodedDesc }}</span>
+                </div>
+                <span class="explode-val">
+                  {{ Math.round(explodeFactor() * 100) }}%
+                </span>
+              </div>
+              <div class="slider-row">
+                <span class="slider-bound--dim">0%</span>
+                <input
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.02"
+                  [value]="explodeFactor()"
+                  (input)="onExplodeInput($event)"
+                  class="range-input range-input--cyan"
+                />
+                <span class="slider-bound--dim">100%</span>
+              </div>
+            </div>
+
+            <!-- View Mode Preference (3D vs 2D Net) -->
+            <div class="setting-row">
+              <div>
+                <div class="setting-row-title">{{ t().viewModeSetting }}</div>
+                <div class="setting-row-desc">3D WebGL vs 2D Net</div>
+              </div>
+              <div class="view-switch-group">
+                <button
+                  type="button"
+                  (click)="setViewMode('3d')"
+                  class="view-switch-btn"
+                  [class.is-active]="viewMode() === '3d'"
+                >
+                  3D
+                </button>
+                <button
+                  type="button"
+                  (click)="setViewMode('2d')"
+                  class="view-switch-btn"
+                  [class.is-active]="viewMode() === '2d'"
+                >
+                  2D
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 5. Keyboard Shortcuts Quick Link -->
+          <div class="shortcuts-link-card">
+            <div class="section-head-left">
+              <div class="shortcuts-kbd">
+                <kbd>?</kbd>
+              </div>
+              <div>
+                <div class="setting-row-title">{{ t().shortcutsHelpBtn }}</div>
+                <div class="setting-row-desc">{{ t().shortcutsModalDesc }}</div>
+              </div>
+            </div>
             <button
               type="button"
-              (click)="resetDefaults()"
-              class="px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-300 hover:bg-rose-500/10 border border-rose-500/30 transition-colors flex items-center gap-1.5"
+              (click)="openShortcuts.emit()"
+              class="shortcuts-open-btn"
             >
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-                <path d="M3 3v5h5" />
-              </svg>
-              <span>{{ t().settingsResetDefaults }}</span>
-            </button>
-
-            <button
-              type="button"
-              (click)="close.emit()"
-              class="px-5 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-xs transition-colors shadow-md shadow-cyan-900/30"
-            >
-              {{ t().settingsCloseBtn }}
+              <span>{{ t().shortcutsModalTitle }}</span>
+              <span>&rarr;</span>
             </button>
           </div>
+
         </div>
-      }
+
+        <!-- Modal Footer -->
+        <div class="settings-footer">
+          <button
+            type="button"
+            (click)="resetDefaults()"
+            class="reset-defaults-btn"
+          >
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+            <span>{{ t().settingsResetDefaults }}</span>
+          </button>
+
+          <button
+            type="button"
+            (click)="close.emit()"
+            class="close-footer-btn"
+          >
+            {{ t().settingsCloseBtn }}
+          </button>
+        </div>
+      </div>
+    }
   `,
   styles: `
+    .settings-card {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid rgba(51, 65, 85, 0.8);
+      border-radius: 1rem;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .settings-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid #1e293b;
+      background: rgba(15, 23, 42, 0.9);
+      flex-shrink: 0;
+    }
+
+    .settings-header-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .settings-header-icon {
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: 0.75rem;
+      background: rgba(6, 182, 212, 0.15);
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #22d3ee;
+      box-shadow: 0 1px 2px rgba(6, 182, 212, 0.2);
+      flex-shrink: 0;
+    }
+
+    .settings-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.025em;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin: 0;
+    }
+
+    @media (min-width: 640px) {
+      .settings-title {
+        font-size: 1.125rem;
+      }
+    }
+
+    .settings-pref-badge {
+      font-size: 0.65rem;
+      font-family: var(--font-mono);
+      padding: 0.125rem 0.375rem;
+      border-radius: 0.25rem;
+      background: #083344;
+      color: #67e8f9;
+      border: 1px solid #155e75;
+    }
+
+    .settings-subtitle {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      margin-top: 0.125rem;
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .settings-close-btn {
+      width: 2rem;
+      height: 2rem;
+      border-radius: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #94a3b8;
+      font-size: 1.25rem;
+      line-height: 1;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .settings-close-btn:hover {
+      color: #ffffff;
+      background: #1e293b;
+    }
+
+    .settings-body {
+      padding: 1.25rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      font-size: 0.875rem;
+    }
+
+    .settings-section {
+      background: rgba(30, 41, 59, 0.7);
+      border: 1px solid rgba(51, 65, 85, 0.6);
+      border-radius: 0.75rem;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .settings-section--spacious {
+      gap: 1rem;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .section-head-left {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+    }
+
+    .section-icon {
+      width: 1.75rem;
+      height: 1.75rem;
+      border-radius: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid;
+      flex-shrink: 0;
+    }
+
+    .section-icon--amber {
+      background: rgba(245, 158, 11, 0.15);
+      border-color: rgba(245, 158, 11, 0.3);
+      color: #fbbf24;
+    }
+
+    .section-icon--cyan {
+      background: rgba(6, 182, 212, 0.15);
+      border-color: rgba(6, 182, 212, 0.3);
+      color: #22d3ee;
+    }
+
+    .section-icon--emerald {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: rgba(16, 185, 129, 0.3);
+      color: #34d399;
+    }
+
+    .section-icon--muted {
+      background: rgba(51, 65, 85, 0.4);
+      border-color: rgba(71, 85, 105, 0.4);
+      color: #94a3b8;
+    }
+
+    .section-icon--indigo {
+      background: rgba(99, 102, 241, 0.15);
+      border-color: rgba(99, 102, 241, 0.3);
+      color: #818cf8;
+    }
+
+    .section-title {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #ffffff;
+      margin: 0;
+    }
+
+    .section-desc {
+      font-size: 0.75rem;
+      color: #94a3b8;
+    }
+
+    .speed-badge {
+      font-size: 0.75rem;
+      font-family: var(--font-mono);
+      padding: 0.125rem 0.5rem;
+      border-radius: 9999px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: #fcd34d;
+      font-weight: 700;
+    }
+
+    .speed-presets-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.5rem;
+      padding-top: 0.25rem;
+    }
+
+    .speed-preset-btn {
+      padding: 0.375rem 0.5rem;
+      border-radius: 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      border: 1px solid rgba(51, 65, 85, 0.6);
+      background: rgba(15, 23, 42, 0.6);
+      color: #cbd5e1;
+      transition: all 0.15s ease;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.375rem;
+    }
+
+    .speed-preset-btn:hover {
+      background: rgba(30, 41, 59, 0.9);
+    }
+
+    .speed-preset-btn.is-active {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: rgba(245, 158, 11, 0.6);
+      color: #fcd34d;
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding-top: 0.25rem;
+    }
+
+    .slider-bound {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      font-family: var(--font-mono);
+    }
+
+    .slider-bound--dim {
+      font-size: 0.7rem;
+      color: #64748b;
+      font-family: var(--font-mono);
+    }
+
+    .range-input {
+      flex: 1;
+      height: 0.5rem;
+      background: #0f172a;
+      border-radius: 0.5rem;
+      appearance: none;
+      cursor: pointer;
+    }
+
+    .range-input--amber {
+      accent-color: #fbbf24;
+    }
+
+    .range-input--cyan {
+      background: #1e293b;
+      accent-color: #22d3ee;
+    }
+
+    .test-turn-btn {
+      margin-left: 0.5rem;
+      padding: 0.375rem 0.75rem;
+      border-radius: 0.5rem;
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fcd34d;
+      font-size: 0.75rem;
+      font-weight: 500;
+      transition: background-color 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+      flex-shrink: 0;
+    }
+
+    .test-turn-btn:hover {
+      background: rgba(245, 158, 11, 0.25);
+    }
+
+    .lang-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+      padding-top: 0.25rem;
+    }
+
+    .lang-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem;
+      border-radius: 0.75rem;
+      border: 1px solid rgba(51, 65, 85, 0.6);
+      background: rgba(15, 23, 42, 0.6);
+      color: #cbd5e1;
+      text-align: left;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+
+    .lang-card:hover {
+      background: rgba(30, 41, 59, 0.8);
+    }
+
+    .lang-card.is-active {
+      background: rgba(8, 51, 68, 0.4);
+      border-color: #06b6d4;
+      color: #ffffff;
+      box-shadow: 0 4px 6px rgba(22, 78, 99, 0.3), 0 0 0 1px rgba(6, 182, 212, 0.5);
+    }
+
+    .lang-card-left {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+    }
+
+    .lang-flag {
+      font-size: 1.25rem;
+    }
+
+    .lang-name {
+      font-weight: 700;
+      font-size: 0.75rem;
+    }
+
+    @media (min-width: 640px) {
+      .lang-name {
+        font-size: 0.875rem;
+      }
+    }
+
+    .lang-code {
+      font-size: 0.65rem;
+      color: #94a3b8;
+      font-family: var(--font-mono);
+    }
+
+    .lang-check {
+      width: 1.25rem;
+      height: 1.25rem;
+      border-radius: 9999px;
+      background: #06b6d4;
+      color: #020617;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .sound-switch-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.375rem 0.75rem;
+      border-radius: 0.5rem;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #94a3b8;
+      font-size: 0.75rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .sound-switch-btn:hover {
+      color: #e2e8f0;
+    }
+
+    .sound-switch-btn.is-on {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: rgba(16, 185, 129, 0.6);
+      color: #6ee7b7;
+    }
+
+    .sound-dot {
+      width: 0.5rem;
+      height: 0.5rem;
+      border-radius: 9999px;
+      background: #64748b;
+    }
+
+    .sound-dot.is-on {
+      background: #34d399;
+    }
+
+    .sound-test-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 0.25rem;
+      border-top: 1px solid rgba(51, 65, 85, 0.4);
+      font-size: 0.75rem;
+    }
+
+    .sound-test-label {
+      color: #94a3b8;
+    }
+
+    .sound-test-btn {
+      padding: 0.375rem 0.75rem;
+      border-radius: 0.5rem;
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      font-size: 0.75rem;
+      font-weight: 500;
+      transition: border-color 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+    }
+
+    .sound-test-btn:hover {
+      border-color: #64748b;
+    }
+
+    .sound-test-icon {
+      color: #22d3ee;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.625rem;
+      border-radius: 0.5rem;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(51, 65, 85, 0.4);
+    }
+
+    .setting-row--col {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      padding: 0.625rem;
+      border-radius: 0.5rem;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(51, 65, 85, 0.4);
+    }
+
+    .setting-row-title {
+      font-weight: 500;
+      font-size: 0.75rem;
+      color: #e2e8f0;
+    }
+
+    .setting-row-desc {
+      font-size: 0.68rem;
+      color: #94a3b8;
+      display: block;
+    }
+
+    .toggle-track {
+      width: 2.75rem;
+      height: 1.5rem;
+      border-radius: 9999px;
+      padding: 0.125rem;
+      transition: background-color 0.2s ease-in-out;
+      flex-shrink: 0;
+      background: #334155;
+    }
+
+    .toggle-track.is-cyan {
+      background: #06b6d4;
+    }
+
+    .toggle-track.is-indigo {
+      background: #4f46e5;
+    }
+
+    .toggle-knob {
+      width: 1.25rem;
+      height: 1.25rem;
+      border-radius: 9999px;
+      background: #ffffff;
+      box-shadow: var(--shadow-md);
+      transition: transform 0.2s ease-in-out;
+      transform: translateX(0);
+    }
+
+    .toggle-knob.is-on {
+      transform: translateX(1.25rem);
+    }
+
+    .explode-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.75rem;
+    }
+
+    .explode-val {
+      font-family: var(--font-mono);
+      color: #22d3ee;
+      font-weight: 700;
+      font-size: 0.75rem;
+      background: rgba(15, 23, 42, 0.9);
+      padding: 0.125rem 0.5rem;
+      border-radius: 0.25rem;
+      border: 1px solid #334155;
+    }
+
+    .view-switch-group {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      background: rgba(15, 23, 42, 0.9);
+      padding: 0.25rem;
+      border-radius: 0.5rem;
+      border: 1px solid #334155;
+    }
+
+    .view-switch-btn {
+      padding: 0.25rem 0.625rem;
+      border-radius: 0.25rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #94a3b8;
+      transition: all 0.15s ease;
+    }
+
+    .view-switch-btn:hover {
+      color: #ffffff;
+    }
+
+    .view-switch-btn.is-active {
+      background: #06b6d4;
+      color: #020617;
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .shortcuts-link-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.875rem;
+      border-radius: 0.75rem;
+      background: rgba(30, 41, 59, 0.4);
+      border: 1px solid rgba(51, 65, 85, 0.4);
+      font-size: 0.75rem;
+    }
+
+    .shortcuts-kbd {
+      width: 1.5rem;
+      height: 1.5rem;
+      border-radius: 0.25rem;
+      background: rgba(51, 65, 85, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #cbd5e1;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .shortcuts-open-btn {
+      padding: 0.375rem 0.75rem;
+      border-radius: 0.5rem;
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #67e8f9;
+      font-size: 0.75rem;
+      font-weight: 600;
+      transition: border-color 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .shortcuts-open-btn:hover {
+      border-color: #94a3b8;
+    }
+
+    .settings-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.875rem 1.25rem;
+      border-top: 1px solid #1e293b;
+      background: rgba(15, 23, 42, 0.9);
+      flex-shrink: 0;
+    }
+
+    .reset-defaults-btn {
+      padding: 0.375rem 0.75rem;
+      border-radius: 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.3);
+      transition: background-color 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+    }
+
+    .reset-defaults-btn:hover {
+      background: rgba(244, 63, 94, 0.1);
+    }
+
+    .close-footer-btn {
+      padding: 0.375rem 1.25rem;
+      border-radius: 0.5rem;
+      background: #0891b2;
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 0.75rem;
+      transition: background-color 0.15s ease;
+      box-shadow: 0 4px 6px rgba(22, 78, 99, 0.3);
+    }
+
+    .close-footer-btn:hover {
+      background: #06b6d4;
+    }
+
     .custom-scrollbar::-webkit-scrollbar {
       width: 6px;
     }

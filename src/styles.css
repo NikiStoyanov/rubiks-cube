@@ -1,7 +1,4 @@
 @import 'katex/dist/katex.min.css';
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
 
 /* =========================================================
    DESIGN TOKENS & CSS VARIABLES (DARK THEME)
@@ -77,16 +74,21 @@
 }
 
 /* =========================================================
-   BASE STYLES
+   BASE STYLES & PURE CSS RESET
    ========================================================= */
 *, *::before, *::after {
   box-sizing: border-box;
+  border-width: 0;
+  border-style: solid;
+  border-color: var(--border-medium);
 }
 
 html {
   box-sizing: border-box;
   max-width: 100vw;
   overflow-x: hidden;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
 }
 
 ::selection {
@@ -100,9 +102,73 @@ body {
   min-height: 100vh;
   max-width: 100vw;
   font-family: var(--font-sans);
+  line-height: inherit;
   background-color: var(--bg-canvas);
   color: var(--text-primary);
   overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-size: inherit;
+  font-weight: inherit;
+  margin: 0;
+}
+
+p, blockquote, dd, dl, figure, pre {
+  margin: 0;
+}
+
+ol, ul, menu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: inherit;
+}
+
+button, input, optgroup, select, textarea {
+  font-family: inherit;
+  font-feature-settings: inherit;
+  font-variation-settings: inherit;
+  font-size: 100%;
+  font-weight: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  margin: 0;
+  padding: 0;
+}
+
+button, select {
+  text-transform: none;
+}
+
+button, [type='button'], [type='reset'], [type='submit'] {
+  appearance: button;
+  -webkit-appearance: button;
+  background-color: transparent;
+  background-image: none;
+}
+
+button, [role='button'] {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+img, svg, video, canvas, audio, iframe, embed, object {
+  display: block;
+  vertical-align: middle;
+}
+
+img, video {
+  max-width: 100%;
+  height: auto;
 }
 
 /* Custom scrollbars */
@@ -136,8 +202,208 @@ body {
   }
 }
 
+@keyframes pulseAnim {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@keyframes pingAnim {
+  75%, 100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+
 .animate-fade-in {
   animation: fadeIn 0.25s ease-out;
+}
+
+.animate-pulse {
+  animation: pulseAnim 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.animate-ping {
+  animation: pingAnim 1s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* Shared SVG Icon Sizes */
+.icon-xs {
+  width: 0.75rem;
+  height: 0.75rem;
+  flex-shrink: 0;
+}
+
+.icon-sm {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex-shrink: 0;
+}
+
+.icon-md {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}
+
+.icon-lg {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+}
+
+.icon-2xl {
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+}
+
+/* =========================================================
+   SHARED MATH CONCEPTS PANEL PRIMITIVES
+   ========================================================= */
+.mc-panel {
+  background: rgba(15, 23, 42, 0.9);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: var(--radius-xl);
+  border: 1px solid #1e293b;
+  padding: 1.25rem;
+  box-shadow: var(--shadow-xl);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.mc-panel--relaxed {
+  gap: 1.25rem;
+}
+
+.mc-panel--empty {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.mc-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-bottom: 1px solid #1e293b;
+  padding-bottom: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.mc-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.mc-title {
+  margin: 0;
+  font-weight: 700;
+  color: #f1f5f9;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.mc-subtitle {
+  margin: 0.25rem 0 0;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--text-muted);
+}
+
+.mc-section-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.mc-callout {
+  padding: 0.875rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.mc-callout--cyan {
+  background: linear-gradient(to right, rgba(8, 51, 68, 0.4), #020617);
+  border-color: rgba(6, 182, 212, 0.3);
+}
+
+.mc-callout--emerald {
+  background: linear-gradient(to right, rgba(2, 44, 34, 0.4), #020617);
+  border-color: rgba(16, 185, 129, 0.3);
+}
+
+.mc-callout--indigo {
+  background: linear-gradient(to right, rgba(30, 27, 75, 0.4), #020617);
+  border-color: rgba(99, 102, 241, 0.3);
+}
+
+.mc-callout--fuchsia {
+  background: linear-gradient(to right, rgba(74, 4, 78, 0.4), #020617);
+  border-color: rgba(217, 70, 239, 0.3);
+}
+
+.mc-callout--amber {
+  background: linear-gradient(to right, rgba(69, 26, 3, 0.4), #020617);
+  border-color: rgba(245, 158, 11, 0.3);
+}
+
+.mc-callout--sky {
+  background: linear-gradient(to right, rgba(8, 47, 73, 0.4), #020617);
+  border-color: rgba(14, 165, 233, 0.3);
+}
+
+.mc-callout-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+}
+
+.mc-callout-title--cyan { color: #67e8f9; }
+.mc-callout-title--emerald { color: #6ee7b7; }
+.mc-callout-title--indigo { color: #a5b4fc; }
+.mc-callout-title--fuchsia { color: #f0abfc; }
+.mc-callout-title--amber { color: #fcd34d; }
+.mc-callout-title--sky { color: #7dd3fc; }
+
+.mc-callout-desc {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.625;
+  color: var(--text-secondary);
+}
+
+.mc-callout-steps {
+  padding: 0.5rem;
+  background: rgba(15, 23, 42, 0.9);
+  border-radius: 0.5rem;
+  border: 1px solid #1e293b;
+  font-size: 11px;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.mc-callout-try {
+  color: #fcd34d;
+  font-weight: 600;
 }
 
 /* =========================================================

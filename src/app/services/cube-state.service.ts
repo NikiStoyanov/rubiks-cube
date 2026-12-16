@@ -117,6 +117,7 @@ export class CubeStateService {
   private readonly resetRequestSubject = new Subject<void>();
   private readonly scrambleRequestSubject = new Subject<StandardMove[]>();
   private readonly customStateRequestSubject = new Subject<CubeState>();
+  private readonly cameraFocusRequestSubject = new Subject<FaceName>();
   private readonly netSyncSubject = new Subject<Net2DFaces>();
   private readonly stickerPaintRequestSubject = new Subject<{
     face: FaceName;
@@ -137,6 +138,8 @@ export class CubeStateService {
     this.scrambleRequestSubject.asObservable();
   readonly customStateRequest$: Observable<CubeState> =
     this.customStateRequestSubject.asObservable();
+  readonly cameraFocusRequest$: Observable<FaceName> =
+    this.cameraFocusRequestSubject.asObservable();
   readonly netSync$: Observable<Net2DFaces> =
     this.netSyncSubject.asObservable();
   readonly stickerPaintRequest$: Observable<{
@@ -409,6 +412,13 @@ export class CubeStateService {
     this.moveHistory.set([]);
     this.redoHistory.set([]);
     this.resetRequestSubject.next();
+  }
+
+  /**
+   * Rotates the 3D camera toward the selected Rubik's face while keeping U on top.
+   */
+  focusCameraFace(face: FaceName): void {
+    this.cameraFocusRequestSubject.next(face);
   }
 
   /**

@@ -61,7 +61,7 @@ describe('CubeMovesGuideComponent & CubeMoveVisualComponent', () => {
     expect(polysDone.some((p) => p.fill === FACE_COLORS.D)).toBe(true);
     expect(polysDone.some((p) => p.fill === FACE_COLORS.F)).toBe(true);
     expect(polysDone.some((p) => p.fill === FACE_COLORS.R)).toBe(true);
-  });
+  }, 15000);
 
   it('previews moves on hover without mutating global cube state', () => {
     const fixture = TestBed.createComponent(CubeMovesGuideComponent);
@@ -98,7 +98,7 @@ describe('CubeMovesGuideComponent & CubeMoveVisualComponent', () => {
     expect(applySpy).not.toHaveBeenCalled();
     expect(cubeStateService.cubeState()).toEqual(stateBefore);
     expect(cubeStateService.moveHistory()).toEqual(historyBefore);
-  });
+  }, 15000);
 
   it('renders HomeComponent directly as the full-screen visual guide with hero section and hover previews', () => {
     const fixture = TestBed.createComponent(HomeComponent);

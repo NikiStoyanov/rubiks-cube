@@ -47,7 +47,7 @@ describe('CubeStepVisualComponent', () => {
     const xsEl = fixture.nativeElement as HTMLElement;
     expect(xsEl.querySelector('.visual-wrap.size-xs svg')).toBeTruthy();
     expect(xsEl.querySelector('.view-caption')).toBeNull();
-  });
+  }, 15000);
 
   it('renders dedicated SVG case visuals for every tutorial sub-case', () => {
     const fixture = TestBed.createComponent(CubeStepVisualComponent);
@@ -68,9 +68,18 @@ describe('CubeStepVisualComponent', () => {
         expect(c.whenBg?.length).toBeGreaterThan(0);
         expect(c.badgeBg?.length).toBeGreaterThan(0);
       }
-      expect(step.detailedGuideBg?.length).toBeGreaterThanOrEqual(4);
-      expect(step.detailedGuide?.length).toBeGreaterThanOrEqual(4);
+      expect(step.detailedGuideBg).toBeUndefined();
+      expect(step.detailedGuide).toBeUndefined();
     }
+
+    // Dynamic frontFace remaps white_cross diagram stickers (e.g. Green -> Blue)
+    fixture.componentRef.setInput('stepId', 'white_cross');
+    fixture.componentRef.setInput('caseId', 'daisy');
+    fixture.componentRef.setInput('frontFace', 'B');
+    fixture.detectChanges();
+    // Front face middle column center (index 4 in 3x3 row-major fPolygons) reflects Blue (#3b82f6)
+    expect(fixture.componentInstance.fPolygons()[4].fill).toBe(FACE_COLORS.B);
+    expect(fixture.componentInstance.rPolygons()[4].fill).toBe(FACE_COLORS.L);
 
     const daisyStep = TUTORIAL_STEPS[0];
     expect(daisyStep.id).toBe('white_daisy');

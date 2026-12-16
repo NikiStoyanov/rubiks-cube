@@ -10,6 +10,7 @@ import { LanguageService } from '../../../services/language.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule, MathViewComponent],
   templateUrl: './commutator-lab.component.html',
+  styleUrl: './commutator-lab.component.css',
 })
 export class CommutatorLabComponent {
   private readonly languageService = inject(LanguageService);

@@ -6,113 +6,246 @@ import { LanguageService } from '../../../services/language.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (isOpen()) {
-      <div
-        class="w-full bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl p-6 overflow-hidden flex flex-col gap-5 animate-fade-in"
-      >
-        <div class="flex items-center justify-between pb-3 border-b border-slate-800">
-            <div class="flex items-center gap-2.5">
-              <div
-                class="w-8 h-8 rounded-lg bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400"
-              >
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <rect width="18" height="12" x="3" y="6" rx="2" />
-                  <path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10" />
-                </svg>
-              </div>
-              <div>
-                <h2 class="text-base font-bold text-white">{{ t().shortcutsModalTitle }}</h2>
-                <p class="text-xs text-slate-400">{{ t().shortcutsModalDesc }}</p>
-              </div>
+      <div class="shortcuts-card animate-fade-in">
+        <div class="shortcuts-header">
+          <div class="shortcuts-header-left">
+            <div class="shortcuts-header-icon">
+              <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect width="18" height="12" x="3" y="6" rx="2" />
+                <path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10" />
+              </svg>
             </div>
-            <button
-              type="button"
-              (click)="close.emit()"
-              class="text-slate-400 hover:text-white text-xl px-2 py-1 leading-none"
-            >
-              &times;
-            </button>
+            <div>
+              <h2 class="shortcuts-title">{{ t().shortcutsModalTitle }}</h2>
+              <p class="shortcuts-subtitle">{{ t().shortcutsModalDesc }}</p>
+            </div>
           </div>
+          <button
+            type="button"
+            (click)="close.emit()"
+            class="shortcuts-close-btn"
+          >
+            &times;
+          </button>
+        </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-            <!-- Faces -->
-            <div class="bg-slate-800/60 p-3 rounded-xl border border-slate-700/50 flex flex-col gap-1.5">
-              <span class="text-xs font-semibold text-cyan-400 uppercase tracking-wide">{{
-                t().shortcutsFaces
-              }}</span>
-              <div class="flex flex-wrap gap-1.5 mt-1">
-                @for (faceKey of faceKeys; track faceKey) {
-                  <kbd
-                    class="px-2 py-1 bg-slate-900 border border-slate-700 rounded font-mono text-xs text-amber-300 font-bold"
-                    >{{ faceKey }}</kbd
-                  >
-                }
-              </div>
-            </div>
-
-            <!-- Inverses / Primes -->
-            <div class="bg-slate-800/60 p-3 rounded-xl border border-slate-700/50 flex flex-col gap-1.5">
-              <span class="text-xs font-semibold text-emerald-400 uppercase tracking-wide">{{
-                t().shortcutsPrimes
-              }}</span>
-              <div class="flex items-center gap-1.5 mt-1">
-                <kbd
-                  class="px-2 py-1 bg-slate-900 border border-slate-700 rounded font-mono text-xs text-slate-300 font-bold"
-                  >Shift</kbd
-                >
-                <span class="text-slate-400 text-xs">+</span>
-                <kbd
-                  class="px-2 py-1 bg-slate-900 border border-slate-700 rounded font-mono text-xs text-emerald-300 font-bold"
-                  >Key</kbd
-                >
-                <span class="text-xs text-slate-400 ml-1 font-mono">(R', U', ...)</span>
-              </div>
-            </div>
-
-            <!-- Slices -->
-            <div class="bg-slate-800/60 p-3 rounded-xl border border-slate-700/50 flex flex-col gap-1.5">
-              <span class="text-xs font-semibold text-purple-400 uppercase tracking-wide">{{
-                t().shortcutsSlices
-              }}</span>
-              <div class="flex flex-wrap gap-1.5 mt-1">
-                @for (sliceKey of sliceKeys; track sliceKey) {
-                  <kbd
-                    class="px-2 py-1 bg-slate-900 border border-slate-700 rounded font-mono text-xs text-purple-300 font-bold"
-                    >{{ sliceKey }}</kbd
-                  >
-                }
-              </div>
-            </div>
-
-            <!-- Undo & Modals -->
-            <div class="bg-slate-800/60 p-3 rounded-xl border border-slate-700/50 flex flex-col gap-1.5">
-              <span class="text-xs font-semibold text-rose-400 uppercase tracking-wide">{{
-                t().shortcutsUndo
-              }}</span>
-              <div class="flex items-center gap-2 mt-1">
-                <kbd
-                  class="px-2 py-1 bg-slate-900 border border-slate-700 rounded font-mono text-xs text-rose-300 font-bold"
-                  >Z</kbd
-                >
-                <span class="text-xs text-slate-400">/</span>
-                <kbd
-                  class="px-2 py-1 bg-slate-900 border border-slate-700 rounded font-mono text-xs text-rose-300 font-bold"
-                  >Ctrl+Z</kbd
-                >
-              </div>
+        <div class="shortcuts-grid">
+          <!-- Faces -->
+          <div class="shortcut-card">
+            <span class="shortcut-cat shortcut-cat--cyan">{{ t().shortcutsFaces }}</span>
+            <div class="shortcut-keys-wrap">
+              @for (faceKey of faceKeys; track faceKey) {
+                <kbd class="kbd-key kbd-key--amber">{{ faceKey }}</kbd>
+              }
             </div>
           </div>
 
-          <div class="pt-2 flex justify-end border-t border-slate-800">
-            <button
-              type="button"
-              (click)="close.emit()"
-              class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-semibold transition"
-            >
-              OK
-            </button>
+          <!-- Inverses / Primes -->
+          <div class="shortcut-card">
+            <span class="shortcut-cat shortcut-cat--emerald">{{ t().shortcutsPrimes }}</span>
+            <div class="shortcut-keys-row">
+              <kbd class="kbd-key kbd-key--slate">Shift</kbd>
+              <span class="shortcut-sep">+</span>
+              <kbd class="kbd-key kbd-key--emerald">Key</kbd>
+              <span class="shortcut-hint">(R', U', ...)</span>
+            </div>
+          </div>
+
+          <!-- Slices -->
+          <div class="shortcut-card">
+            <span class="shortcut-cat shortcut-cat--purple">{{ t().shortcutsSlices }}</span>
+            <div class="shortcut-keys-wrap">
+              @for (sliceKey of sliceKeys; track sliceKey) {
+                <kbd class="kbd-key kbd-key--purple">{{ sliceKey }}</kbd>
+              }
+            </div>
+          </div>
+
+          <!-- Undo & Modals -->
+          <div class="shortcut-card">
+            <span class="shortcut-cat shortcut-cat--rose">{{ t().shortcutsUndo }}</span>
+            <div class="shortcut-keys-row shortcut-keys-row--loose">
+              <kbd class="kbd-key kbd-key--rose">Z</kbd>
+              <span class="shortcut-sep">/</span>
+              <kbd class="kbd-key kbd-key--rose">Ctrl+Z</kbd>
+            </div>
           </div>
         </div>
+
+        <div class="shortcuts-footer">
+          <button type="button" (click)="close.emit()" class="ok-btn">
+            OK
+          </button>
+        </div>
+      </div>
+    }
+  `,
+  styles: `
+    .shortcuts-card {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid rgba(51, 65, 85, 0.8);
+      border-radius: 1rem;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+      padding: 1.5rem;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .shortcuts-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    .shortcuts-header-left {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+    }
+
+    .shortcuts-header-icon {
+      width: 2rem;
+      height: 2rem;
+      border-radius: 0.5rem;
+      background: rgba(6, 182, 212, 0.1);
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #22d3ee;
+      flex-shrink: 0;
+    }
+
+    .shortcuts-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin: 0;
+    }
+
+    .shortcuts-subtitle {
+      font-size: 0.75rem;
+      color: #94a3b8;
+    }
+
+    .shortcuts-close-btn {
+      color: #94a3b8;
+      font-size: 1.25rem;
+      padding: 0.25rem 0.5rem;
+      line-height: 1;
+      transition: color 0.15s ease;
+    }
+
+    .shortcuts-close-btn:hover {
+      color: #ffffff;
+    }
+
+    .shortcuts-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+      font-size: 0.875rem;
+    }
+
+    @media (min-width: 640px) {
+      .shortcuts-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
+    }
+
+    .shortcut-card {
+      background: rgba(30, 41, 59, 0.6);
+      padding: 0.75rem;
+      border-radius: 0.75rem;
+      border: 1px solid rgba(51, 65, 85, 0.5);
+      display: flex;
+      flex-direction: column;
+      gap: 0.375rem;
+    }
+
+    .shortcut-cat {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.025em;
+    }
+
+    .shortcut-cat--cyan { color: #22d3ee; }
+    .shortcut-cat--emerald { color: #34d399; }
+    .shortcut-cat--purple { color: #c084fc; }
+    .shortcut-cat--rose { color: #fb7185; }
+
+    .shortcut-keys-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.375rem;
+      margin-top: 0.25rem;
+    }
+
+    .shortcut-keys-row {
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+      margin-top: 0.25rem;
+    }
+
+    .shortcut-keys-row--loose {
+      gap: 0.5rem;
+    }
+
+    .kbd-key {
+      padding: 0.25rem 0.5rem;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 0.25rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .kbd-key--amber { color: #fcd34d; }
+    .kbd-key--slate { color: #cbd5e1; }
+    .kbd-key--emerald { color: #6ee7b7; }
+    .kbd-key--purple { color: #d8b4fe; }
+    .kbd-key--rose { color: #fda4af; }
+
+    .shortcut-sep {
+      color: #94a3b8;
+      font-size: 0.75rem;
+    }
+
+    .shortcut-hint {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      margin-left: 0.25rem;
+      font-family: var(--font-mono);
+    }
+
+    .shortcuts-footer {
+      padding-top: 0.5rem;
+      display: flex;
+      justify-content: flex-end;
+      border-top: 1px solid #1e293b;
+    }
+
+    .ok-btn {
+      padding: 0.5rem 1rem;
+      background: #1e293b;
+      color: #ffffff;
+      border-radius: 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      transition: background-color 0.15s ease;
+    }
+
+    .ok-btn:hover {
+      background: #334155;
+    }
   `,
 })
 export class ShortcutsModalComponent {

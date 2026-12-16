@@ -12,6 +12,7 @@ import { LanguageService } from '../../../services/language.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MathViewComponent],
   templateUrl: './subgroup-explorer.component.html',
+  styleUrl: './subgroup-explorer.component.css',
 })
 export class SubgroupExplorerComponent {
   private languageService = inject(LanguageService);

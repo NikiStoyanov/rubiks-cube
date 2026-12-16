@@ -23,10 +23,26 @@ export function normalizeMathLatex(input: string): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <span
-      [class]="(block() ? 'block my-1 text-center max-w-full overflow-x-auto overflow-y-visible py-0.5 ' : 'inline align-middle ') + className()"
+      [class]="'math-view-host ' + (block() ? 'math-view-block ' : 'math-view-inline ') + className()"
       [innerHTML]="html()"
     ></span>
-  `
+  `,
+  styles: `
+    .math-view-block {
+      display: block;
+      margin: 0.25rem 0;
+      text-align: center;
+      max-width: 100%;
+      overflow-x: auto;
+      overflow-y: visible;
+      padding: 0.125rem 0;
+    }
+
+    .math-view-inline {
+      display: inline;
+      vertical-align: middle;
+    }
+  `,
 })
 export class MathViewComponent {
   math = input.required<string>();
@@ -45,7 +61,7 @@ export class MathViewComponent {
       });
     } catch (e) {
       console.error('KaTeX error:', e);
-      return `<span class="text-amber-400 font-mono">${raw}</span>`;
+      return `<span style="color: #fbbf24; font-family: var(--font-mono);">${raw}</span>`;
     }
   });
 }

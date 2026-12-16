@@ -1301,10 +1301,23 @@ export class RubiksCube3D {
     this.renderer.setSize(width, height);
   };
 
-  public resetCamera(): void {
-    this.camera.position.set(4.2, 3.6, 5.0);
+  public focusFace(face: FaceName): void {
+    const positions: Record<FaceName, [number, number, number]> = {
+      F: [4.2, 3.6, 5.0],
+      R: [5.0, 3.6, -4.2],
+      B: [-4.2, 3.6, -5.0],
+      L: [-5.0, 3.6, 4.2],
+      U: [0.01, 6.8, 0.8],
+      D: [0.01, -6.8, 0.8],
+    };
+    const [x, y, z] = positions[face] ?? positions.F;
+    this.camera.position.set(x, y, z);
     this.controls.target.set(0, 0, 0);
     this.controls.update();
+  }
+
+  public resetCamera(): void {
+    this.focusFace('F');
   }
 
   private animate(): void {

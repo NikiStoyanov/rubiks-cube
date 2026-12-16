@@ -161,12 +161,12 @@ export class Cube2DComponent implements AfterViewInit, OnDestroy {
 
   getStickerClasses(sticker: Facelet2D): string {
     if (this.isStickerSelected(sticker)) {
-      return 'ring-2 ring-cyan-400 ring-offset-2 ring-offset-slate-950 scale-105 shadow-md shadow-cyan-500/50 z-20';
+      return 'is-selected';
     }
     if (this.isStickerInOrbit(sticker)) {
-      return 'ring-2 ring-amber-400 ring-offset-1 ring-offset-slate-950 scale-100 shadow-sm shadow-amber-400/40 z-10';
+      return 'in-orbit';
     }
-    return 'hover:scale-105 hover:ring-1 hover:ring-white/40 active:scale-95';
+    return 'is-default';
   }
 
   getStickerTooltip(sticker: Facelet2D): string {

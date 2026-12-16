@@ -1,0 +1,153 @@
+:host {
+  display: block;
+}
+
+.cycles-icon-indigo {
+  color: #818cf8;
+}
+
+.vectors-toggle-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.75rem;
+  border-radius: 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  transition: all 0.15s ease;
+  border: 1px solid #334155;
+  background: rgba(30, 41, 59, 0.8);
+  color: #94a3b8;
+  cursor: pointer;
+}
+
+.vectors-toggle-btn:hover {
+  color: #e2e8f0;
+}
+
+.vectors-toggle-btn.is-active {
+  background: rgba(79, 70, 229, 0.3);
+  color: #a5b4fc;
+  border-color: rgba(99, 102, 241, 0.5);
+  box-shadow: 0 4px 6px rgba(99, 102, 241, 0.1);
+}
+
+.cycles-pair-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+}
+
+@media (min-width: 768px) {
+  .cycles-pair-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.cycle-box {
+  background: rgba(2, 6, 23, 0.8);
+  border-radius: 0.75rem;
+  padding: 0.875rem;
+  border: 1px solid #1e293b;
+  min-width: 0;
+}
+
+.cycle-box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.cycle-box-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #cbd5e1;
+}
+
+.cycle-box-count {
+  font-size: 11px;
+  font-family: var(--font-mono);
+}
+
+.cycle-box-count--indigo {
+  color: #818cf8;
+}
+
+.cycle-box-count--cyan {
+  color: #22d3ee;
+}
+
+.cycle-math-box {
+  background: #0f172a;
+  border-radius: 0.5rem;
+  padding: 0.625rem;
+  font-size: 0.75rem;
+  border: 1px solid #1e293b;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-x: auto;
+}
+
+.cycle-math-box--amber {
+  color: #fcd34d;
+}
+
+.cycle-math-box--cyan {
+  color: #67e8f9;
+}
+
+.cycle-identity-text {
+  color: #94a3b8;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.cycle-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+@media (min-width: 640px) {
+  .cycle-stats-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.cycle-stat-card {
+  background: rgba(2, 6, 23, 0.7);
+  padding: 0.625rem;
+  border-radius: 0.75rem;
+  border: 1px solid #1e293b;
+  text-align: center;
+}
+
+.cycle-stat-label {
+  font-size: 10px;
+  color: #64748b;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.cycle-stat-val {
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  margin-top: 0.25rem;
+  color: #cbd5e1;
+}
+
+.cycle-stat-val--parity {
+  color: #34d399;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+}
+
+.cycle-stat-val--order {
+  color: #fcd34d;
+}

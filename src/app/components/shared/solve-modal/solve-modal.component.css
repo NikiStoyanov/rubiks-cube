@@ -633,3 +633,12 @@
   color: #38bdf8;
 }
 
+.solve-done-actions {
+  display: flex;
+  justify-content: center;
+}
+
+.icon-amber {
+  color: #fbbf24;
+}
+

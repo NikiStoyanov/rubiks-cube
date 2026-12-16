@@ -9,6 +9,7 @@ import { LanguageService } from '../../../services/language.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MathViewComponent],
   templateUrl: './cycle-notation-panel.component.html',
+  styleUrl: './cycle-notation-panel.component.css',
 })
 export class CycleNotationPanelComponent {
   private languageService = inject(LanguageService);

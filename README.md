@@ -1,6 +1,6 @@
 # Rubik's Cube Group Actions Explorer (Angular Edition)
 
-A high-performance Single Page Application (SPA) built with **Angular (v22 Standalone Components + Signals)**, **Three.js**, **KaTeX**, and **Tailwind CSS**, demonstrating group actions, orbits, stabilizers, commutators, and cycle decompositions on the Rubik's Cube group $\mathcal{G}$.
+A high-performance Single Page Application (SPA) built with **Angular (v22 Standalone Components + Signals)**, **Three.js**, **KaTeX**, and **Pure CSS**, demonstrating group actions, orbits, stabilizers, commutators, and cycle decompositions on the Rubik's Cube group $\mathcal{G}$.
 
 ---
 

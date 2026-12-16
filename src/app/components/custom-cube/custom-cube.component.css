@@ -1404,3 +1404,37 @@
   border-color: #38bdf8;
 }
 
+.net-painter-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.paint-3d-toggle-btn {
+  border: 1px solid transparent;
+}
+
+.progress-lbl {
+  color: var(--text-muted);
+}
+
+.icon-emerald {
+  color: #34d399;
+}
+
+.icon-amber {
+  color: #fbbf24;
+}
+
+.icon-rose {
+  color: #fb7185;
+}
+
+.icon-purple {
+  color: #c084fc;
+}
+
+.icon-cyan {
+  color: #22d3ee;
+}
+

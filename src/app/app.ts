@@ -310,6 +310,12 @@ export class App implements AfterViewInit {
         }
       });
 
+    this.cubeStateService.cameraFocusRequest$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((face) => {
+        this.cubeRenderer()?.focusFace(face);
+      });
+
     this.cubeStateService.netSync$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((net) => {

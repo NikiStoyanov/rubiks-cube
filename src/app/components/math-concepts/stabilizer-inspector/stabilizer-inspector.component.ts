@@ -14,6 +14,7 @@ import { LanguageService } from '../../../services/language.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MathViewComponent],
   templateUrl: './stabilizer-inspector.component.html',
+  styleUrl: './stabilizer-inspector.component.css',
 })
 export class StabilizerInspectorComponent {
   private languageService = inject(LanguageService);

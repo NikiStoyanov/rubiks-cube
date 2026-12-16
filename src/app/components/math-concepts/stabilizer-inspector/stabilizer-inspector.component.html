@@ -1,24 +1,24 @@
-<div class="bg-slate-900/90 backdrop-blur-md rounded-2xl border border-slate-800 p-5 shadow-xl flex flex-col gap-4">
+<div class="mc-panel">
   <!-- Header -->
-  <div class="flex items-start justify-between border-b border-slate-800 pb-3">
+  <div class="mc-header">
     <div>
-      <div class="flex items-center gap-2">
+      <div class="mc-title-row">
         <!-- ShieldCheck Icon -->
-        <svg class="w-5 h-5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg class="icon-lg stab-icon-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
           <path d="m9 12 2 2 4-4" />
         </svg>
-        <h3 class="font-bold text-slate-100 text-base">
+        <h3 class="mc-title">
           {{ t().stabilizerTitle }}: Stab_G({{ pieceName() }})
         </h3>
       </div>
-      <p class="text-xs text-slate-400 mt-1">
+      <p class="mc-subtitle">
         {{ t().stabilizerSubtitle }}
       </p>
     </div>
-    <div class="px-2.5 py-1 rounded-full bg-emerald-950/60 border border-emerald-800/60 text-emerald-300 font-mono text-xs flex items-center gap-1.5">
+    <div class="stab-badge">
       <!-- Lock Icon -->
-      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
         <path d="M7 11V7a5 5 0 0 1 10 0v4" />
       </svg>
@@ -28,15 +28,15 @@
 
   <!-- Generator Stability Interactive Grid FIRST -->
   <div>
-    <div class="flex items-center justify-between mb-2">
-      <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+    <div class="gen-header">
+      <span class="mc-section-label">
         {{ t().generatorMembership }}
       </span>
-      <span class="text-xs text-slate-400">
+      <span class="gen-hint">
         {{ t().clickToTest }}
       </span>
     </div>
-    <div class="grid grid-cols-3 sm:grid-cols-4 xl:grid-cols-6 gap-1.5 min-w-0">
+    <div class="gen-grid">
       @for (item of generatorCheck(); track item.move) {
         <button
           (click)="applyMove.emit(item.move)"
@@ -48,23 +48,20 @@
               ? item.move + ' twists ' + pieceName()
               : item.move + ' moves ' + pieceName()
           "
-          [class]="'py-1.5 px-2 rounded-lg text-xs font-mono flex items-center justify-between border transition-all cursor-pointer ' + (
-            item.fixesOrientation
-              ? 'bg-emerald-950/50 text-emerald-300 border-emerald-800 hover:bg-emerald-900/50'
-              : item.fixesPos
-              ? 'bg-amber-950/40 text-amber-300 border-amber-800/60'
-              : 'bg-slate-950 text-slate-500 border-slate-800/80 hover:bg-slate-800 hover:text-slate-300'
-          )"
+          class="gen-btn"
+          [class.is-fixed]="item.fixesOrientation"
+          [class.is-twisted]="!item.fixesOrientation && item.fixesPos"
+          [class.is-moved]="!item.fixesOrientation && !item.fixesPos"
         >
-          <span class="font-bold">{{ item.move }}</span>
+          <span class="gen-move">{{ item.move }}</span>
           @if (item.fixesOrientation) {
             <!-- Check Icon -->
-            <svg class="w-3.5 h-3.5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg class="icon-sm stab-icon-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="20 6 9 17 4 12" />
             </svg>
           } @else {
             <!-- X Icon -->
-            <svg class="w-3 h-3 text-slate-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg class="icon-xs stab-icon-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M18 6 6 18" /><path d="m6 6 12 12" />
             </svg>
           }
@@ -74,11 +71,11 @@
   </div>
 
   <!-- Orbit-Stabilizer Cardinality Card -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-    <div class="bg-slate-950/80 rounded-xl p-3 border border-slate-800 flex flex-col justify-between">
-      <div class="text-xs font-semibold text-slate-300 flex items-center gap-1.5 mb-2">
+  <div class="stab-cards-grid">
+    <div class="stab-card">
+      <div class="stab-card-title">
         <!-- Calculator Icon -->
-        <svg class="w-4 h-4 text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg class="icon-md stab-icon-indigo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <rect width="16" height="20" x="4" y="2" rx="2" />
           <line x1="8" x2="16" y1="6" y2="6" />
           <line x1="16" x2="16" y1="14" y2="18" />
@@ -88,51 +85,51 @@
         </svg>
         <span>{{ t().posStabilizerIndex }}</span>
       </div>
-      <div class="text-center text-sm py-2.5 px-3 bg-slate-900 rounded-xl border border-slate-800 text-slate-200 min-h-[54px] flex items-center justify-center overflow-x-auto">
+      <div class="stab-formula-box">
         <app-math-view
           [math]="posStabilizerFormula()"
           [block]="true"
         />
       </div>
-      <p class="text-[11px] text-slate-400 mt-2 leading-relaxed">
-        <span class="font-mono text-indigo-300 font-bold">
+      <p class="stab-card-desc">
+        <span class="stab-index-num">
           {{ selectedPieceType() === 'corner' ? '5,406,500,409,311,232,000' : '3,604,333,606,207,488,000' }}
         </span> {{ t().posStabDesc }}
       </p>
     </div>
 
-    <div class="bg-slate-950/80 rounded-xl p-3 border border-slate-800 flex flex-col justify-between">
-      <div class="text-xs font-semibold text-slate-300 flex items-center gap-1.5 mb-2">
+    <div class="stab-card">
+      <div class="stab-card-title">
         <!-- Lock Icon -->
-        <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg class="icon-md stab-icon-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
           <path d="M7 11V7a5 5 0 0 1 10 0v4" />
         </svg>
         <span>{{ t().orientedStabTitle }}</span>
       </div>
-      <div class="text-center text-sm py-2.5 px-3 bg-slate-900 rounded-xl border border-slate-800 text-slate-200 min-h-[54px] flex items-center justify-center overflow-x-auto">
+      <div class="stab-formula-box">
         <app-math-view
           [math]="orientedStabilizerFormula()"
           [block]="true"
         />
       </div>
-      <p class="text-[11px] text-slate-400 mt-2 leading-relaxed">
+      <p class="stab-card-desc">
         {{ t().orientedStabDesc }}
       </p>
     </div>
   </div>
 
   <!-- Intuitive Beginner Guide Box -->
-  <div class="p-3.5 rounded-xl bg-gradient-to-r from-emerald-950/40 to-slate-950 border border-emerald-500/30 text-xs text-slate-300 space-y-2">
-    <div class="flex items-center gap-2 font-bold text-emerald-300">
+  <div class="mc-callout mc-callout--emerald">
+    <div class="mc-callout-title mc-callout-title--emerald">
       <span>💡</span>
       <span>{{ t().stabCalloutTitle }}</span>
     </div>
-    <p class="text-[11px] leading-relaxed text-slate-300">
+    <p class="mc-callout-desc">
       {{ t().stabCalloutDesc }}
     </p>
-    <div class="p-2 bg-slate-900/90 rounded-lg border border-slate-800 text-[11px] space-y-1 text-slate-400">
-      <div class="text-amber-300 font-semibold">{{ t().tryThisLabel }}</div>
+    <div class="mc-callout-steps">
+      <div class="mc-callout-try">{{ t().tryThisLabel }}</div>
       <div>1. {{ t().stabCalloutStep1 }}</div>
       <div>2. {{ t().stabCalloutStep2 }}</div>
     </div>

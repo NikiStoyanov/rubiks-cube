@@ -13,9 +13,10 @@ import {
   TutorialStep,
   TutorialCase,
   RubikGroupAlgebra,
+  FACE_COLORS,
 } from '../../math/group-algebra';
 import { type SolveResult } from '../../math/cube-solver';
-import { StandardMove } from '../../types/cube';
+import { FaceName, StandardMove } from '../../types/cube';
 import { CubeStepVisualComponent } from '../shared/cube-step-visual/cube-step-visual.component';
 import { CubeMovesGuideComponent } from '../shared/cube-moves-guide/cube-moves-guide.component';
 
@@ -44,6 +45,18 @@ export const MOVE_DETAILS: Record<string, MoveGuideDetail> = {
   'R2': { code: 'R2', arrow: '🔄', nameBg: 'Дясна 180°', nameEn: 'Right Double (180°)', actionBg: 'Завъртете десния слой на 180° (два пъти)', actionEn: 'Rotate right face 180° (two quarter turns)' },
   'U2': { code: 'U2', arrow: '🔄', nameBg: 'Горна 180°', nameEn: 'Up Double (180°)', actionBg: 'Завъртете горния слой на 180° (два пъти)', actionEn: 'Rotate top face 180° (two quarter turns)' },
   'F2': { code: 'F2', arrow: '🔄', nameBg: 'Лице 180°', nameEn: 'Front Double (180°)', actionBg: 'Завъртете предния слой на 180° (два пъти)', actionEn: 'Rotate front face 180° (two quarter turns)' },
+  'D2': { code: 'D2', arrow: '🔄', nameBg: 'Долна 180°', nameEn: 'Down Double (180°)', actionBg: 'Завъртете долния слой на 180° (два пъти)', actionEn: 'Rotate bottom face 180° (two quarter turns)' },
+  'L2': { code: 'L2', arrow: '🔄', nameBg: 'Лява 180°', nameEn: 'Left Double (180°)', actionBg: 'Завъртете левия слой на 180° (два пъти)', actionEn: 'Rotate left face 180° (two quarter turns)' },
+  'B2': { code: 'B2', arrow: '🔄', nameBg: 'Задна 180°', nameEn: 'Back Double (180°)', actionBg: 'Завъртете задния слой на 180° (два пъти)', actionEn: 'Rotate back face 180° (two quarter turns)' },
+};
+
+export type TutorialFrontFace = 'F' | 'R' | 'B' | 'L';
+
+const FRONT_FACE_MOVE_MAP: Record<TutorialFrontFace, Record<FaceName, FaceName>> = {
+  F: { U: 'U', D: 'D', F: 'F', R: 'R', B: 'B', L: 'L' },
+  R: { U: 'U', D: 'D', F: 'R', R: 'B', B: 'L', L: 'F' },
+  B: { U: 'U', D: 'D', F: 'B', R: 'L', B: 'F', L: 'R' },
+  L: { U: 'U', D: 'D', F: 'L', R: 'F', B: 'R', L: 'B' },
 };
 
 @Component({
@@ -66,7 +79,20 @@ export class CubeTutorialComponent {
   readonly steps = TUTORIAL_STEPS;
   readonly currentStepIndex = signal<number>(0);
   readonly selectedCaseIndex = signal<number>(0);
+  readonly selectedFrontFace = signal<TutorialFrontFace>('F');
   readonly currentMoveIndex = signal<number>(0);
+
+  readonly frontFaceOptions: readonly {
+    face: TutorialFrontFace;
+    color: string;
+    labelBg: string;
+    labelEn: string;
+  }[] = [
+      { face: 'F', color: FACE_COLORS.F, labelBg: 'Зелена', labelEn: 'Green' },
+      { face: 'R', color: FACE_COLORS.R, labelBg: 'Червена', labelEn: 'Red' },
+      { face: 'B', color: FACE_COLORS.B, labelBg: 'Синя', labelEn: 'Blue' },
+      { face: 'L', color: FACE_COLORS.L, labelBg: 'Оранжева', labelEn: 'Orange' },
+    ];
 
   readonly isStepExecuting = signal<boolean>(false);
   readonly isStepExpanded = signal<boolean>(true);
@@ -82,6 +108,7 @@ export class CubeTutorialComponent {
   readonly showSolver = signal<boolean>(false);
   readonly solveResult = signal<SolveResult | null>(null);
   readonly practiceFeedback = signal<{ success: boolean; message: string } | null>(null);
+  readonly manualCompleted = signal<boolean>(false);
 
   private autoPlayTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -91,7 +118,7 @@ export class CubeTutorialComponent {
 
   // Quick move buttons for interactive manual practice
   readonly manualMoveKeys: StandardMove[] = [
-    'R', "R'", 'U', "U'", 'F', "F'", 'L', "L'", 'D', "D'", 'B', "B'", 'R2', 'U2', 'F2',
+    'R', "R'", 'U', "U'", 'F', "F'", 'L', "L'", 'D', "D'", 'B', "B'", 'R2', 'U2', 'F2', 'L2', 'B2',
   ];
 
   get isBg(): boolean {
@@ -108,10 +135,66 @@ export class CubeTutorialComponent {
     return cases[this.selectedCaseIndex()] || cases[0];
   });
 
-  readonly activeAlgorithm = computed<string>(() => {
-    const activeCase = this.currentCase();
-    return activeCase ? activeCase.algorithm : this.currentStep().algorithm;
+  readonly supportsFrontFaceSelector = computed<boolean>(() => {
+    const id = this.currentStep().id;
+    return (
+      id === 'white_daisy' ||
+      id === 'white_cross' ||
+      id === 'first_layer_corners' ||
+      id === 'second_layer_edges' ||
+      id === 'yellow_cross' ||
+      id === 'yellow_face' ||
+      id === 'position_yellow_corners' ||
+      id === 'orient_yellow_corners_solved'
+    );
   });
+
+  readonly activeAlgorithm = computed<string>(() => {
+    const step = this.currentStep();
+    const activeCase = this.currentCase();
+    const rawAlgo = activeCase ? activeCase.algorithm : step.algorithm;
+    if (this.supportsFrontFaceSelector()) {
+      return this.remapAlgorithmForFrontFace(rawAlgo, this.selectedFrontFace());
+    }
+    return rawAlgo;
+  });
+
+  remapAlgorithmForFrontFace(algo: string, frontFace: TutorialFrontFace): string {
+    const trimmed = algo.trim();
+    if (!trimmed || frontFace === 'F') return trimmed;
+    const faceMap = FRONT_FACE_MOVE_MAP[frontFace];
+    return trimmed
+      .split(/\s+/)
+      .map((token) => {
+        const face = token[0] as FaceName;
+        const mappedFace = faceMap[face];
+        return mappedFace ? mappedFace + token.slice(1) : token;
+      })
+      .join(' ');
+  }
+
+  getCaseAlgorithm(c: TutorialCase): string {
+    if (this.supportsFrontFaceSelector()) {
+      return this.remapAlgorithmForFrontFace(c.algorithm, this.selectedFrontFace());
+    }
+    return c.algorithm;
+  }
+
+  selectFrontFace(face: TutorialFrontFace): void {
+    this.stopAutoPlay();
+    this.selectedFrontFace.set(face);
+    this.currentMoveIndex.set(0);
+    this.manualCompleted.set(false);
+    this.practiceFeedback.set(null);
+    this.cubeStateService.focusCameraFace(face);
+  }
+
+  alignTopLayerMove(move: 'U' | "U'"): void {
+    if (this.isAnimating()) return;
+    this.manualCompleted.set(false);
+    this.practiceFeedback.set(null);
+    this.cubeStateService.applyMove(move);
+  }
 
   readonly currentStepMoves = computed<StandardMove[]>(() => {
     return this.activeAlgorithm()
@@ -164,32 +247,13 @@ export class CubeTutorialComponent {
     return this.showHint() && this.nextExpectedMove() === key;
   }
 
-  readonly currentOrientationGuide = computed<{ icon: string; textBg: string; textEn: string }>(() => {
+  readonly currentOrientationGuide = computed<{ icon: string; textBg: string; textEn: string } | null>(() => {
     const step = this.currentStep();
     const c = this.currentCase();
     const cId = c?.id;
 
-    if (step.id === 'white_daisy') {
-      return {
-        icon: '🌼',
-        textBg: 'Дръжте ЖЪЛТИЯ център НАГОРЕ (U). Гледайте ПРЕДНАТА стена (FRONT FACE) и качете 4-те бели ръба около жълтия център; при нужда завъртайте U за празно място!',
-        textEn: 'Hold the YELLOW center UP (U). Look at the FRONT FACE and bring all 4 white edges around yellow; turn U first if the top spot already has a petal!',
-      };
-    }
-
-    if (step.id === 'white_cross') {
-      if (cId === 'daisy') {
-        return {
-          icon: '🌼',
-          textBg: 'Дръжте ЖЪЛТИЯ център отгоре (U), а белия отдолу (D). Събираме 4-те бели ръба около жълтия център.',
-          textEn: 'Hold YELLOW center on top (U), white on bottom (D). Gather 4 white edges around the yellow center.',
-        };
-      }
-      return {
-        icon: '⚪',
-        textBg: 'Дръжте БЕЛИЯ център отдолу (D) или отгоре (U). Напаснете страничния цвят на ръба с центъра.',
-        textEn: 'Hold WHITE center on bottom (D) or top (U). Match edge side color with its center.',
-      };
+    if (this.supportsFrontFaceSelector()) {
+      return null;
     }
 
     if (step.id === 'first_layer_corners') {
@@ -300,19 +364,41 @@ export class CubeTutorialComponent {
       };
     }
     if (step.id === 'second_layer_edges') {
+      const seq = this.activeAlgorithm();
+      const tokens = seq.split(' ');
+      const [u1, t1, t2, t3, u2, s1, s2, s3] = tokens;
+      const isLeft = this.currentCase()?.id === 'insert_left';
       return {
-        titleBg: 'Конюгиран тригер: Буташ → Десен тригер → Ляв тригер',
-        titleEn: 'Conjugated Trigger: Push Away → Right Trigger → Left Trigger',
-        descBg: 'За вмъкване Надясно: U (буташ наляво) → правиш Десен тригер [R U R\' U\'] → завърташ към съседната стена и затваряш с Ляв тригер [F\' U F].',
-        descEn: 'To insert Right: U (push away) → Right Trigger [R U R\' U\'] → turn to adjacent face and close with Left Trigger [F\' U F].',
+        titleBg: isLeft
+          ? `${u1} · Ляв тригер [${t1} ${t2} ${t3}] → ${u2} · Десен [${s1} ${s2} ${s3}]`
+          : `${u1} · Десен тригер [${t1} ${t2} ${t3}] → ${u2} · Ляв [${s1} ${s2} ${s3}]`,
+        titleEn: isLeft
+          ? `${u1} · Left Trigger [${t1} ${t2} ${t3}] → ${u2} · Right [${s1} ${s2} ${s3}]`
+          : `${u1} · Right Trigger [${t1} ${t2} ${t3}] → ${u2} · Left [${s1} ${s2} ${s3}]`,
+        descBg:
+          'Забележка: предната стена се сменя след първия тригер! Първо изкарвате бялото ъгълче горе, после го връщате със съседния тригер.',
+        descEn:
+          'Notice the active front face changes after moving UP: trigger on front, then switch to adjacent face for the second trigger!',
       };
     }
     if (step.id === 'yellow_cross') {
+      const seq = this.remapAlgorithmForFrontFace("F R U R' U' F'", this.selectedFrontFace());
+      const [fMove, r1, u1, r2, u2, fBack] = seq.split(' ');
       return {
-        titleBg: 'Лице ↻ → Десен тригер → Лице ↺ [F (R U R\' U\') F\']',
-        titleEn: 'Front ↻ → Right Trigger → Front ↺ [F (R U R\' U\') F\']',
-        descBg: 'Сваляш лицевата стена по часовника (F) → изпълняваш познатия Десен тригер (R U R\' U\') → връщаш лицевата стена обратно (F\'). Изключително лесно!',
-        descEn: 'Rotate front clockwise (F) → execute the familiar Right Trigger (R U R\' U\') → rotate front counter-clockwise (F\'). Super easy!',
+        titleBg: `Предна ${fMove} → Десен тригер [${r1} ${u1} ${r2}] → ${u2} ${fBack}`,
+        titleEn: `Front ${fMove} → Right Trigger [${r1} ${u1} ${r2}] → ${u2} ${fBack}`,
+        descBg: `Завъртате предната стена (${fMove}) → правите Десен тригер (${r1} ${u1} ${r2}) → завършвате с ${u2} ${fBack}. Повтаряйте до жълт кръст!`,
+        descEn: `Turn front (${fMove}) → perform the Right Trigger (${r1} ${u1} ${r2}) → finish with ${u2} ${fBack}. Repeat until cross appears!`,
+      };
+    }
+    if (step.id === 'yellow_face') {
+      const seq = this.remapAlgorithmForFrontFace("R U R' U R U2 R'", this.selectedFrontFace());
+      const [r1, u1, r2, u2, r3, u2b, r4] = seq.split(' ');
+      return {
+        titleBg: `Десен тригер [${r1} ${u1} ${r2}] → ${u2} ${r3} ${u2b} ${r4}`,
+        titleEn: `Right Trigger [${r1} ${u1} ${r2}] → ${u2} ${r3} ${u2b} ${r4}`,
+        descBg: `Следете предния-ляв ъгъл, направете Десен тригер (${r1} ${u1} ${r2}) и довършете с ${u2} ${r3} ${u2b} ${r4}, докато цялата горна стена стане жълта.`,
+        descEn: `Track the front-left corner, run Right Trigger (${r1} ${u1} ${r2}), then finish with ${u2} ${r3} ${u2b} ${r4} until the yellow face appears.`,
       };
     }
     if (step.id === 'align_yellow_edges') {
@@ -324,19 +410,26 @@ export class CubeTutorialComponent {
       };
     }
     if (step.id === 'position_yellow_corners') {
+      const seq = this.remapAlgorithmForFrontFace("L' U R U' L U R' R U R' U R U2 R'", this.selectedFrontFace());
+      const part1 = seq.split(' ').slice(0, 7).join(' ');
+      const part2 = seq.split(' ').slice(7).join(' ');
       return {
-        titleBg: 'Алгоритъм на Никлас (Пермутация на върхове) [U R U\' L\' U R\' U\' L]',
-        titleEn: 'Niklas Corner Permutation [U R U\' L\' U R\' U\' L]',
-        descBg: '⬅️ Горна наляво → ⬆️ Дясна нагоре → ➡️ Горна надясно → ⬆️ Лява нагоре → ⬅️ Връщаш горната → ⬇️ Дясна надолу → ➡️ Връщаш горната → ⬇️ Лява надолу. Перфектно циклира 3 върха!',
-        descEn: '⬅️ Top left → ⬆️ Right up → ➡️ Top right → ⬆️ Left up → ⬅️ Undo top → ⬇️ Right down → ➡️ Undo top → ⬇️ Left down. Pure 3-cycle of corners!',
+        titleBg: `[${part1}] + [${part2}]`,
+        titleEn: `[${part1}] + [${part2}]`,
+        descBg: `Първо размествате ъглите (${part1}) → след това връщате жълтото лице със Sune (${part2}). При 2 съвпадащи ъгъла ги дръжте отляво!`,
+        descEn: `First swap corners (${part1}) → then restore the yellow face with Sune (${part2}). Keep matching corners on the left!`,
       };
     }
     if (step.id === 'orient_yellow_corners_solved') {
+      const seq = this.remapAlgorithmForFrontFace("F2 U L R' F2 L' R U F2", this.selectedFrontFace());
+      const tokens = seq.split(' ');
+      const part1 = tokens.slice(0, 4).join(' ');
+      const part2 = tokens.slice(4).join(' ');
       return {
-        titleBg: 'Комутатор за върхове [R\' D\' R D]',
-        titleEn: 'Corner Commutator [R\' D\' R D]',
-        descBg: '⬇️ Дясна надолу → ⬅️ Долна наляво → ⬆️ Дясна нагоре → ➡️ Долна надясно. Повтаряш 2 или 4 пъти, докато жълтото отиде отгоре. Не върти кубчето — завъртай само горната страна с U за следващия ъгъл!',
-        descEn: '⬇️ Right down → ⬅️ Bottom left → ⬆️ Right up → ➡️ Bottom right. Repeat 2 or 4 times until yellow is UP. Never rotate the cube — turn only the U face for the next corner!',
+        titleBg: `[${part1}] → [${part2}]`,
+        titleEn: `[${part1}] → [${part2}]`,
+        descBg: 'Дръжте готовата стена ОТЗАД (или коя да е стена отзад, ако няма готова) и изпълнете последователността до пълно нареждане.',
+        descEn: 'Keep the solved face at the BACK (or any face if none solved yet) and run the sequence until solved.',
       };
     }
     return null;
@@ -344,39 +437,26 @@ export class CubeTutorialComponent {
 
   prevStep(): void {
     if (this.currentStepIndex() > 0) {
-      this.stopAutoPlay();
-      this.currentStepIndex.update((i) => i - 1);
-      this.isStepExpanded.set(true);
-      this.selectedCaseIndex.set(0);
-      this.currentMoveIndex.set(0);
-      this.showMathNote.set(false);
-      this.practiceFeedback.set(null);
-      this.setupPracticeCase();
+      this.selectStep(this.currentStepIndex() - 1);
     }
   }
 
   nextStep(): void {
     if (this.currentStepIndex() < this.steps.length - 1) {
-      this.stopAutoPlay();
-      this.currentStepIndex.update((i) => i + 1);
-      this.isStepExpanded.set(true);
-      this.selectedCaseIndex.set(0);
-      this.currentMoveIndex.set(0);
-      this.showMathNote.set(false);
-      this.practiceFeedback.set(null);
-      this.setupPracticeCase();
+      this.selectStep(this.currentStepIndex() + 1);
     }
   }
 
   selectStep(index: number): void {
+    if (index < 0 || index >= this.steps.length) return;
     this.stopAutoPlay();
     this.currentStepIndex.set(index);
     this.isStepExpanded.set(true);
     this.selectedCaseIndex.set(0);
     this.currentMoveIndex.set(0);
     this.showMathNote.set(false);
+    this.manualCompleted.set(false);
     this.practiceFeedback.set(null);
-    this.setupPracticeCase();
   }
 
   toggleStepAccordion(index: number): void {
@@ -392,6 +472,7 @@ export class CubeTutorialComponent {
     this.stopAutoPlay();
     this.selectedCaseIndex.set(index);
     this.currentMoveIndex.set(0);
+    this.manualCompleted.set(false);
     this.practiceFeedback.set(null);
   }
 
@@ -443,10 +524,13 @@ export class CubeTutorialComponent {
     const curStep = this.currentStep();
 
     // Priority: case setupMoves (including explicit '') -> step setupAlgorithm -> algebraic inverse
-    const setupSeq =
+    const rawSetupSeq =
       curCase?.setupMoves !== undefined
         ? curCase.setupMoves
         : curStep.setupAlgorithm || RubikGroupAlgebra.invertAlgorithm(this.activeAlgorithm());
+    const setupSeq = this.supportsFrontFaceSelector()
+      ? this.remapAlgorithmForFrontFace(rawSetupSeq, this.selectedFrontFace())
+      : rawSetupSeq;
 
     const label = this.isBg
       ? `Позиция: ${curCase ? curCase.nameBg : curStep.titleBg}`
@@ -454,6 +538,7 @@ export class CubeTutorialComponent {
 
     this.cubeStateService.setupPracticePosition(setupSeq, label);
     this.currentMoveIndex.set(0);
+    this.manualCompleted.set(false);
 
     this.practiceFeedback.set({
       success: true,
@@ -472,34 +557,16 @@ export class CubeTutorialComponent {
     const curIdx = this.currentMoveIndex();
 
     if (curIdx >= moves.length) {
-      this.practiceFeedback.set({
-        success: true,
-        message: this.isBg
-          ? '🎉 Всички ходове за тази ситуация са изпълнени!'
-          : '🎉 All moves for this case have been executed!',
-      });
       return;
     }
+
+    this.manualCompleted.set(false);
+    this.practiceFeedback.set(null);
 
     const move = moves[curIdx];
     this.cubeStateService.applyMove(move, () => {
       const nextIdx = curIdx + 1;
       this.currentMoveIndex.set(nextIdx);
-
-      if (nextIdx >= moves.length) {
-        this.completedSteps.update((set) => {
-          const next = new Set(set);
-          next.add(this.currentStepIndex());
-          return next;
-        });
-
-        this.practiceFeedback.set({
-          success: true,
-          message: this.isBg
-            ? '✨ Браво! Алгоритъмът беше завършен успешно. Натиснете "Следваща стъпка"!'
-            : '✨ Great job! Algorithm completed successfully. Proceed to next step!',
-        });
-      }
     });
   }
 
@@ -517,6 +584,7 @@ export class CubeTutorialComponent {
 
     this.cubeStateService.applyMove(invertedMove, () => {
       this.currentMoveIndex.update((i) => Math.max(0, i - 1));
+      this.manualCompleted.set(false);
       this.practiceFeedback.set(null);
     });
   }
@@ -535,13 +603,17 @@ export class CubeTutorialComponent {
   private startAutoPlay(): void {
     if (this.currentStepMoves().length === 0) return;
 
+    this.manualCompleted.set(false);
+    this.practiceFeedback.set(null);
+    this.isAutoPlaying.set(true);
+
     if (this.currentMoveIndex() >= this.currentStepMoves().length) {
       this.setupPracticeCase();
-      setTimeout(() => this.runAutoPlayStep(), 350);
+      this.practiceFeedback.set(null);
+      this.autoPlayTimer = setTimeout(() => this.runAutoPlayStep(), 350);
     } else {
       this.runAutoPlayStep();
     }
-    this.isAutoPlaying.set(true);
   }
 
   private runAutoPlayStep(): void {
@@ -560,13 +632,7 @@ export class CubeTutorialComponent {
       this.currentMoveIndex.set(nextIdx);
 
       if (nextIdx >= moves.length) {
-        this.completedSteps.update((set) => new Set(set).add(this.currentStepIndex()));
-        this.practiceFeedback.set({
-          success: true,
-          message: this.isBg
-            ? '✨ Алгоритъмът завърши с успех!'
-            : '✨ Algorithm finished successfully!',
-        });
+        this.practiceFeedback.set(null);
         this.stopAutoPlay();
       } else if (this.isAutoPlaying()) {
         const delay = Math.round(550 / this.playbackSpeed());
@@ -592,7 +658,8 @@ export class CubeTutorialComponent {
     const algo = this.activeAlgorithm().trim();
     if (!algo || this.currentStepMoves().length === 0) return;
 
-    const stepIdx = this.currentStepIndex();
+    this.manualCompleted.set(false);
+    this.practiceFeedback.set(null);
     this.isStepExecuting.set(true);
     this.stopAutoPlay();
 
@@ -601,17 +668,7 @@ export class CubeTutorialComponent {
       onComplete: () => {
         this.isStepExecuting.set(false);
         this.currentMoveIndex.set(this.currentStepMoves().length);
-        this.completedSteps.update((set) => {
-          const next = new Set(set);
-          next.add(stepIdx);
-          return next;
-        });
-        this.practiceFeedback.set({
-          success: true,
-          message: this.isBg
-            ? 'Алгоритъмът беше приложен напълно върху 3D куба!'
-            : 'Algorithm executed completely on the 3D cube!',
-        });
+        this.practiceFeedback.set(null);
       },
     });
   }
@@ -631,6 +688,7 @@ export class CubeTutorialComponent {
         this.currentMoveIndex.set(nextIdx);
 
         if (nextIdx >= moves.length) {
+          this.manualCompleted.set(true);
           this.completedSteps.update((set) => new Set(set).add(this.currentStepIndex()));
           this.practiceFeedback.set({
             success: true,
@@ -639,6 +697,7 @@ export class CubeTutorialComponent {
               : '🎉 AWESOME! You successfully executed the entire algorithm on your own!',
           });
         } else {
+          this.manualCompleted.set(false);
           this.practiceFeedback.set({
             success: true,
             message: this.isBg
@@ -647,6 +706,7 @@ export class CubeTutorialComponent {
           });
         }
       } else {
+        this.manualCompleted.set(false);
         this.practiceFeedback.set({
           success: false,
           message: this.isBg
@@ -659,8 +719,11 @@ export class CubeTutorialComponent {
 
   onReset(): void {
     this.stopAutoPlay();
+    this.selectedFrontFace.set('F');
     this.currentMoveIndex.set(0);
+    this.manualCompleted.set(false);
     this.practiceFeedback.set(null);
     this.cubeStateService.reset();
+    this.cubeStateService.focusCameraFace('F');
   }
 }

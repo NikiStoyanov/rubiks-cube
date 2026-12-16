@@ -4,7 +4,7 @@
     <div class="solve-modal-header">
         <div class="solve-modal-header-left">
           <span class="solve-modal-badge">
-            <svg class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg class="icon-md icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path
                 d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"
               />
@@ -166,14 +166,16 @@
                   @if (showStageGuide()) {
                     <div class="solve-guide-body">
                       @if ((language() === 'bg' ? tutStep.detailedGuideBg : tutStep.detailedGuide); as stepsList) {
-                        <ol class="solve-guide-list">
-                          @for (g of stepsList; track $index; let gIdx = $index) {
-                            <li class="solve-guide-item">
-                              <span class="solve-guide-num">{{ gIdx + 1 }}</span>
-                              <span>{{ g }}</span>
-                            </li>
-                          }
-                        </ol>
+                        @if (stepsList.length > 0) {
+                          <ol class="solve-guide-list">
+                            @for (g of stepsList; track $index; let gIdx = $index) {
+                              <li class="solve-guide-item">
+                                <span class="solve-guide-num">{{ gIdx + 1 }}</span>
+                                <span>{{ g }}</span>
+                              </li>
+                            }
+                          </ol>
+                        }
                       }
 
                       @if (tutStep.cases.length > 0) {
