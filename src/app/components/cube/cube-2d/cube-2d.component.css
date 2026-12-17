@@ -184,6 +184,10 @@
   cursor: pointer;
 }
 
+.net-stage.paint-mode .sticker-btn {
+  cursor: crosshair;
+}
+
 @media (min-width: 640px) {
   .sticker-btn {
     width: 27px;

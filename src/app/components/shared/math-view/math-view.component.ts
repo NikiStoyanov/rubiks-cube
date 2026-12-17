@@ -1,15 +1,23 @@
-import { Component, input, computed, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  ChangeDetectionStrategy,
+  ElementRef,
+  effect,
+  input,
+  viewChild,
+} from '@angular/core';
 import katex from 'katex';
 
 export function normalizeMathLatex(input: string): string {
   if (!input) return '';
   let s = input;
-  // Fix escape characters if JS string literals swallowed backslashes
+  // Recover common TeX commands if JS string literals swallowed a backslash (\t, \f, etc.)
   s = s.replace(/\text\b/g, '\\text');
   s = s.replace(/\frac\b/g, '\\frac');
   s = s.replace(/\times\b/g, '\\times');
   s = s.replace(/\vdots\b/g, '\\vdots');
-  // Normalize operator names safely
+  s = s.replace(/(^|[^\\])mathrm\b/g, '$1\\mathrm');
+  s = s.replace(/(^|[^\\])operatorname\b/g, '$1\\operatorname');
   s = s.replace(/\\?operatorname\s*\{?Orb\}?/g, '\\mathrm{Orb}');
   s = s.replace(/\\?operatorname\s*\{?Stab\}?/g, '\\mathrm{Stab}');
   s = s.replace(/\\?mathrm\s*\{?Orb\}?/g, '\\mathrm{Orb}');
@@ -23,24 +31,37 @@ export function normalizeMathLatex(input: string): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <span
+      #mathHost
       [class]="'math-view-host ' + (block() ? 'math-view-block ' : 'math-view-inline ') + className()"
-      [innerHTML]="html()"
     ></span>
   `,
   styles: `
+    :host {
+      display: inline-block;
+      max-width: 100%;
+    }
+
+    :host(:has(.math-view-block)) {
+      display: block;
+      width: 100%;
+    }
+
     .math-view-block {
       display: block;
-      margin: 0.25rem 0;
-      text-align: center;
+      width: 100%;
       max-width: 100%;
+      margin: 0.15rem 0;
+      padding: 0.4rem 0.25rem;
+      text-align: center;
       overflow-x: auto;
-      overflow-y: visible;
-      padding: 0.125rem 0;
+      overflow-y: hidden;
+      scrollbar-width: thin;
+      box-sizing: border-box;
     }
 
     .math-view-inline {
       display: inline;
-      vertical-align: middle;
+      vertical-align: baseline;
     }
   `,
 })
@@ -49,19 +70,27 @@ export class MathViewComponent {
   block = input<boolean>(false);
   className = input<string>('');
 
-  readonly html = computed(() => {
-    const raw = this.math();
-    const sanitized = normalizeMathLatex(raw);
-    try {
-      return katex.renderToString(sanitized, {
-        displayMode: this.block(),
-        throwOnError: false,
-        strict: false,
-        trust: true,
-      });
-    } catch (e) {
-      console.error('KaTeX error:', e);
-      return `<span style="color: #fbbf24; font-family: var(--font-mono);">${raw}</span>`;
-    }
-  });
+  private readonly mathHost = viewChild.required<ElementRef<HTMLElement>>('mathHost');
+
+  constructor() {
+    effect(() => {
+      const hostEl = this.mathHost().nativeElement;
+      const raw = this.math();
+      const sanitized = normalizeMathLatex(raw);
+
+      try {
+        // Render directly into the host DOM element so Angular's HTML sanitizer
+        // never strips KaTeX positioning styles (top/height) or MathML elements.
+        katex.render(sanitized, hostEl, {
+          displayMode: this.block(),
+          throwOnError: false,
+          strict: false,
+          trust: false,
+        });
+      } catch (e) {
+        console.error('KaTeX error:', e);
+        hostEl.textContent = raw;
+      }
+    });
+  }
 }

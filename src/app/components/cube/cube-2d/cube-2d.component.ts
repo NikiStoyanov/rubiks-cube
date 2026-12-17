@@ -40,9 +40,11 @@ export class Cube2DComponent implements AfterViewInit, OnDestroy {
   isAnimating = input<boolean>(false);
   active = input<boolean>(true);
   showHighlights = input<boolean>(true);
+  isPaintMode = input<boolean>(false);
 
   pieceClick = output<{ type: PieceType; id: number }>();
   faceMove = output<StandardMove>();
+  stickerPaint = output<{ face: FaceName; row: number; col: number }>();
 
   readonly netGrid = viewChild<ElementRef<HTMLElement>>('netGrid');
   readonly scale = signal<number>(1);
@@ -171,6 +173,9 @@ export class Cube2DComponent implements AfterViewInit, OnDestroy {
 
   getStickerTooltip(sticker: Facelet2D): string {
     const isBg = this.language() === 'bg';
+    if (this.isPaintMode()) {
+      return isBg ? `Кликнете за оцветяване (${sticker.face})` : `Click to paint (${sticker.face})`;
+    }
     if (sticker.pieceType === 'center') {
       return `${isBg ? 'Център' : 'Center'} ${sticker.face}`;
     }
@@ -181,6 +186,14 @@ export class Cube2DComponent implements AfterViewInit, OnDestroy {
   }
 
   onStickerClick(sticker: Facelet2D): void {
+    if (this.isPaintMode()) {
+      this.stickerPaint.emit({
+        face: sticker.face,
+        row: sticker.row,
+        col: sticker.col,
+      });
+      return;
+    }
     if (this.showHighlights() && sticker.pieceType !== 'center') {
       this.pieceClick.emit({
         type: sticker.pieceType,

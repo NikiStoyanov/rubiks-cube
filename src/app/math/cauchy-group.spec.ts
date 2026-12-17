@@ -380,5 +380,15 @@ describe("Group Theory: Rubik's Cube & Cauchy's Theorem Suite", () => {
       expect(reconstructed.isValidColorCount).toBe(false);
       expect(reconstructed.errors.length).toBeGreaterThan(0);
     });
+
+    it('computes exact element order directly from CubeState transitions without string parsing', () => {
+      const algos = ['R', 'R2', "R U", "M' U", "R U R' U'", 'M2 E2 S2', "F R U' R' U' R U R' F'"];
+      for (const alg of algos) {
+        const after = RubikGroupAlgebra.applyAlgorithm(initial, alg);
+        const analysis = RubikGroupAlgebra.analyzeTransformation(initial, after, 'Scramble (ignored label)');
+        expect(analysis.order).toBe(RubikGroupAlgebra.computeElementOrder(alg));
+      }
+      expect(RubikGroupAlgebra.computeStateOrder(initial, initial)).toBe(1);
+    });
   });
 });

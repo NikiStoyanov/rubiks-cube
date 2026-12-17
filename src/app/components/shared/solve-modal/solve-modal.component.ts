@@ -39,6 +39,7 @@ export class SolveModalComponent {
   readonly isSolved = this.cubeStateService.isSolved;
 
   readonly solveResult = signal<SolveResult | null>(null);
+  readonly isSolving = signal<boolean>(false);
   readonly activeSolveStageIndex = signal<number>(0);
   readonly currentSolveMoveIndex = signal<number>(0);
   readonly isSolveAutoPlaying = signal<boolean>(false);
@@ -47,6 +48,7 @@ export class SolveModalComponent {
   readonly speeds = [0.5, 1, 1.5, 2] as const;
 
   private solveAutoPlayTimer: ReturnType<typeof setTimeout> | null = null;
+  private solveComputationTimer: ReturnType<typeof setTimeout> | null = null;
 
   readonly activeSolveStage = computed<SolverStage | null>(() => {
     const res = this.solveResult();
@@ -70,17 +72,43 @@ export class SolveModalComponent {
     effect(() => {
       if (this.isOpen()) {
         untracked(() => {
-          const result = this.cubeStateService.solveCurrentCube();
-          this.solveResult.set(result);
+          this.clearSolveComputationTimer();
+          this.isSolving.set(true);
+          this.solveResult.set(null);
           this.activeSolveStageIndex.set(0);
           this.currentSolveMoveIndex.set(0);
+
+          this.solveComputationTimer = setTimeout(() => {
+            this.solveComputationTimer = null;
+            if (!this.isOpen()) {
+              this.isSolving.set(false);
+              return;
+            }
+            const result = this.cubeStateService.solveCurrentCube();
+            this.solveResult.set(result);
+            this.isSolving.set(false);
+          }, 140);
         });
       } else {
-        untracked(() => this.stopSolveAutoPlay());
+        untracked(() => {
+          this.clearSolveComputationTimer();
+          this.isSolving.set(false);
+          this.stopSolveAutoPlay();
+        });
       }
     });
 
-    this.destroyRef.onDestroy(() => this.stopSolveAutoPlay());
+    this.destroyRef.onDestroy(() => {
+      this.clearSolveComputationTimer();
+      this.stopSolveAutoPlay();
+    });
+  }
+
+  private clearSolveComputationTimer(): void {
+    if (this.solveComputationTimer !== null) {
+      clearTimeout(this.solveComputationTimer);
+      this.solveComputationTimer = null;
+    }
   }
 
   onClose(): void {

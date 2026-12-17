@@ -7,8 +7,17 @@
   }
 
   <!-- Interactive Solver Overview Panel -->
-  @if (showSolver() && solveResult(); as sol) {
-  <div class="tutorial-solver-card animate-fade-in">
+  @if (showSolver()) {
+    @if (isSolving()) {
+    <div class="tutorial-solver-card tutorial-solver-loading animate-fade-in" role="status" aria-live="polite">
+      <span class="spinner" aria-hidden="true"></span>
+      <div class="tutorial-solver-loading-copy">
+        <strong>{{ t().solveModalComputingTitle }}</strong>
+        <span>{{ t().solveModalComputingSub }}</span>
+      </div>
+    </div>
+    } @else if (solveResult(); as sol) {
+    <div class="tutorial-solver-card animate-fade-in">
     <div class="solver-card-header">
       <div class="solver-card-titles">
         <span class="solver-badge">🧩 {{ t().tutorialAnalysisBadge }}</span>
@@ -61,7 +70,8 @@
       }
     </div>
     }
-  </div>
+    </div>
+    }
   }
 
   <!-- Accordion Lessons Menu -->

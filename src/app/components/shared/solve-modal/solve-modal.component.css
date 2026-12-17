@@ -642,3 +642,48 @@
   color: #fbbf24;
 }
 
+.solve-loader-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  padding: 2.5rem 1.25rem;
+  text-align: center;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: var(--radius-lg);
+}
+
+.solve-spinner {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  border: 3px solid rgba(56, 189, 248, 0.2);
+  border-top-color: #38bdf8;
+  animation: solveModalSpin 0.75s linear infinite;
+}
+
+.solve-loader-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.solve-loader-text strong {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.solve-loader-text span {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+@keyframes solveModalSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+

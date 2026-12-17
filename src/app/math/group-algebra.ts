@@ -349,7 +349,7 @@ export class RubikGroupAlgebra {
     const edgeAtPos = new Array<number>(12).fill(-1);
     state.edges.forEach((e) => (edgeAtPos[e.pos] = e.id));
 
-    const [e0, e1, e2, e3] = [4, 7, 6, 5];
+    const [e0, e1, e2, e3] = [4, 5, 6, 7];
     const [eid0, eid1, eid2, eid3] = [edgeAtPos[e0], edgeAtPos[e1], edgeAtPos[e2], edgeAtPos[e3]];
 
     next.edges[eid0].pos = e1;
@@ -495,6 +495,65 @@ export class RubikGroupAlgebra {
   }
 
   /**
+   * Compute exact element order of the transformation mapping beforeState -> afterState
+   * directly from disjoint cycle lengths and cumulative twists/flips (O(20), no string parsing).
+   */
+  static computeStateOrder(beforeState: CubeState, afterState: CubeState): number {
+    const cornerPerm = RubikGroupAlgebra.getCornerPermutation(beforeState, afterState);
+    const edgePerm = RubikGroupAlgebra.getEdgePermutation(beforeState, afterState);
+
+    const cornerAtBefore = new Array<number>(8).fill(0);
+    beforeState.corners.forEach((c) => (cornerAtBefore[c.pos] = c.id));
+
+    const edgeAtBefore = new Array<number>(12).fill(0);
+    beforeState.edges.forEach((e) => (edgeAtBefore[e.pos] = e.id));
+
+    let totalOrder = 1;
+
+    // Corner cycle orders (period multiplies by 3 when net twist along cycle != 0 mod 3)
+    const visitedCorners = new Uint8Array(8);
+    for (let i = 0; i < 8; i++) {
+      if (visitedCorners[i]) continue;
+      let curr = i;
+      let len = 0;
+      let twistSum = 0;
+      while (!visitedCorners[curr]) {
+        visitedCorners[curr] = 1;
+        const id = cornerAtBefore[curr];
+        const deltaO =
+          (afterState.corners[id].orientation - beforeState.corners[id].orientation + 3) % 3;
+        twistSum = (twistSum + deltaO) % 3;
+        curr = cornerPerm.act(curr);
+        len++;
+      }
+      const period = twistSum !== 0 ? len * 3 : len;
+      totalOrder = Permutation.lcm(totalOrder, period);
+    }
+
+    // Edge cycle orders (period multiplies by 2 when net flip along cycle != 0 mod 2)
+    const visitedEdges = new Uint8Array(12);
+    for (let i = 0; i < 12; i++) {
+      if (visitedEdges[i]) continue;
+      let curr = i;
+      let len = 0;
+      let flipSum = 0;
+      while (!visitedEdges[curr]) {
+        visitedEdges[curr] = 1;
+        const id = edgeAtBefore[curr];
+        const deltaF =
+          (afterState.edges[id].orientation - beforeState.edges[id].orientation + 2) % 2;
+        flipSum = (flipSum + deltaF) % 2;
+        curr = edgePerm.act(curr);
+        len++;
+      }
+      const period = flipSum !== 0 ? len * 2 : len;
+      totalOrder = Permutation.lcm(totalOrder, period);
+    }
+
+    return totalOrder;
+  }
+
+  /**
    * Analyze the transformation between two states.
    */
   static analyzeTransformation(
@@ -535,7 +594,7 @@ export class RubikGroupAlgebra {
       }
     }
 
-    const order = RubikGroupAlgebra.computeElementOrder(moveName);
+    const order = RubikGroupAlgebra.computeStateOrder(beforeState, afterState);
 
     return {
       move: moveName,
@@ -855,6 +914,32 @@ export class RubikGroupAlgebra {
       const tempPos = next.corners[0].pos;
       next.corners[0].pos = next.corners[1].pos;
       next.corners[1].pos = tempPos;
+    }
+    return next;
+  }
+
+  /**
+   * Builds a cube state belonging to exact coset (twistMod3, flipMod2, parityMismatch)
+   * while preserving valid piece stickers and positions.
+   */
+  static createCosetState(
+    baseState: CubeState,
+    twistMod3: number,
+    flipMod2: number,
+    parityMismatch: boolean
+  ): CubeState {
+    let next = RubikGroupAlgebra.repairToValidOrbit(baseState);
+    const t = ((twistMod3 % 3) + 3) % 3;
+    const f = ((flipMod2 % 2) + 2) % 2;
+
+    if (t !== 0) {
+      next = RubikGroupAlgebra.simulateCornerTwist(next, 0, t);
+    }
+    if (f !== 0) {
+      next = RubikGroupAlgebra.simulateEdgeFlip(next, 0);
+    }
+    if (parityMismatch) {
+      next = RubikGroupAlgebra.simulatePieceSwap(next);
     }
     return next;
   }

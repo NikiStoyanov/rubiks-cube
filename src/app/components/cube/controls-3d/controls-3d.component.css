@@ -368,6 +368,7 @@
   display: flex;
   align-items: center;
   gap: 0.38rem;
+  min-width: 0;
 }
 
 .history-undo-btns {
@@ -406,6 +407,7 @@
 
 .history-pills-scroll {
   flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 0.3rem;

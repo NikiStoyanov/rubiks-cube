@@ -3,6 +3,14 @@ import { LanguageService } from '../../services/language.service';
 import { CubeStateService } from '../../services/cube-state.service';
 import { MathViewComponent } from '../shared/math-view/math-view.component';
 
+export interface CosetMatrixEntry {
+  idx: number;
+  twist: 0 | 1 | 2;
+  flip: 0 | 1;
+  parityMismatch: boolean;
+  isSolvable: boolean;
+}
+
 @Component({
   selector: 'app-orbit-validator',
   standalone: true,
@@ -18,10 +26,22 @@ export class OrbitValidatorComponent {
   readonly language = this.languageService.language;
   readonly t = this.languageService.t;
   readonly cubeState = this.cubeStateService.cubeState;
+  readonly isSolved = this.cubeStateService.isSolved;
   readonly isAnimating = this.cubeStateService.isAnimating;
   readonly val = this.cubeStateService.orbitValidation;
 
-  readonly cosetList = Array.from({ length: 12 }, (_, i) => ({ idx: i }));
+  readonly cosetList: readonly CosetMatrixEntry[] = Array.from({ length: 12 }, (_, idx) => {
+    const twist = Math.floor(idx / 4) as 0 | 1 | 2;
+    const flip = (Math.floor(idx / 2) % 2) as 0 | 1;
+    const parityMismatch = idx % 2 === 1;
+    return {
+      idx,
+      twist,
+      flip,
+      parityMismatch,
+      isSolvable: idx === 0,
+    };
+  });
 
   onSimulateCornerTwist(): void {
     this.cubeStateService.tamperState('twist');
@@ -37,5 +57,13 @@ export class OrbitValidatorComponent {
 
   onRepair(): void {
     this.cubeStateService.tamperState('repair');
+  }
+
+  onResetSolved(): void {
+    this.cubeStateService.reset();
+  }
+
+  onSelectCoset(entry: CosetMatrixEntry): void {
+    this.cubeStateService.applyCoset(entry.twist, entry.flip, entry.parityMismatch);
   }
 }

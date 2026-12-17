@@ -1,21 +1,23 @@
 <div class="validator-wrapper">
-  <!-- Main Result Banner FIRST: Solvable Orbit vs Unsolvable Coset -->
-  <div
-    class="result-banner"
-    [class.valid]="val().isValidOrbit"
-    [class.invalid]="!val().isValidOrbit"
+  <!-- 1. Unified Status Hero Banner -->
+  <section
+    class="val-status-hero"
+    [class.is-valid]="val().isValidOrbit"
+    [class.is-invalid]="!val().isValidOrbit"
   >
-    <div class="result-main">
-      <div class="result-icon-box" [class.valid]="val().isValidOrbit" [class.invalid]="!val().isValidOrbit">
+    <div class="status-main">
+      <div
+        class="status-icon-box"
+        [class.is-valid]="val().isValidOrbit"
+        [class.is-invalid]="!val().isValidOrbit"
+      >
         @if (val().isValidOrbit) {
-          <!-- Shield Check Icon -->
-          <svg style="width: 1.75rem; height: 1.75rem;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
             <path d="m9 12 2 2 4-4" />
           </svg>
         } @else {
-          <!-- Alert Triangle Icon -->
-          <svg style="width: 1.75rem; height: 1.75rem;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
             <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
             <line x1="12" y1="9" x2="12" y2="13" />
             <line x1="12" y1="17" x2="12.01" y2="17" />
@@ -23,241 +25,321 @@
         }
       </div>
 
-      <div>
-        <h3 class="result-title">
+      <div class="status-copy">
+        <div class="status-badges-row">
+          <span
+            class="coset-live-pill"
+            [class.is-valid]="val().isValidOrbit"
+            [class.is-invalid]="!val().isValidOrbit"
+          >
+            {{ val().cosetIndex === 0 ? 'G · Coset #0' : 'Coset #' + val().cosetIndex + ' / 11' }}
+          </span>
+          <span class="signature-pill">
+            (Σr={{ val().cornerTwistSum }}, Σw={{ val().edgeFlipSum }}, sgn={{ val().isParityValid ? '=' : '≠' }})
+          </span>
+        </div>
+        <h2 class="status-title">
           {{ val().isValidOrbit ? t().valValidTitle : t().valInvalidTitle }}
-        </h3>
-        <p class="result-sub">
+        </h2>
+        <p class="status-sub">
           {{ val().isValidOrbit ? t().valValidDesc : t().valInvalidDesc }}
         </p>
       </div>
     </div>
-  </div>
 
-  <!-- Physical Tampering Simulator SECOND (Immediate Interactive Controls) -->
-  <div class="simulator-card">
-    <div>
-      <h3 style="font-size: 1.05rem; font-weight: 700; color: #ffffff; margin: 0;">
-        {{ t().valTamperSimTitle }}
-      </h3>
-      <p style="font-size: 0.775rem; color: var(--text-secondary); margin: 0.25rem 0 0 0;">
-        {{ t().valTamperSimDesc }}
-      </p>
-    </div>
-
-    <div class="sim-actions-grid">
-      <!-- Tamper Action 1: Twist Corner -->
-      <button
-        type="button"
-        (click)="onSimulateCornerTwist()"
-        [disabled]="isAnimating()"
-        class="sim-btn"
-      >
-        <span class="sim-btn-title">
-          <span>🔄</span>
-          <span>{{ t().valTwistCornerBtn }}</span>
-        </span>
-        <span class="sim-btn-desc">
-          {{ t().valTwistCornerDesc }}
-        </span>
-      </button>
-
-      <!-- Tamper Action 2: Flip Edge -->
-      <button
-        type="button"
-        (click)="onSimulateEdgeFlip()"
-        [disabled]="isAnimating()"
-        class="sim-btn"
-      >
-        <span class="sim-btn-title">
-          <span>🔃</span>
-          <span>{{ t().valFlipEdgeBtn }}</span>
-        </span>
-        <span class="sim-btn-desc">
-          {{ t().valFlipEdgeDesc }}
-        </span>
-      </button>
-
-      <!-- Tamper Action 3: Swap 2 Pieces -->
-      <button
-        type="button"
-        (click)="onSimulatePieceSwap()"
-        [disabled]="isAnimating()"
-        class="sim-btn"
-      >
-        <span class="sim-btn-title">
-          <span>🔀</span>
-          <span>{{ t().valSwapPiecesBtn }}</span>
-        </span>
-        <span class="sim-btn-desc">
-          {{ t().valSwapPiecesDesc }}
-        </span>
-      </button>
-    </div>
-
-    <!-- Repair Action -->
-    @if (!val().isValidOrbit) {
-      <div class="repair-banner">
-        <div>
-          <span style="font-weight: 700; color: #ffffff; font-size: 0.9rem; display: block;">
-            {{ t().valUnsolvableBannerTitle }}
-          </span>
-          <span style="font-size: 0.75rem; color: var(--text-secondary);">
-            {{ t().valUnsolvableBannerDesc }}
-          </span>
-        </div>
-
+    <div class="status-actions">
+      @if (!val().isValidOrbit) {
         <button
           type="button"
           (click)="onRepair()"
           [disabled]="isAnimating()"
           class="btn-repair"
         >
-          <svg style="width: 1rem; height: 1rem;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
             <path d="m9 12 2 2 4-4" />
           </svg>
           <span>{{ t().valRepairBtn }}</span>
         </button>
-      </div>
-    }
-  </div>
+      }
 
-  <!-- The 3 Fundamental Solvability Invariants -->
-  <div class="invariants-grid">
-    <!-- Invariant 1: Corner Orientation Sum -->
-    <div class="invariant-card" [class.ok]="val().cornerTwistSum === 0" [class.violated]="val().cornerTwistSum !== 0">
-      <div class="invariant-header">
-        <span class="invariant-badge" [class.ok]="val().cornerTwistSum === 0" [class.violated]="val().cornerTwistSum !== 0">
-          {{ val().cornerTwistSum === 0 ? t().valConserved : t().valViolated }}
-        </span>
-        <span style="font-size: 0.7rem; color: var(--text-dim); font-family: var(--font-mono);">
-          Mod 3 (ℤ₃)
-        </span>
-      </div>
+      @if (!isSolved()) {
+        <button
+          type="button"
+          (click)="onResetSolved()"
+          [disabled]="isAnimating()"
+          class="btn-reset-solved"
+        >
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+          <span>{{ language() === 'bg' ? 'Начално (e)' : 'Reset (e)' }}</span>
+        </button>
+      }
+    </div>
+  </section>
 
+  <!-- 2. Mechanical Tampering Simulator -->
+  <section class="simulator-card">
+    <div class="section-head">
       <div>
-        <h4 class="invariant-title">
-          {{ t().valCornerTwistTitle }}
-        </h4>
-        <p class="invariant-desc">
-          {{ t().valCornerTwistDesc }}
-        </p>
+        <h3 class="section-title">{{ t().valTamperSimTitle }}</h3>
+        <p class="section-sub">{{ t().valTamperSimDesc }}</p>
       </div>
-
-      <div class="invariant-math-box">
-        <div style="display: flex; justify-content: space-between; color: var(--text-muted); font-size: 0.7rem; margin-bottom: 0.25rem;">
-          <span>&sum; r&#7522; mod 3:</span>
-          <span [style.color]="val().cornerTwistSum === 0 ? 'var(--color-emerald)' : 'var(--color-rose)'" style="font-weight: 700;">
-            {{ val().cornerTwistSum }} &equiv; {{ val().cornerTwistSum }} (mod 3)
-          </span>
-        </div>
-        <div style="font-size: 0.7rem; color: var(--text-dim);">
-          <app-math-view math="\sum_{i=0}^7 r_i \equiv 0 \pmod 3" [block]="false" />
-        </div>
-      </div>
+      <span class="section-pill">{{ t().valHeroBadge }}</span>
     </div>
 
-    <!-- Invariant 2: Edge Orientation Sum -->
-    <div class="invariant-card" [class.ok]="val().edgeFlipSum === 0" [class.violated]="val().edgeFlipSum !== 0">
+    <div class="sim-actions-grid">
+      <!-- Action 1: Twist Corner -->
+      <button
+        type="button"
+        (click)="onSimulateCornerTwist()"
+        [disabled]="isAnimating()"
+        class="sim-btn sim-btn--amber"
+        [class.is-violating]="!val().isCornerTwistValid"
+      >
+        <div class="sim-btn-top">
+          <span class="sim-icon sim-icon--amber">
+            <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-6.22-8.56" />
+              <polyline points="21 3 21 9 15 9" />
+            </svg>
+          </span>
+          <span class="sim-delta-tag sim-delta-tag--amber">+1 (mod 3)</span>
+        </div>
+        <span class="sim-btn-title">{{ t().valTwistCornerBtn }}</span>
+        <span class="sim-btn-desc">{{ t().valTwistCornerDesc }}</span>
+      </button>
+
+      <!-- Action 2: Flip Edge -->
+      <button
+        type="button"
+        (click)="onSimulateEdgeFlip()"
+        [disabled]="isAnimating()"
+        class="sim-btn sim-btn--cyan"
+        [class.is-violating]="!val().isEdgeFlipValid"
+      >
+        <div class="sim-btn-top">
+          <span class="sim-icon sim-icon--cyan">
+            <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 2l4 4-4 4" />
+              <path d="M3 11v-1a4 4 0 0 1 4-4h14" />
+              <path d="M7 22l-4-4 4-4" />
+              <path d="M21 13v1a4 4 0 0 1-4 4H3" />
+            </svg>
+          </span>
+          <span class="sim-delta-tag sim-delta-tag--cyan">+1 (mod 2)</span>
+        </div>
+        <span class="sim-btn-title">{{ t().valFlipEdgeBtn }}</span>
+        <span class="sim-btn-desc">{{ t().valFlipEdgeDesc }}</span>
+      </button>
+
+      <!-- Action 3: Swap 2 Pieces -->
+      <button
+        type="button"
+        (click)="onSimulatePieceSwap()"
+        [disabled]="isAnimating()"
+        class="sim-btn sim-btn--rose"
+        [class.is-violating]="!val().isParityValid"
+      >
+        <div class="sim-btn-top">
+          <span class="sim-icon sim-icon--rose">
+            <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m16 3 4 4-4 4" />
+              <path d="M20 7H4" />
+              <path d="m8 21-4-4 4-4" />
+              <path d="M4 17h16" />
+            </svg>
+          </span>
+          <span class="sim-delta-tag sim-delta-tag--rose">sgn × (-1)</span>
+        </div>
+        <span class="sim-btn-title">{{ t().valSwapPiecesBtn }}</span>
+        <span class="sim-btn-desc">{{ t().valSwapPiecesDesc }}</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- 3. The 3 Fundamental Solvability Invariants -->
+  <section class="invariants-grid">
+    <!-- Invariant 1: Corner Twist -->
+    <article
+      class="invariant-card"
+      [class.is-ok]="val().isCornerTwistValid"
+      [class.is-violated]="!val().isCornerTwistValid"
+    >
       <div class="invariant-header">
-        <span class="invariant-badge" [class.ok]="val().edgeFlipSum === 0" [class.violated]="val().edgeFlipSum !== 0">
-          {{ val().edgeFlipSum === 0 ? t().valConserved : t().valViolated }}
+        <span
+          class="invariant-badge"
+          [class.is-ok]="val().isCornerTwistValid"
+          [class.is-violated]="!val().isCornerTwistValid"
+        >
+          {{ val().isCornerTwistValid ? t().valConserved : t().valViolated }}
         </span>
-        <span style="font-size: 0.7rem; color: var(--text-dim); font-family: var(--font-mono);">
-          Mod 2 (ℤ₂)
-        </span>
+        <span class="invariant-group-tag">Mod 3 (ℤ₃)</span>
       </div>
 
-      <div>
-        <h4 class="invariant-title">
-          {{ t().valEdgeFlipTitle }}
-        </h4>
-        <p class="invariant-desc">
-          {{ t().valEdgeFlipDesc }}
-        </p>
+      <div class="invariant-body">
+        <h4 class="invariant-title">{{ t().valCornerTwistTitle }}</h4>
+        <p class="invariant-desc">{{ t().valCornerTwistDesc }}</p>
       </div>
 
       <div class="invariant-math-box">
-        <div style="display: flex; justify-content: space-between; color: var(--text-muted); font-size: 0.7rem; margin-bottom: 0.25rem;">
-          <span>&sum; w&#7522; mod 2:</span>
-          <span [style.color]="val().edgeFlipSum === 0 ? 'var(--color-emerald)' : 'var(--color-rose)'" style="font-weight: 700;">
-            {{ val().edgeFlipSum }} &equiv; {{ val().edgeFlipSum }} (mod 2)
+        <div class="invariant-readout">
+          <span class="readout-label">Σ rᵢ mod 3:</span>
+          <span
+            class="readout-value"
+            [class.is-ok]="val().isCornerTwistValid"
+            [class.is-violated]="!val().isCornerTwistValid"
+          >
+            {{ val().cornerTwistSum }} ≡ {{ val().cornerTwistSum }} (mod 3)
           </span>
         </div>
-        <div style="font-size: 0.7rem; color: var(--text-dim);">
+        <div class="invariant-katex">
+          <app-math-view math="\sum_{i=0}^{7} r_i \equiv 0 \pmod 3" [block]="false" />
+        </div>
+      </div>
+    </article>
+
+    <!-- Invariant 2: Edge Flip -->
+    <article
+      class="invariant-card"
+      [class.is-ok]="val().isEdgeFlipValid"
+      [class.is-violated]="!val().isEdgeFlipValid"
+    >
+      <div class="invariant-header">
+        <span
+          class="invariant-badge"
+          [class.is-ok]="val().isEdgeFlipValid"
+          [class.is-violated]="!val().isEdgeFlipValid"
+        >
+          {{ val().isEdgeFlipValid ? t().valConserved : t().valViolated }}
+        </span>
+        <span class="invariant-group-tag">Mod 2 (ℤ₂)</span>
+      </div>
+
+      <div class="invariant-body">
+        <h4 class="invariant-title">{{ t().valEdgeFlipTitle }}</h4>
+        <p class="invariant-desc">{{ t().valEdgeFlipDesc }}</p>
+      </div>
+
+      <div class="invariant-math-box">
+        <div class="invariant-readout">
+          <span class="readout-label">Σ wⱼ mod 2:</span>
+          <span
+            class="readout-value"
+            [class.is-ok]="val().isEdgeFlipValid"
+            [class.is-violated]="!val().isEdgeFlipValid"
+          >
+            {{ val().edgeFlipSum }} ≡ {{ val().edgeFlipSum }} (mod 2)
+          </span>
+        </div>
+        <div class="invariant-katex">
           <app-math-view math="\sum_{j=0}^{11} w_j \equiv 0 \pmod 2" [block]="false" />
         </div>
       </div>
-    </div>
+    </article>
 
     <!-- Invariant 3: Permutation Parity -->
-    <div class="invariant-card" [class.ok]="val().isParityValid" [class.violated]="!val().isParityValid">
+    <article
+      class="invariant-card"
+      [class.is-ok]="val().isParityValid"
+      [class.is-violated]="!val().isParityValid"
+    >
       <div class="invariant-header">
-        <span class="invariant-badge" [class.ok]="val().isParityValid" [class.violated]="!val().isParityValid">
+        <span
+          class="invariant-badge"
+          [class.is-ok]="val().isParityValid"
+          [class.is-violated]="!val().isParityValid"
+        >
           {{ val().isParityValid ? t().valConserved : t().valViolated }}
         </span>
-        <span style="font-size: 0.7rem; color: var(--text-dim); font-family: var(--font-mono);">
-          sgn(&sigma;) = sgn(&tau;)
-        </span>
+        <span class="invariant-group-tag">sgn(σ) = sgn(τ)</span>
       </div>
 
-      <div>
-        <h4 class="invariant-title">
-          {{ t().valParityTitle }}
-        </h4>
-        <p class="invariant-desc">
-          {{ t().valParityDesc }}
-        </p>
+      <div class="invariant-body">
+        <h4 class="invariant-title">{{ t().valParityTitle }}</h4>
+        <p class="invariant-desc">{{ t().valParityDesc }}</p>
       </div>
 
       <div class="invariant-math-box">
-        <div style="display: flex; justify-content: space-between; color: var(--text-muted); font-size: 0.7rem; margin-bottom: 0.25rem;">
-          <span>sgn(&sigma;) vs sgn(&tau;):</span>
-          <span [style.color]="val().isParityValid ? 'var(--color-emerald)' : 'var(--color-rose)'" style="font-weight: 700;">
+        <div class="invariant-readout">
+          <span class="readout-label">sgn(σ) vs sgn(τ):</span>
+          <span
+            class="readout-value"
+            [class.is-ok]="val().isParityValid"
+            [class.is-violated]="!val().isParityValid"
+          >
             {{ val().cornerParity }} vs {{ val().edgeParity }}
           </span>
         </div>
-        <div style="font-size: 0.7rem; color: var(--text-dim);">
-          <app-math-view math="\text{sgn}(\sigma_{\text{corner}}) = \text{sgn}(\tau_{\text{edge}})" [block]="false" />
+        <div class="invariant-katex">
+          <app-math-view math="\mathrm{sgn}(\sigma_{\mathrm{corner}}) = \mathrm{sgn}(\tau_{\mathrm{edge}})" [block]="false" />
         </div>
       </div>
-    </div>
-  </div>
+    </article>
+  </section>
 
-  <!-- Hero Header & Theory Summary -->
-  <div class="validator-hero">
-    <div class="hero-info">
-      <div class="hero-tags">
-        <span class="badge-orbit">
-          {{ t().valHeroBadge }}
-        </span>
-        <span class="badge-coset">
-          [S₄₈ : G] = 12
-        </span>
+  <!-- 4. Interactive 12-Coset Space Map -->
+  <section class="cosets-panel">
+    <div class="section-head">
+      <div>
+        <h3 class="section-title">
+          {{ language() === 'bg' ? 'Карта на 12-те класа на съседност (Косети)' : '12-Coset Quotient Map' }}
+        </h3>
+        <p class="section-sub">
+          {{
+            language() === 'bg'
+              ? 'Кликнете произволен косет (#0–#11), за да приложите съответната трансформация директно върху кубчето.'
+              : 'Click any coset (#0–#11) to apply its exact invariant signature directly to the 3D cube.'
+          }}
+        </p>
       </div>
-      <h2 class="hero-title">
-        {{ t().valHeroTitle }}
-      </h2>
-      <p class="hero-desc">
-        {{ t().valHeroDesc }}
-      </p>
+      <span class="coset-index-pill">[S₄₈ : G] = 12</span>
     </div>
 
-    <!-- Quick Coset Probability Card -->
-    <div class="coset-card">
-      <div class="coset-row">
-        <span>{{ t().valPhysicalStates }}</span>
-        <span style="color: #ffffff; font-weight: 700;">12 · |G|</span>
+    <div class="cosets-matrix">
+      @for (coset of cosetList; track coset.idx) {
+        <button
+          type="button"
+          (click)="onSelectCoset(coset)"
+          [disabled]="isAnimating()"
+          class="coset-tile"
+          [class.is-solvable]="coset.isSolvable"
+          [class.is-current]="val().cosetIndex === coset.idx"
+          [attr.aria-pressed]="val().cosetIndex === coset.idx"
+        >
+          <span class="coset-tile-id">
+            {{ coset.isSolvable ? 'G (#0)' : '#' + coset.idx }}
+          </span>
+          <span class="coset-tile-sig">
+            ({{ coset.twist }}, {{ coset.flip }}, {{ coset.parityMismatch ? '≠' : '=' }})
+          </span>
+        </button>
+      }
+    </div>
+  </section>
+
+  <!-- 5. Compact Group Orbit Metrics Footer -->
+  <section class="theory-footer">
+    <div class="theory-copy">
+      <h4 class="theory-title">{{ t().valHeroTitle }}</h4>
+      <p class="theory-desc">{{ t().valHeroDesc }}</p>
+    </div>
+
+    <div class="theory-metrics">
+      <div class="theory-stat">
+        <span class="theory-stat-lbl">{{ t().valPhysicalStates }}</span>
+        <span class="theory-stat-val">12 · |G|</span>
       </div>
-      <div class="coset-row">
-        <span>{{ t().valSolvableOrbit }}</span>
-        <span style="color: var(--color-emerald); font-weight: 700;">~4.33 × 10¹⁹</span>
+      <div class="theory-stat">
+        <span class="theory-stat-lbl">{{ t().valSolvableOrbit }}</span>
+        <span class="theory-stat-val is-emerald">4.33 × 10¹⁹</span>
       </div>
-      <div class="coset-row" style="border-top: 1px solid var(--border-medium); padding-top: 0.5rem;">
-        <span>{{ t().valProbability }}</span>
-        <span style="color: var(--color-amber); font-weight: 700;">1 / 12 (8.33%)</span>
+      <div class="theory-stat">
+        <span class="theory-stat-lbl">{{ t().valProbability }}</span>
+        <span class="theory-stat-val is-amber">1 / 12 (8.33%)</span>
       </div>
     </div>
-  </div>
+  </section>
 </div>

@@ -1021,4 +1021,47 @@ describe('CubeTutorialComponent', () => {
     component.onExecuteAlgorithm();
     expect(RubikGroupAlgebra.isIdentity(cubeStateService.cubeState())).toBe(true);
   });
+
+  it('shows solver loader while computing the 8 tutorial stages and cancels cleanly if closed early', () => {
+    vi.useFakeTimers();
+    const fixture = TestBed.createComponent(CubeTutorialComponent);
+    const component = fixture.componentInstance;
+    const cubeStateService = TestBed.inject(CubeStateService);
+
+    fixture.detectChanges();
+    vi.advanceTimersByTime(200);
+
+    cubeStateService.applyAlgorithm("R U F' L2");
+
+    // Opening solver shows loader immediately before async solve finishes
+    component.toggleSolver();
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    expect(component.showSolver()).toBe(true);
+    expect(component.isSolving()).toBe(true);
+    expect(component.solveResult()).toBeNull();
+    expect(el.querySelector('.tutorial-solver-loading')).not.toBeNull();
+
+    // Closing early cancels pending timer
+    component.toggleSolver();
+    vi.advanceTimersByTime(200);
+    fixture.detectChanges();
+    expect(component.showSolver()).toBe(false);
+    expect(component.isSolving()).toBe(false);
+    expect(component.solveResult()).toBeNull();
+
+    // Re-opening completes computation into all 8 tutorial stages
+    component.toggleSolver();
+    fixture.detectChanges();
+    expect(component.isSolving()).toBe(true);
+    vi.advanceTimersByTime(200);
+    fixture.detectChanges();
+    expect(component.isSolving()).toBe(false);
+    const sol = component.solveResult();
+    expect(sol).not.toBeNull();
+    expect(sol?.stages.length).toBe(8);
+    expect(sol?.stages[0].stageId).toBe('white_daisy');
+    expect(sol?.stages[7].stageId).toBe('orient_yellow_corners_solved');
+    expect(el.querySelector('.tutorial-solver-loading')).toBeNull();
+  });
 });

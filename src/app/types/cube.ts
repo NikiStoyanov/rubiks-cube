@@ -82,6 +82,10 @@ export interface MoveAnalysis {
 
 export type TargetSetType = 'corners' | 'edges' | 'stickers' | 'states';
 
+export type CycleFilter = 'all' | 'corners' | 'edges';
+
+export type CycleAnalysisScope = 'cumulative' | 'last';
+
 export type ViewMode = '3d' | '2d';
 
 export type AppPage = 'home' | 'math' | 'validator' | 'tutorial' | 'custom';

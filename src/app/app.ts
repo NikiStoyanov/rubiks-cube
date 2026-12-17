@@ -77,9 +77,12 @@ export class App implements AfterViewInit {
   readonly activePage = this.cubeStateService.activePage;
   readonly viewMode = this.cubeStateService.viewMode;
   readonly net2DFaces = this.cubeStateService.net2DFaces;
+  readonly customNet = this.cubeStateService.customNet;
   readonly explodeFactor = this.cubeStateService.explodeFactor;
   readonly animSpeed = this.cubeStateService.animSpeed;
   readonly showCycleArrows = this.cubeStateService.showCycleArrows;
+  readonly cycleFilter = this.cubeStateService.cycleFilter;
+  readonly cycleScope = this.cubeStateService.cycleScope;
   readonly isAnimating = this.cubeStateService.isAnimating;
   readonly is3DPaintMode = this.cubeStateService.is3DPaintMode;
   readonly activeBrushColor = this.cubeStateService.activeBrushColor;
@@ -89,6 +92,7 @@ export class App implements AfterViewInit {
   // Delegated Computed Signals
   readonly orbitPieces = this.cubeStateService.orbitPieces;
   readonly analysis = this.cubeStateService.analysis;
+  readonly activeCycleAnalysis = this.cubeStateService.activeCycleAnalysis;
   readonly isSolved = this.cubeStateService.isSolved;
   readonly isSolvable = this.cubeStateService.isSolvable;
   readonly activePieceName = this.cubeStateService.activePieceName;
@@ -154,7 +158,10 @@ export class App implements AfterViewInit {
       this.activeSubgroupId();
       this.activeTab();
       this.showCycleArrows();
+      this.cycleFilter();
+      this.cycleScope();
       this.analysis();
+      this.activeCycleAnalysis();
       this.explodeFactor();
 
       if (renderer && page !== 'home' && typeof requestAnimationFrame !== 'undefined') {
@@ -262,18 +269,12 @@ export class App implements AfterViewInit {
 
     this.cubeStateService.tamperRequest$
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((action) => {
+      .subscribe(() => {
         const renderer = this.cubeRenderer();
         if (renderer) {
-          if (action === 'twist') {
-            renderer.twistCornerMesh(0, 1);
-          } else if (action === 'flip') {
-            renderer.flipEdgeMesh(0);
-          } else if (action === 'swap') {
-            renderer.swapPiecesMesh('corner', 0, 1);
-          } else if (action === 'repair') {
-            renderer.applyCustomState(this.cubeState());
-          }
+          // Always recolor 3D exterior stickers from the algebraic CubeState net
+          // so physical swaps, twists, flips, and cosets never expose dark inner plastic.
+          renderer.applyCustomState(this.cubeState());
         }
         this.updateHighlights();
       });
@@ -365,16 +366,25 @@ export class App implements AfterViewInit {
     const pId = this.selectedPieceId();
     const tab = this.activeTab();
     const showArrows = this.showCycleArrows();
-    const anal = this.analysis();
+    const anal = this.activeCycleAnalysis();
     const explode = this.explodeFactor();
     const orbitPieces = this.orbitPieces();
+
+    const filter = this.cycleFilter();
+    const cycleData = !anal
+      ? []
+      : filter === 'corners'
+        ? anal.cornerCycles
+        : filter === 'edges'
+          ? anal.edgeCycles
+          : [...anal.cornerCycles, ...anal.edgeCycles];
 
     renderer.setHighlight({
       selectedPieceType: pType,
       selectedPieceId: pId,
       orbitPieces: tab === 'orbit' ? orbitPieces : undefined,
       showCycleArrows: showArrows && tab === 'cycles',
-      cycleData: anal?.cornerCycles || [],
+      cycleData,
       explodedOffset: explode,
     });
   }
@@ -390,7 +400,9 @@ export class App implements AfterViewInit {
     this.ngZone.runOutsideAngular(() => {
       renderer.animateMove(move, () => {
         this.ngZone.run(() => {
-          this.cubeStateService.setIsAnimating(false);
+          if (!renderer.isAnimating) {
+            this.cubeStateService.setIsAnimating(false);
+          }
           this.updateHighlights();
           onComplete?.();
         });
@@ -471,6 +483,22 @@ export class App implements AfterViewInit {
 
   setBrushColor(face: FaceName): void {
     this.cubeStateService.setActiveBrushColor(face);
+  }
+
+  handle2DPaint(event: { face: FaceName; row: number; col: number }): void {
+    if (this.activePage() !== 'custom' || !this.cubeStateService.is3DPaintMode()) {
+      return;
+    }
+    const brush = this.cubeStateService.activeBrushColor();
+    this.cubeStateService.paintSticker(event.face, event.row, event.col, this.getFaceColor(brush));
+  }
+
+  resetCustomNetToSolved(): void {
+    this.cubeStateService.resetCustomNetToSolved();
+  }
+
+  clearCustomNetToBlank(): void {
+    this.cubeStateService.clearCustomNetToBlank();
   }
 
   toggle3DPaintMode(): void {
@@ -595,6 +623,7 @@ export class App implements AfterViewInit {
       const validFaces = ['R', 'L', 'U', 'D', 'F', 'B', 'M', 'E', 'S'];
       if (validFaces.includes(keyUpper)) {
         event.preventDefault();
+        if (this.isAnimating()) return;
         const move = event.shiftKey ? `${keyUpper}'` : keyUpper;
         this.cubeStateService.applyMove(move as StandardMove);
       }

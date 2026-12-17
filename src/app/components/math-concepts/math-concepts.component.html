@@ -115,7 +115,11 @@
         [analysis]="analysis()"
         [lastMove]="lastMove()"
         [showCycleArrows]="showCycleArrows()"
+        [cycleFilter]="cycleFilter()"
+        [cycleScope]="cycleScope()"
         (toggleCycleArrows)="handleToggleCycleArrows($event)"
+        (cycleFilterChange)="handleCycleFilterChange($event)"
+        (cycleScopeChange)="handleCycleScopeChange($event)"
       />
     }
 

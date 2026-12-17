@@ -11,6 +11,8 @@ import {
   AppPage,
   SubgroupPreset,
   FaceName,
+  CycleFilter,
+  CycleAnalysisScope,
 } from '../types/cube';
 import {
   RubikGroupAlgebra,
@@ -53,6 +55,7 @@ export class CubeStateService {
   readonly cubeState = signal<CubeState>(RubikGroupAlgebra.createIdentityState());
   readonly previousState = signal<CubeState>(RubikGroupAlgebra.createIdentityState());
   readonly lastMove = signal<string>('e (Identity)');
+  readonly lastTransitionMove = signal<string>('e (Identity)');
   readonly moveHistory = signal<string[]>([]);
   readonly redoHistory = signal<string[]>([]);
   readonly isAnimating = signal<boolean>(false);
@@ -89,6 +92,8 @@ export class CubeStateService {
       ? localStorage.getItem('rubik_cycle_arrows') !== 'false'
       : true
   );
+  readonly cycleFilter = signal<CycleFilter>('all');
+  readonly cycleScope = signal<CycleAnalysisScope>('cumulative');
   readonly swipeToTurn = signal<boolean>(
     typeof localStorage !== 'undefined'
       ? localStorage.getItem('rubik_swipe_to_turn') !== 'false'
@@ -113,7 +118,9 @@ export class CubeStateService {
     onComplete?: () => void;
   }>();
 
-  private readonly tamperRequestSubject = new Subject<'twist' | 'flip' | 'swap' | 'repair'>();
+  private readonly tamperRequestSubject = new Subject<
+    'twist' | 'flip' | 'swap' | 'repair' | 'coset'
+  >();
   private readonly resetRequestSubject = new Subject<void>();
   private readonly scrambleRequestSubject = new Subject<StandardMove[]>();
   private readonly customStateRequestSubject = new Subject<CubeState>();
@@ -130,7 +137,7 @@ export class CubeStateService {
     this.moveRequestSubject.asObservable();
   readonly algorithmRequest$: Observable<{ moves: StandardMove[]; onComplete?: () => void }> =
     this.algorithmRequestSubject.asObservable();
-  readonly tamperRequest$: Observable<'twist' | 'flip' | 'swap' | 'repair'> =
+  readonly tamperRequest$: Observable<'twist' | 'flip' | 'swap' | 'repair' | 'coset'> =
     this.tamperRequestSubject.asObservable();
   readonly resetRequest$: Observable<void> =
     this.resetRequestSubject.asObservable();
@@ -168,13 +175,35 @@ export class CubeStateService {
    * Permutation transformation analysis for the last applied move.
    */
   readonly analysis = computed<MoveAnalysis | null>(() => {
-    const last = this.lastMove();
+    const last = this.lastTransitionMove();
     if (!last || last === 'e (Identity)') return null;
     return RubikGroupAlgebra.analyzeTransformation(
       this.previousState(),
       this.cubeState(),
       last
     );
+  });
+
+  /**
+   * Full cumulative permutation analysis from identity e -> current cubeState().
+   * Never collapses when rotating multiple faces manually.
+   */
+  readonly cumulativeAnalysis = computed<MoveAnalysis | null>(() => {
+    if (this.isSolved()) return null;
+    const history = this.moveHistory();
+    const label = history.length > 0 ? history.join(' ') : this.lastTransitionMove();
+    return RubikGroupAlgebra.analyzeTransformation(
+      RubikGroupAlgebra.createIdentityState(),
+      this.cubeState(),
+      label
+    );
+  });
+
+  /**
+   * Active analysis displayed in the Cycles panel and 3D cycle vector overlay.
+   */
+  readonly activeCycleAnalysis = computed<MoveAnalysis | null>(() => {
+    return this.cycleScope() === 'last' ? this.analysis() : this.cumulativeAnalysis();
   });
 
   /**
@@ -238,6 +267,7 @@ export class CubeStateService {
     this.cubeState.set(next);
     if (lastMoveLabel !== undefined) {
       this.lastMove.set(lastMoveLabel);
+      this.lastTransitionMove.set(lastMoveLabel);
     }
     this.customNet.set(RubikGroupAlgebra.compute2DNet(next));
   }
@@ -248,6 +278,7 @@ export class CubeStateService {
     this.previousState.set(this.cubeState());
     this.cubeState.set(RubikGroupAlgebra.cloneState(recon.state));
     this.lastMove.set(label);
+    this.lastTransitionMove.set(label);
   }
 
   /**
@@ -261,6 +292,7 @@ export class CubeStateService {
     const next = RubikGroupAlgebra.applyMove(current, move);
 
     this.commitCubeState(next);
+    this.lastTransitionMove.set(move);
 
     // Check if new move acts on the same face as the last move in history
     const history = this.moveHistory();
@@ -444,6 +476,7 @@ export class CubeStateService {
     this.previousState.set(identity);
     this.cubeState.set(nextState);
     this.lastMove.set(label);
+    this.lastTransitionMove.set(label);
     this.customNet.set(RubikGroupAlgebra.compute2DNet(nextState));
     this.moveHistory.set(moves);
 
@@ -634,6 +667,18 @@ export class CubeStateService {
     this.tamperRequestSubject.next(action);
   }
 
+  applyCoset(twistMod3: number, flipMod2: number, parityMismatch: boolean): void {
+    const next = RubikGroupAlgebra.createCosetState(
+      this.cubeState(),
+      twistMod3,
+      flipMod2,
+      parityMismatch
+    );
+    const cosetIndex = (((twistMod3 % 3) + 3) % 3) * 4 + (flipMod2 % 2) * 2 + (parityMismatch ? 1 : 0);
+    this.commitCubeState(next, `Simulated coset #${cosetIndex}`);
+    this.tamperRequestSubject.next('coset');
+  }
+
   // ==========================================
   // INTERACTION DISPATCHERS
   // ==========================================
@@ -686,6 +731,14 @@ export class CubeStateService {
     }
   }
 
+  setCycleFilter(filter: CycleFilter): void {
+    this.cycleFilter.set(filter);
+  }
+
+  setCycleScope(scope: CycleAnalysisScope): void {
+    this.cycleScope.set(scope);
+  }
+
   setSwipeToTurn(enable: boolean): void {
     this.swipeToTurn.set(enable);
     if (typeof localStorage !== 'undefined') {
@@ -698,6 +751,8 @@ export class CubeStateService {
   resetSettingsToDefault(): void {
     this.setAnimSpeed(0.22);
     this.setShowCycleArrows(true);
+    this.setCycleFilter('all');
+    this.setCycleScope('cumulative');
     this.setSwipeToTurn(true);
     this.setExplodeFactor(0);
     this.setViewMode('3d');

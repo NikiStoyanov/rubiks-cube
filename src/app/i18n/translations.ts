@@ -241,6 +241,8 @@ export interface Translations {
   solveModalPause: string;
   solveModalStepNext: string;
   solveModalSpeed: string;
+  solveModalComputingTitle: string;
+  solveModalComputingSub: string;
 
   // Home Page
   homeBadge: string;
@@ -706,10 +708,10 @@ export const translations: Record<Language, Translations> = {
     // Header, Canvas & Solver
     brandTitle: "Rubik's Cube Group Actions",
     solveBtn: 'Solve',
-    paint3DBtn: '3D Paint',
-    paint3DBrushPrefix: '3D Brush: ',
-    paint3DInstruction: 'Click any 3D sticker to paint',
-    closePaintBtn: 'Close 3D Paint',
+    paint3DBtn: 'Paint Brush',
+    paint3DBrushPrefix: 'Brush: ',
+    paint3DInstruction: 'Click any 3D or 2D sticker to paint',
+    closePaintBtn: 'Close Paint Brush',
     net2DTitle: '2D Unfolded Net (6 faces)',
     clickNetInstruction: 'Click any sticker on the net to inspect',
 
@@ -719,12 +721,14 @@ export const translations: Record<Language, Translations> = {
     solveModalSolvedTitle: 'Cube is already completely solved!',
     solveModalAlreadyDoneTitle: 'Congratulations! Cube is in identity state (e).',
     solveModalAlreadyDoneDesc: 'All corners and edges are placed and oriented. To test solving, scramble the cube or enter your physical cube!',
+    solveModalComputingTitle: 'Computing 8-stage tutorial steps...',
+    solveModalComputingSub: 'Searching optimal daisy petals, triggers, and last-layer orientation',
     solveModalScrambleBtn: '🎲 Scramble Cube',
     solveModalTotalMoves: 'total moves',
     solveModalStages: 'stages',
     solveModalExecutedMoves: 'Executed moves:',
     solveModalStagePrefix: 'Stage',
-    solveModalStageOf: 'of 7',
+    solveModalStageOf: 'of 8',
     solveModalGoalPrefix: 'Goal:',
     solveModalAcademyLink: 'Tutorial',
     solveModalMovesForStage: 'Moves for this stage:',
@@ -767,8 +771,8 @@ export const translations: Record<Language, Translations> = {
     homeModValidatorFeat4Desc: 'Tamper pieces to explore invalid cosets & repair',
     homeModValidatorBtn: 'Launch Orbit Validator',
     homeModTutorialTitle: 'Beginner Academy (LBL)',
-    homeModTutorialFeat1: '7 Reduction Steps:',
-    homeModTutorialFeat1Desc: 'White Cross → Layer 1 → F2L → OLL → PLL',
+    homeModTutorialFeat1: '8 Reduction Steps:',
+    homeModTutorialFeat1Desc: 'Daisy → White Cross → Layer 1 → F2L → OLL → PLL',
     homeModTutorialFeat2: 'Commutators & Triggers:',
     homeModTutorialFeat2Desc: 'Algebraic basis for each step: g = c [a, b] c⁻¹',
     homeModTutorialFeat3: 'Live Execution:',
@@ -1174,10 +1178,10 @@ export const translations: Record<Language, Translations> = {
     // Header, Canvas & Solver
     brandTitle: 'Кубче на Рубик',
     solveBtn: 'Реши',
-    paint3DBtn: '3D Четка',
-    paint3DBrushPrefix: '3D Четка: ',
-    paint3DInstruction: 'Кликнете върху стикер от 3D куба',
-    closePaintBtn: 'Затвори 3D оцветяване',
+    paint3DBtn: 'Четка (3D / 2D)',
+    paint3DBrushPrefix: 'Четка: ',
+    paint3DInstruction: 'Кликнете стикер в 3D или 2D разгъвката',
+    closePaintBtn: 'Затвори четката',
     net2DTitle: '2D Разгъвка на всички 6 стени',
     clickNetInstruction: 'Кликнете върху стикер от разгъвката за избор',
 
@@ -1187,12 +1191,14 @@ export const translations: Record<Language, Translations> = {
     solveModalSolvedTitle: 'Кубчето вече е напълно наредено!',
     solveModalAlreadyDoneTitle: 'Поздравления! Кубчето е в начално състояние (e).',
     solveModalAlreadyDoneDesc: 'Всички 8 върха и 12 ръба са на съответните си места с правилна ориентация. За да изпробвате решаването, разбъркайте кубчето с бутона „Разбъркай“ или въведете ваше физическо кубче!',
+    solveModalComputingTitle: 'Изчисляване на стъпките по туториала...',
+    solveModalComputingSub: 'Търсене на оптимална маргаритка, тригери и финални ходове (8 етапа)',
     solveModalScrambleBtn: '🎲 Разбъркай кубчето',
     solveModalTotalMoves: 'хода общо',
     solveModalStages: 'етапа',
     solveModalExecutedMoves: 'Изпълнени ходове:',
     solveModalStagePrefix: 'Етап',
-    solveModalStageOf: 'от 7',
+    solveModalStageOf: 'от 8',
     solveModalGoalPrefix: 'Цел:',
     solveModalAcademyLink: 'Урок в Академията',
     solveModalMovesForStage: 'Ходове за този етап:',
@@ -1235,8 +1241,8 @@ export const translations: Record<Language, Translations> = {
     homeModValidatorFeat4Desc: 'Тествайте единични завъртания и възстановете валидна орбита',
     homeModValidatorBtn: 'Към Валидатора',
     homeModTutorialTitle: 'Интерактивен Урок',
-    homeModTutorialFeat1: '7 Етапа на редукция:',
-    homeModTutorialFeat1Desc: 'Бял кръст → Първи пласт → Среден пласт → OLL → PLL',
+    homeModTutorialFeat1: '8 Етапа на редукция:',
+    homeModTutorialFeat1Desc: 'Маргаритка → Бял кръст → Първи пласт → Среден пласт → OLL → PLL',
     homeModTutorialFeat2: 'Комутатори и тригери:',
     homeModTutorialFeat2Desc: 'Алгебрична обосновка на всяка стъпка: [A, B] = A B A⁻¹ B⁻¹',
     homeModTutorialFeat3: 'Интерактивно изпълнение:',

@@ -160,16 +160,16 @@
       <div class="theorem-explain">
         <div>
           @if (language() === 'bg') {
-            Всеки елемент <app-math-view math="h \in H" />, който премества парчето, принадлежи на съседен клас на стабилизатора <app-math-view [math]="'\mathrm{Stab}_H(\text{' + currentPieceName() + '})'" />.
+            Всеки елемент <app-math-view math="h \in H" />, който премества парчето, принадлежи на съседен клас на стабилизатора <app-math-view [math]="'\\mathrm{Stab}_H(\\text{' + currentPieceName() + '})'" />.
           } @else {
-            Every element <app-math-view math="h \in H" /> that moves the piece belongs to a coset of the stabilizer <app-math-view [math]="'\mathrm{Stab}_H(\text{' + currentPieceName() + '})'" />.
+            Every element <app-math-view math="h \in H" /> that moves the piece belongs to a coset of the stabilizer <app-math-view [math]="'\\mathrm{Stab}_H(\\text{' + currentPieceName() + '})'" />.
           }
         </div>
         <div class="theorem-explain-sub">
           @if (language() === 'bg') {
-            Общият брой достижими позиции (орбитата) е точно равен на индекса <app-math-view [math]="'[H : \mathrm{Stab}_H(\text{' + currentPieceName() + '})] = ' + orbitData().orbitPositions.length" />.
+            Общият брой достижими позиции (орбитата) е точно равен на индекса <app-math-view [math]="'[H : \\mathrm{Stab}_H(\\text{' + currentPieceName() + '})] = ' + orbitData().orbitPositions.length" />.
           } @else {
-            The total number of reachable positions (the orbit) equals the coset index <app-math-view [math]="'[H : \mathrm{Stab}_H(\text{' + currentPieceName() + '})] = ' + orbitData().orbitPositions.length" />.
+            The total number of reachable positions (the orbit) equals the coset index <app-math-view [math]="'[H : \\mathrm{Stab}_H(\\text{' + currentPieceName() + '})] = ' + orbitData().orbitPositions.length" />.
           }
         </div>
       </div>

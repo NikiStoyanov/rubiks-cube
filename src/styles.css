@@ -415,34 +415,11 @@ img, video {
   border-color: currentColor;
 }
 
-.katex-display {
-  max-width: 100% !important;
-  overflow-x: auto !important;
-  overflow-y: hidden !important;
-}
-
-.katex .frac-line {
-  border-bottom-style: solid !important;
-  border-bottom-width: 0.05em !important;
-  display: inline-block !important;
-  width: 100% !important;
-  min-height: 1px !important;
-}
-
-.katex .hline {
-  border-bottom-style: solid !important;
-  border-bottom-width: 0.05em !important;
-}
-
-.katex .sqrt-line {
-  border-top-style: solid !important;
-  border-top-width: 0.05em !important;
-}
-
 .katex {
   font-size: 1.05em;
   color: inherit;
   max-width: 100%;
+  line-height: 1.25;
 }
 
 .inline-math {
@@ -451,10 +428,7 @@ img, video {
 }
 
 .katex-display {
-  margin: 0.4em 0 !important;
-  overflow-x: auto;
-  overflow-y: visible;
-  padding: 4px 0;
-  max-width: 100%;
-  scrollbar-width: thin;
+  margin: 0.25em 0 !important;
+  padding: 0.2em 0 !important;
+  overflow: visible !important;
 }

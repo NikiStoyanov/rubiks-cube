@@ -82,6 +82,8 @@ export class RubiksCube3D {
   public enableSwipeToTurn = true;
   public isPaintMode = false;
   private swipeTriggered = false;
+  private orbitControlsIntercepted = false;
+  private pointerDragExceededClickThreshold = false;
 
   private resizeObserver: ResizeObserver | null = null;
 
@@ -263,7 +265,7 @@ export class RubiksCube3D {
   }
 
   private createFaceMaterial(color: string | number, isSticker: boolean): THREE.MeshStandardMaterial {
-    return new THREE.MeshStandardMaterial({
+    const mat = new THREE.MeshStandardMaterial({
       color: new THREE.Color(color),
       roughness: isSticker ? 0.25 : 0.85,
       metalness: isSticker ? 0.08 : 0.05,
@@ -271,6 +273,8 @@ export class RubiksCube3D {
       polygonOffsetFactor: 1,
       polygonOffsetUnits: 1,
     });
+    mat.userData = { isSticker };
+    return mat;
   }
 
   public setExplode(factor: number): void {
@@ -393,6 +397,18 @@ export class RubiksCube3D {
 
   // Reset all 3D meshes to default solved state
   public resetToIdentity(): void {
+    if (this.currentAnimation) {
+      for (const cubie of this.currentAnimation.cubies) {
+        this.cubeGroup.attach(cubie);
+      }
+      this.currentAnimation = null;
+    }
+    this.animationQueue = [];
+    this.isAnimating = false;
+    this.pivotGroup.position.set(0, 0, 0);
+    this.pivotGroup.rotation.set(0, 0, 0);
+    this.pivotGroup.quaternion.identity();
+
     for (const c of this.cubieMeshes) {
       c.currentCoord = { ...c.defaultCoord };
       c.mesh.quaternion.identity();
@@ -402,12 +418,28 @@ export class RubiksCube3D {
       if (bodyMesh && Array.isArray(bodyMesh.material)) {
         const mats = bodyMesh.material as THREE.MeshStandardMaterial[];
         const { x, y, z } = c.defaultCoord;
-        if (x === 1) mats[0].color.setStyle(FACE_COLORS.R);
-        if (x === -1) mats[1].color.setStyle(FACE_COLORS.L);
-        if (y === 1) mats[2].color.setStyle(FACE_COLORS.U);
-        if (y === -1) mats[3].color.setStyle(FACE_COLORS.D);
-        if (z === 1) mats[4].color.setStyle(FACE_COLORS.F);
-        if (z === -1) mats[5].color.setStyle(FACE_COLORS.B);
+        const faceSpecs: { ext: boolean; hex: string }[] = [
+          { ext: x === 1, hex: FACE_COLORS.R },
+          { ext: x === -1, hex: FACE_COLORS.L },
+          { ext: y === 1, hex: FACE_COLORS.U },
+          { ext: y === -1, hex: FACE_COLORS.D },
+          { ext: z === 1, hex: FACE_COLORS.F },
+          { ext: z === -1, hex: FACE_COLORS.B },
+        ];
+        for (let i = 0; i < 6; i++) {
+          const spec = faceSpecs[i];
+          if (mats[i]) {
+            if (spec.ext) {
+              mats[i].color.setStyle(spec.hex);
+            } else {
+              mats[i].color.setHex(0x18181b);
+            }
+            mats[i].roughness = spec.ext ? 0.2 : 0.8;
+            mats[i].metalness = spec.ext ? 0.05 : 0.1;
+            mats[i].userData['isSticker'] = spec.ext;
+            mats[i].needsUpdate = true;
+          }
+        }
       }
     }
     this.updateCubiePositions();
@@ -475,11 +507,11 @@ export class RubiksCube3D {
     }
   }
 
-  // Paint a single sticker on a cubie mesh immediately
+  // Paint a single sticker on a cubie mesh immediately (ignoring internal hidden plastic walls)
   public paintStickerMesh(bodyMesh: THREE.Mesh, materialIndex: number, colorHex: string): void {
     if (bodyMesh && Array.isArray(bodyMesh.material) && materialIndex >= 0 && materialIndex < 6) {
       const mat = bodyMesh.material[materialIndex] as THREE.MeshStandardMaterial;
-      if (mat && mat.color) {
+      if (mat && mat.color && mat.userData?.['isSticker'] === true) {
         mat.color.set(colorHex);
         mat.needsUpdate = true;
       }
@@ -491,7 +523,7 @@ export class RubiksCube3D {
     const c = this.cubieMeshes.find((m) => m.pieceType === 'corner' && m.pieceId === pieceId);
     if (!c) return;
     const axis = new THREE.Vector3(c.currentCoord.x, c.currentCoord.y, c.currentCoord.z).normalize();
-    const q = new THREE.Quaternion().setFromAxisAngle(axis, twistDelta * (2 * Math.PI / 3));
+    const q = new THREE.Quaternion().setFromAxisAngle(axis, twistDelta * ((2 * Math.PI) / 3));
     c.mesh.quaternion.premultiply(q);
     c.mesh.updateMatrixWorld(true);
   }
@@ -499,12 +531,12 @@ export class RubiksCube3D {
   public flipEdgeMesh(pieceId: number): void {
     const c = this.cubieMeshes.find((m) => m.pieceType === 'edge' && m.pieceId === pieceId);
     if (!c) return;
-    const tangent = new THREE.Vector3(
-      c.currentCoord.x === 0 ? 1 : 0,
-      c.currentCoord.y === 0 ? 1 : 0,
-      c.currentCoord.z === 0 ? 1 : 0
-    );
-    const q = new THREE.Quaternion().setFromAxisAngle(tangent, Math.PI);
+    // Rotate 180 deg around the bisector of the two exterior face normals so stickers swap on the outside
+    // without exposing hidden internal plastic faces.
+    const bisector = new THREE.Vector3(c.currentCoord.x, c.currentCoord.y, c.currentCoord.z);
+    if (bisector.lengthSq() < 0.001) return;
+    bisector.normalize();
+    const q = new THREE.Quaternion().setFromAxisAngle(bisector, Math.PI);
     c.mesh.quaternion.premultiply(q);
     c.mesh.updateMatrixWorld(true);
   }
@@ -513,10 +545,90 @@ export class RubiksCube3D {
     const c1 = this.cubieMeshes.find((m) => m.pieceType === type && m.pieceId === id1);
     const c2 = this.cubieMeshes.find((m) => m.pieceType === type && m.pieceId === id2);
     if (!c1 || !c2) return;
+
+    const colors1 = this.getExteriorStickerColorsWorld(c1);
+    const colors2 = this.getExteriorStickerColorsWorld(c2);
+
     const tmpCoord = { ...c1.currentCoord };
     c1.currentCoord = { ...c2.currentCoord };
     c2.currentCoord = tmpCoord;
     this.updateCubiePositions();
+
+    this.applyExteriorStickerColors(c1, colors1);
+    this.applyExteriorStickerColors(c2, colors2);
+  }
+
+  private getExteriorStickerColorsWorld(cubie: CubieMeshInfo): number[] {
+    const bodyMesh = cubie.mesh.children[0] as THREE.Mesh;
+    if (!bodyMesh || !Array.isArray(bodyMesh.material)) return [];
+    const mats = bodyMesh.material as THREE.MeshStandardMaterial[];
+    const colors: number[] = [];
+
+    // Order exterior normals consistently (+Y/-Y primary, +Z/-Z, +X/-X) so swapped stickers remain vibrant
+    const { x, y, z } = cubie.currentCoord;
+    const targetNormals: THREE.Vector3[] = [];
+    if (y === 1) targetNormals.push(new THREE.Vector3(0, 1, 0));
+    if (y === -1) targetNormals.push(new THREE.Vector3(0, -1, 0));
+    if (z === 1) targetNormals.push(new THREE.Vector3(0, 0, 1));
+    if (z === -1) targetNormals.push(new THREE.Vector3(0, 0, -1));
+    if (x === 1) targetNormals.push(new THREE.Vector3(1, 0, 0));
+    if (x === -1) targetNormals.push(new THREE.Vector3(-1, 0, 0));
+
+    const localNormals = [
+      new THREE.Vector3(1, 0, 0),
+      new THREE.Vector3(-1, 0, 0),
+      new THREE.Vector3(0, 1, 0),
+      new THREE.Vector3(0, -1, 0),
+      new THREE.Vector3(0, 0, 1),
+      new THREE.Vector3(0, 0, -1),
+    ];
+
+    cubie.mesh.updateMatrixWorld(true);
+    for (const targetN of targetNormals) {
+      let bestIdx = -1;
+      let bestDot = -Infinity;
+      for (let i = 0; i < 6; i++) {
+        const wn = localNormals[i].clone().applyQuaternion(cubie.mesh.quaternion);
+        const dot = wn.dot(targetN);
+        if (dot > bestDot) {
+          bestDot = dot;
+          bestIdx = i;
+        }
+      }
+      if (bestIdx >= 0 && mats[bestIdx]?.userData?.['isSticker'] === true) {
+        colors.push(mats[bestIdx].color.getHex());
+      }
+    }
+    return colors;
+  }
+
+  private applyExteriorStickerColors(cubie: CubieMeshInfo, stickerColors: number[]): void {
+    const bodyMesh = cubie.mesh.children[0] as THREE.Mesh;
+    if (!bodyMesh || !Array.isArray(bodyMesh.material)) return;
+    const mats = bodyMesh.material as THREE.MeshStandardMaterial[];
+
+    cubie.mesh.quaternion.identity();
+    cubie.mesh.rotation.set(0, 0, 0);
+    cubie.mesh.updateMatrixWorld(true);
+
+    const { x, y, z } = cubie.currentCoord;
+    const exteriorIndices: number[] = [];
+    if (y === 1) exteriorIndices.push(2);
+    else if (y === -1) exteriorIndices.push(3);
+    if (z === 1) exteriorIndices.push(4);
+    else if (z === -1) exteriorIndices.push(5);
+    if (x === 1) exteriorIndices.push(0);
+    else if (x === -1) exteriorIndices.push(1);
+
+    for (let i = 0; i < 6; i++) {
+      const extPos = exteriorIndices.indexOf(i);
+      const isSticker = extPos !== -1 && stickerColors[extPos] !== undefined;
+      mats[i].color.setHex(isSticker ? stickerColors[extPos] : 0x18181b);
+      mats[i].roughness = isSticker ? 0.2 : 0.8;
+      mats[i].metalness = isSticker ? 0.05 : 0.1;
+      mats[i].userData['isSticker'] = isSticker;
+      mats[i].needsUpdate = true;
+    }
   }
 
   // Generate 2D Unfolded Net representation of all 6 faces
@@ -867,85 +979,185 @@ export class RubiksCube3D {
     }
 
     if (config.showCycleArrows && config.cycleData && config.cycleData.length > 0) {
-      this.drawCycleArrows(config.cycleData);
+      this.drawCycleArrows(config.cycleData, config.explodedOffset ?? this.explodeFactor);
     } else {
       this.clearCycleArrows();
     }
   }
 
-  private drawCycleArrows(cycles: DisjointCycle[]): void {
+  private drawCycleArrows(
+    cycles: DisjointCycle[],
+    explodeFactor = this.explodeFactor
+  ): void {
     this.clearCycleArrows();
+
+    const spacing = 1.0 + explodeFactor * 0.7;
+    const placedNodes = new Set<string>();
+    let cornerSwapIdx = 0;
+    let edgeSwapIdx = 0;
 
     for (const cycle of cycles) {
       const len = cycle.elements.length;
       if (len <= 1) continue;
 
+      const sampleAnchor = this.getSlotAnchorByName(cycle.elements[0], spacing);
+      const isEdgeCycle = sampleAnchor?.kind === 'edge';
+      const primaryColor = isEdgeCycle ? 0x22d3ee : 0xfbbf24;
+      const emissiveColor = isEdgeCycle ? 0x0891b2 : 0xd97706;
+      const swapTier = len === 2 ? (isEdgeCycle ? edgeSwapIdx++ : cornerSwapIdx++) : 0;
+
+      for (const nodeName of cycle.elements) {
+        if (placedNodes.has(nodeName)) continue;
+        const nodeAnchor = this.getSlotAnchorByName(nodeName, spacing);
+        if (!nodeAnchor) continue;
+        placedNodes.add(nodeName);
+
+        const nodeGeom = new THREE.SphereGeometry(0.068, 12, 12);
+        const nodeMat = new THREE.MeshStandardMaterial({
+          color: primaryColor,
+          emissive: emissiveColor,
+          emissiveIntensity: 0.45,
+          roughness: 0.25,
+          metalness: 0.1,
+        });
+        const nodeMesh = new THREE.Mesh(nodeGeom, nodeMat);
+        nodeMesh.position.copy(nodeAnchor.pos);
+        this.arrowsGroup.add(nodeMesh);
+      }
+
       for (let i = 0; i < len; i++) {
         const fromName = cycle.elements[i];
         const toName = cycle.elements[(i + 1) % len];
 
-        const fromPos = this.getPieceCurrentPositionByName(fromName);
-        const toPos = this.getPieceCurrentPositionByName(toName);
+        const fromAnchor = this.getSlotAnchorByName(fromName, spacing);
+        const toAnchor = this.getSlotAnchorByName(toName, spacing);
 
-        if (fromPos && toPos) {
-          this.createCurvedArrow(fromPos, toPos);
+        if (fromAnchor && toAnchor) {
+          this.createCurvedArrow(
+            fromAnchor.pos,
+            toAnchor.pos,
+            primaryColor,
+            emissiveColor,
+            len === 2,
+            swapTier
+          );
         }
       }
     }
   }
 
-  private getPieceCurrentPositionByName(name: string): THREE.Vector3 | null {
+  private getSlotAnchorByName(
+    name: string,
+    spacing = 1.0 + this.explodeFactor * 0.7
+  ): { pos: THREE.Vector3; kind: 'corner' | 'edge' } | null {
     const cornerInit = INITIAL_CORNERS.find((c) => c.name === name);
     if (cornerInit) {
-      const cubie = this.cubieMeshes.find(
-        (c) => c.pieceType === 'corner' && c.pieceId === cornerInit.id
-      );
-      if (cubie) {
-        return cubie.mesh.position.clone().multiplyScalar(1.2);
-      }
+      const offset = spacing + 0.56;
+      return {
+        kind: 'corner',
+        pos: new THREE.Vector3(
+          cornerInit.homePos.x * offset,
+          cornerInit.homePos.y * offset,
+          cornerInit.homePos.z * offset
+        ),
+      };
     }
 
     const edgeInit = INITIAL_EDGES.find((e) => e.name === name);
     if (edgeInit) {
-      const cubie = this.cubieMeshes.find(
-        (c) => c.pieceType === 'edge' && c.pieceId === edgeInit.id
-      );
-      if (cubie) {
-        return cubie.mesh.position.clone().multiplyScalar(1.2);
-      }
+      const offset = spacing + 0.59;
+      return {
+        kind: 'edge',
+        pos: new THREE.Vector3(
+          edgeInit.homePos.x * offset,
+          edgeInit.homePos.y * offset,
+          edgeInit.homePos.z * offset
+        ),
+      };
     }
+
     return null;
   }
 
-  private createCurvedArrow(from: THREE.Vector3, to: THREE.Vector3): void {
-    const mid = new THREE.Vector3()
-      .addVectors(from, to)
-      .multiplyScalar(0.5)
-      .normalize()
-      .multiplyScalar(2.7);
+  private createCurvedArrow(
+    from: THREE.Vector3,
+    to: THREE.Vector3,
+    colorHex: number,
+    emissiveHex: number,
+    isBidirectional: boolean,
+    swapTier = 0
+  ): void {
+    const chord = new THREE.Vector3().subVectors(to, from);
+    const chordLen = chord.length();
+    if (chordLen < 0.001) return;
 
-    const curve = new THREE.QuadraticBezierCurve3(from, mid, to);
-    const points = curve.getPoints(24);
-    const geometry = new THREE.BufferGeometry().setFromPoints(points);
+    const chordMid = new THREE.Vector3().addVectors(from, to).multiplyScalar(0.5);
+    const outward = chordMid.clone();
+    if (outward.lengthSq() < 0.01) {
+      // Antipodal slot pair: pick deterministic orthogonal outward normal
+      const fallbackAxis =
+        Math.abs(chord.y / chordLen) < 0.9
+          ? new THREE.Vector3(0, 1, 0)
+          : new THREE.Vector3(1, 0, 0);
+      outward.crossVectors(chord, fallbackAxis);
+    }
+    outward.normalize();
 
-    const lineMaterial = new THREE.LineBasicMaterial({
-      color: 0x38bdf8,
-      linewidth: 3,
-      transparent: true,
-      opacity: 0.9,
+    const baseRadius = Math.max(from.length(), to.length());
+    const desiredApex = outward
+      .clone()
+      .multiplyScalar(baseRadius + 0.24 + chordLen * 0.14 + Math.min(swapTier, 4) * 0.14);
+
+    if (isBidirectional) {
+      const side = new THREE.Vector3().crossVectors(chord, outward);
+      if (side.lengthSq() > 0.0001) {
+        side.normalize().multiplyScalar(0.26);
+        desiredApex.add(side);
+      }
+    }
+
+    // Solve quadratic Bezier control point so B(0.5) passes through desiredApex
+    const control = desiredApex.clone().multiplyScalar(2).sub(chordMid);
+    const fullCurve = new THREE.QuadraticBezierCurve3(from, control, to);
+
+    // Trim start & end slightly so the cone base joins the tube cleanly outside anchor spheres
+    const coneHeight = 0.24;
+    const coneRadius = 0.088;
+    const totalLen = Math.max(fullCurve.getLength(), 0.4);
+    const tStart = Math.min(0.18, 0.085 / totalLen);
+    const tEnd = Math.max(tStart + 0.15, 1.0 - 0.25 / totalLen);
+
+    const trimmedPoints: THREE.Vector3[] = [];
+    const segments = 24;
+    for (let i = 0; i <= segments; i++) {
+      const t = tStart + ((tEnd - tStart) * i) / segments;
+      trimmedPoints.push(fullCurve.getPoint(t));
+    }
+
+    const tubeCurve = new THREE.CatmullRomCurve3(trimmedPoints);
+    const tubeGeom = new THREE.TubeGeometry(tubeCurve, 22, 0.034, 10, false);
+    const sharedMat = new THREE.MeshStandardMaterial({
+      color: colorHex,
+      emissive: emissiveHex,
+      emissiveIntensity: 0.42,
+      roughness: 0.25,
+      metalness: 0.15,
     });
-    const line = new THREE.Line(geometry, lineMaterial);
-    this.arrowsGroup.add(line);
+    const tubeMesh = new THREE.Mesh(tubeGeom, sharedMat);
+    this.arrowsGroup.add(tubeMesh);
 
-    const dir = new THREE.Vector3().subVectors(to, points[points.length - 2]).normalize();
-    const coneGeom = new THREE.ConeGeometry(0.12, 0.28, 12);
-    const coneMat = new THREE.MeshStandardMaterial({
-      color: 0x38bdf8,
-      emissive: 0x0284c7,
-      roughness: 0.2,
-    });
+    const tubeEnd = trimmedPoints[trimmedPoints.length - 1];
+    const dir = new THREE.Vector3().subVectors(to, tubeEnd);
+    if (dir.lengthSq() < 0.0001) {
+      dir.copy(fullCurve.getTangent(tEnd));
+    }
+    dir.normalize();
+
+    const coneGeom = new THREE.ConeGeometry(coneRadius, coneHeight, 14);
+    const coneMat = sharedMat.clone();
     const cone = new THREE.Mesh(coneGeom, coneMat);
-    cone.position.copy(to);
+    // Position cone so its tip ends cleanly near the destination anchor without piercing it
+    cone.position.copy(tubeEnd).addScaledVector(dir, coneHeight * 0.45);
     cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
     this.arrowsGroup.add(cone);
   }
@@ -954,8 +1166,16 @@ export class RubiksCube3D {
     while (this.arrowsGroup.children.length > 0) {
       const child = this.arrowsGroup.children[0];
       this.arrowsGroup.remove(child);
-      if ((child as THREE.Mesh).geometry) {
-        (child as THREE.Mesh).geometry.dispose();
+      const mesh = child as THREE.Mesh;
+      if (mesh.geometry) {
+        mesh.geometry.dispose();
+      }
+      if (mesh.material) {
+        if (Array.isArray(mesh.material)) {
+          mesh.material.forEach((m) => m.dispose());
+        } else {
+          mesh.material.dispose();
+        }
       }
     }
   }
@@ -970,7 +1190,25 @@ export class RubiksCube3D {
     materialIndex: number;
     bodyMesh: THREE.Mesh;
     name: string;
+    hitPoint: THREE.Vector3;
   } | null = null;
+
+  public static isExteriorStickerFace(faceName: FaceName, coord: PieceCoord): boolean {
+    switch (faceName) {
+      case 'R':
+        return coord.x === 1;
+      case 'L':
+        return coord.x === -1;
+      case 'U':
+        return coord.y === 1;
+      case 'D':
+        return coord.y === -1;
+      case 'F':
+        return coord.z === 1;
+      case 'B':
+        return coord.z === -1;
+    }
+  }
 
   private getStickerAtPointer(clientX: number, clientY: number) {
     if (!this.container || !this.renderer?.domElement) return null;
@@ -1039,10 +1277,22 @@ export class RubiksCube3D {
       else if (ln.z < -0.5) materialIndex = 5;
     }
 
+    // Reject hits on hidden internal cubie plastic walls (visible through gaps between cubies)
+    const mats = Array.isArray(bodyMesh.material)
+      ? (bodyMesh.material as THREE.MeshStandardMaterial[])
+      : [];
+    if (materialIndex < 0 || mats[materialIndex]?.userData?.['isSticker'] !== true) {
+      return null;
+    }
+
     const spacing = 1.0 + this.explodeFactor * 0.7;
     const x = info.currentCoord ? info.currentCoord.x : Math.round(cubieGroup.position.x / spacing);
     const y = info.currentCoord ? info.currentCoord.y : Math.round(cubieGroup.position.y / spacing);
     const z = info.currentCoord ? info.currentCoord.z : Math.round(cubieGroup.position.z / spacing);
+
+    if (!RubiksCube3D.isExteriorStickerFace(faceName, { x, y, z })) {
+      return null;
+    }
 
     let row = 0;
     let col = 0;
@@ -1070,7 +1320,9 @@ export class RubiksCube3D {
     const name =
       pieceType === 'corner'
         ? INITIAL_CORNERS[pieceId]?.name || 'Corner'
-        : INITIAL_EDGES[pieceId]?.name || 'Edge';
+        : pieceType === 'edge'
+          ? INITIAL_EDGES[pieceId]?.name || 'Edge'
+          : INITIAL_CENTERS[pieceId]?.name || 'Center';
 
     return {
       face: faceName,
@@ -1081,6 +1333,7 @@ export class RubiksCube3D {
       materialIndex,
       bodyMesh,
       name,
+      hitPoint: hit.point.clone(),
     };
   }
 
@@ -1089,12 +1342,15 @@ export class RubiksCube3D {
     this.pointerDownPos = { x: event.clientX, y: event.clientY };
     this.pointerDownTarget = this.getStickerAtPointer(event.clientX, event.clientY);
     this.swipeTriggered = false;
+    this.pointerDragExceededClickThreshold = false;
+    this.orbitControlsIntercepted = false;
 
     // When swipe-to-turn is active and pointer is pressed on a cube sticker,
     // intercept the event in the capture phase so OrbitControls never initiates camera rotation,
     // ensuring the cube remains 100% frozen/motionless while the user swipes the layer
     if (this.enableSwipeToTurn && !this.isPaintMode && this.pointerDownTarget) {
       this.controls.enabled = false;
+      this.orbitControlsIntercepted = true;
       event.stopImmediatePropagation();
     } else {
       this.controls.enabled = true;
@@ -1102,7 +1358,24 @@ export class RubiksCube3D {
   };
 
   private handlePointerMove = (event: PointerEvent): void => {
-    if (!this.enableSwipeToTurn || this.isPaintMode) return;
+    if (!this.pointerDownTarget && !this.swipeTriggered) return;
+
+    const dx = event.clientX - this.pointerDownPos.x;
+    const dy = event.clientY - this.pointerDownPos.y;
+    const dist = Math.hypot(dx, dy);
+
+    if (dist >= 10) {
+      this.pointerDragExceededClickThreshold = true;
+    }
+
+    // In Paint Mode (or with swipe disabled), suppress small jitter moves < 10px so clicking
+    // a sticker never nudges OrbitControls, while deliberate >= 10px drags orbit normally.
+    if (this.isPaintMode || !this.enableSwipeToTurn) {
+      if (!this.pointerDragExceededClickThreshold) {
+        event.stopImmediatePropagation();
+      }
+      return;
+    }
 
     if (this.swipeTriggered) {
       // Keep stopping propagation while pointer is still dragging after a swipe
@@ -1110,18 +1383,12 @@ export class RubiksCube3D {
       return;
     }
 
-    if (!this.pointerDownTarget) return;
-
     // Intercept event to prevent OrbitControls from moving camera
     event.stopImmediatePropagation();
 
     if (this.isAnimating) return;
 
-    const dx = event.clientX - this.pointerDownPos.x;
-    const dy = event.clientY - this.pointerDownPos.y;
-    const dist = Math.hypot(dx, dy);
-
-    if (dist >= 18) {
+    if (dist >= 18 && this.pointerDownTarget) {
       const move = this.getSwipeMove(
         this.pointerDownTarget,
         this.pointerDownPos.x,
@@ -1148,16 +1415,24 @@ export class RubiksCube3D {
       event.stopImmediatePropagation();
       this.swipeTriggered = false;
       this.pointerDownTarget = null;
+      this.pointerDragExceededClickThreshold = false;
+      this.orbitControlsIntercepted = false;
       this.controls.enabled = true;
       return;
     }
 
-    const wasTrackingSticker = !!this.pointerDownTarget;
-    const target = this.pointerDownTarget || this.getStickerAtPointer(event.clientX, event.clientY);
+    const target = this.pointerDownTarget;
+    const wasIntercepted = this.orbitControlsIntercepted;
+    const dragExceeded = this.pointerDragExceededClickThreshold;
+
     this.pointerDownTarget = null;
+    this.pointerDragExceededClickThreshold = false;
+    this.orbitControlsIntercepted = false;
     this.controls.enabled = true;
 
-    if (wasTrackingSticker) {
+    // Only swallow pointerup if pointerdown was also intercepted from OrbitControls;
+    // otherwise OrbitControls stays stuck in ROTATE and rotates after releasing clicks.
+    if (wasIntercepted) {
       event.stopImmediatePropagation();
     }
 
@@ -1165,8 +1440,8 @@ export class RubiksCube3D {
     const dy = event.clientY - this.pointerDownPos.y;
     const dist = Math.hypot(dx, dy);
 
-    // If pointer was dragged significantly, ignore click
-    if (dist > 14) {
+    // If pointer was dragged (including out and back), ignore click
+    if (dragExceeded || dist > 10) {
       return;
     }
 
@@ -1174,7 +1449,7 @@ export class RubiksCube3D {
       if (this.onStickerClick) {
         this.onStickerClick(target);
       }
-      if (this.onPieceClick) {
+      if (this.onPieceClick && target.pieceType !== 'center') {
         this.onPieceClick(target.pieceType, target.pieceId, target.name);
       }
     }
@@ -1184,6 +1459,8 @@ export class RubiksCube3D {
     this.controls.enabled = true;
     this.pointerDownTarget = null;
     this.swipeTriggered = false;
+    this.pointerDragExceededClickThreshold = false;
+    this.orbitControlsIntercepted = false;
   };
 
   private getSwipeMove(
@@ -1192,6 +1469,7 @@ export class RubiksCube3D {
       row: number;
       col: number;
       bodyMesh: THREE.Mesh;
+      hitPoint?: THREE.Vector3;
     },
     startX: number,
     startY: number,
@@ -1252,7 +1530,7 @@ export class RubiksCube3D {
     if (drag.lengthSq() < 1e-4) return null;
     drag.normalize();
 
-    const p0 = new THREE.Vector3(x, y, z);
+    const p0 = target.hitPoint ? target.hitPoint.clone() : new THREE.Vector3(x, y, z);
     const ndc0 = p0.clone().project(this.camera);
     const s0 = new THREE.Vector2(
       (ndc0.x * 0.5 + 0.5) * width,
@@ -1344,6 +1622,7 @@ export class RubiksCube3D {
 
         const callback = anim.onComplete;
         this.currentAnimation = null;
+        this.isAnimating = this.animationQueue.length > 0;
         if (callback) callback();
 
         this.processNextAnimation();

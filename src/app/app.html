@@ -230,6 +230,24 @@
             }
           </div>
 
+          <div class="paint-toolbar-tools">
+            <button type="button" (click)="resetCustomNetToSolved()" class="btn-paint-tool"
+              [title]="t().customResetSolvedBtn">
+              <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                <path d="M3 3v5h5" />
+              </svg>
+              <span>{{ t().customResetSolvedBtn }}</span>
+            </button>
+            <button type="button" (click)="clearCustomNetToBlank()" class="btn-paint-tool"
+              [title]="t().customClearBlankBtn">
+              <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+              </svg>
+              <span>{{ t().customClearBlankBtn }}</span>
+            </button>
+          </div>
+
           <span class="paint-3d-instruction">
             {{ t().paint3DInstruction }}
           </span>
@@ -248,17 +266,23 @@
 
           <!-- 2D Net View Mount -->
           <div class="net-mount" [class.active]="viewMode() === '2d'" [class.inactive]="viewMode() !== '2d'">
-            <app-cube-2d [net]="net2DFaces()" [selectedPieceType]="selectedPieceType()"
-              [selectedPieceId]="selectedPieceId()" [orbitPieces]="orbitPieces()" [isAnimating]="isAnimating()"
-              [active]="viewMode() === '2d'" [showHighlights]="activePage() === 'math'"
-              (pieceClick)="handlePieceClick($event.type, $event.id)" (faceMove)="handleApplyMove($event)" />
+            <app-cube-2d [net]="activePage() === 'custom' ? customNet() : net2DFaces()"
+              [selectedPieceType]="selectedPieceType()" [selectedPieceId]="selectedPieceId()"
+              [orbitPieces]="orbitPieces()" [isAnimating]="isAnimating()" [active]="viewMode() === '2d'"
+              [showHighlights]="activePage() === 'math'" [isPaintMode]="activePage() === 'custom' && is3DPaintMode()"
+              (pieceClick)="handlePieceClick($event.type, $event.id)" (faceMove)="handleApplyMove($event)"
+              (stickerPaint)="handle2DPaint($event)" />
           </div>
         </div>
 
         <!-- Dedicated Footer Hint Strip (Below stage, never covers the cube) -->
         @if (activePage() !== 'math') {
         <div class="canvas-instruction-tag">
-          {{ viewMode() === '3d' ? t().canvasInstructions : t().net2DTitle }}
+          @if (activePage() === 'custom' && is3DPaintMode()) {
+            {{ t().paint3DInstruction }}
+          } @else {
+            {{ viewMode() === '3d' ? t().canvasInstructions : t().net2DTitle }}
+          }
         </div>
         } @else {
         <div class="status-overlay">

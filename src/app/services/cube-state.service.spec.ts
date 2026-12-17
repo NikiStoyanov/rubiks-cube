@@ -293,4 +293,61 @@ describe('CubeStateService (Reactive Signals & Separation of Concerns)', () => {
     expect(service.orbitValidation().isValidOrbit).toBe(false);
     expect(service.orbitValidation().isCornerTwistValid).toBe(false);
   });
+
+  it('keeps transition analysis consistent with previousState -> cubeState across merged and cancelled manual moves', () => {
+    // 1. Turning R twice: moveHistory merges to R2, while the second step transition is R (ord=4, odd)
+    service.applyMove('R');
+    service.applyMove('R');
+    expect(service.lastMove()).toBe('R2');
+    const secondRAnalysis = service.analysis();
+    expect(secondRAnalysis).not.toBeNull();
+    expect(secondRAnalysis?.move).toBe('R');
+    expect(secondRAnalysis?.order).toBe(4);
+    expect(secondRAnalysis?.parity).toBe('odd');
+    expect(secondRAnalysis?.cornerCycles[0].length).toBe(4);
+
+    // 2. Inverse cancellation F -> U -> U': history reverts to F, while analysis shows U' just executed
+    service.reset();
+    service.applyMove('F');
+    service.applyMove('U');
+    service.applyMove("U'");
+    expect(service.lastMove()).toBe('F');
+    const cancelAnalysis = service.analysis();
+    expect(cancelAnalysis).not.toBeNull();
+    expect(cancelAnalysis?.move).toBe("U'");
+    expect(cancelAnalysis?.order).toBe(4);
+    expect(cancelAnalysis?.cornerCycles[0].elements).toContain('UFR');
+    expect(cancelAnalysis?.cornerCycles[0].elements).not.toContain('DFR');
+
+    // 3. Direct inverse from single turn (R -> R') still reports R' cycle before disappearing on reset()
+    service.reset();
+    service.applyMove('R');
+    service.applyMove("R'");
+    expect(service.isSolved()).toBe(true);
+    expect(service.analysis()?.move).toBe("R'");
+    service.reset();
+    expect(service.analysis()).toBeNull();
+  });
+
+  it('tracks full cumulative permutation across consecutive manual turns without shrinking to only the last face', () => {
+    expect(service.cycleScope()).toBe('cumulative');
+
+    service.applyMove('R');
+    service.applyMove('U');
+
+    // Full state e -> R U affects 6 corners (4+4-2 shared) and 7 edges (4+4-1 shared), with ord(R U) = 105
+    const fullAnal = service.activeCycleAnalysis();
+    expect(fullAnal).not.toBeNull();
+    expect(fullAnal?.move).toBe('R U');
+    expect(fullAnal?.order).toBe(105);
+    expect(fullAnal?.affectedCorners.length).toBe(6);
+    expect(fullAnal?.affectedEdges.length).toBe(7);
+
+    // Switching scope to 'last' isolates just the last U turn cleanly
+    service.setCycleScope('last');
+    const lastAnal = service.activeCycleAnalysis();
+    expect(lastAnal?.move).toBe('U');
+    expect(lastAnal?.order).toBe(4);
+    expect(lastAnal?.affectedCorners.length).toBe(4);
+  });
 });

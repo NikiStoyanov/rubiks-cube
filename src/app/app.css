@@ -693,6 +693,33 @@
   gap: 0.35rem;
 }
 
+.paint-toolbar-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.btn-paint-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.45rem;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: 0.68rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.btn-paint-tool:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: var(--text-primary);
+}
+
 .pill-color-btn {
   width: 1.4rem;
   height: 1.4rem;

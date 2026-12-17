@@ -143,17 +143,16 @@
 
 .stab-formula-box {
   text-align: center;
-  font-size: 0.875rem;
-  padding: 0.625rem 0.75rem;
+  font-size: 0.95rem;
+  padding: 0.75rem;
   background: #0f172a;
   border-radius: 0.75rem;
   border: 1px solid #1e293b;
   color: #e2e8f0;
-  min-height: 54px;
+  min-height: 68px;
   display: flex;
-  align-items: center;
+  flex-direction: column;
   justify-content: center;
-  overflow-x: auto;
 }
 
 .stab-card-desc {

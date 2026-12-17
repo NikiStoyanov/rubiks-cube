@@ -25,7 +25,15 @@
         </button>
       </div>
 
-      @if (solveResult(); as sol) {
+      @if (isSolving()) {
+        <div class="solve-loader-card" role="status" aria-live="polite">
+          <div class="solve-spinner" aria-hidden="true"></div>
+          <div class="solve-loader-text">
+            <strong>{{ t().solveModalComputingTitle }}</strong>
+            <span>{{ t().solveModalComputingSub }}</span>
+          </div>
+        </div>
+      } @else if (solveResult(); as sol) {
         @if (sol.totalMoves === 0 || isSolved()) {
           <div class="solve-already-done-card">
             <div class="solve-done-icon">🎉</div>
@@ -99,7 +107,7 @@
               <div class="stage-detail-header">
                 <div>
                   <span class="stage-detail-num">
-                    {{ t().solveModalStagePrefix }} {{ currStage.stageNumber }} {{ t().solveModalStageOf }} 7
+                    {{ t().solveModalStagePrefix }} {{ currStage.stageNumber }} {{ t().solveModalStageOf }}
                   </span>
                   <h4 class="stage-detail-title">
                     {{ language() === 'bg' ? currStage.nameBg : currStage.nameEn }}

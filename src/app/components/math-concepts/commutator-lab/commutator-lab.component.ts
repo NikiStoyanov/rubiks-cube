@@ -29,11 +29,32 @@ export class CommutatorLabComponent {
   readonly invA = computed(() => RubikGroupAlgebra.invertAlgorithm(this.algoA()));
   readonly invB = computed(() => RubikGroupAlgebra.invertAlgorithm(this.algoB()));
 
+  readonly activeSequence = computed(() =>
+    this.mode() === 'commutator' ? this.commutatorStr() : this.conjugateStr()
+  );
+
+  readonly activeMoves = computed(() => RubikGroupAlgebra.parseAlgorithm(this.activeSequence()));
+
   readonly formulaPrefix = computed(() => {
     return this.mode() === 'commutator'
       ? '[A, B] = A \\cdot B \\cdot A^{-1} \\cdot B^{-1} ='
       : 'A \\cdot B \\cdot A^{-1} =';
   });
+
+  isPresetActive(p: { a: string; b: string; mode?: 'commutator' | 'conjugate' }): boolean {
+    const targetMode = p.mode ?? 'commutator';
+    return (
+      this.mode() === targetMode &&
+      this.algoA().trim() === p.a.trim() &&
+      this.algoB().trim() === p.b.trim()
+    );
+  }
+
+  swapOps(): void {
+    const currentA = this.algoA();
+    this.algoA.set(this.algoB());
+    this.algoB.set(currentA);
+  }
 
   readonly presets = computed(() => {
     const lang = this.language();

@@ -1676,3 +1676,23 @@
 .goal-title {
   letter-spacing: 0.04em;
 }
+
+.tutorial-solver-loading {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+}
+
+.tutorial-solver-loading-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: 0.8rem;
+  color: var(--text-primary);
+}
+
+.tutorial-solver-loading-copy span {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}

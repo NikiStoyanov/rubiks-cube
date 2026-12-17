@@ -2,6 +2,7 @@
   class="net-stage"
   [class.unfolded]="active()"
   [class.folded]="!active()"
+  [class.paint-mode]="isPaintMode()"
 >
   <!-- 2D Unfolded Net Grid Layout (Auto-scaled to fit without scrolling) -->
   <div
@@ -51,7 +52,8 @@
           <span class="face-name">({{ getFaceLabel(face) }})</span>
         </div>
 
-        <!-- Quick Rotate Face Buttons -->
+        <!-- Quick Rotate Face Buttons (hidden while painting) -->
+        @if (!isPaintMode()) {
         <div class="face-actions">
           <button
             type="button"
@@ -80,6 +82,7 @@
             </svg>
           </button>
         </div>
+        }
       </div>
 
       <!-- 3x3 Stickers Grid -->

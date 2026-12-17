@@ -106,14 +106,26 @@ export class CubeTutorialComponent {
   readonly showHint = signal<boolean>(true);
   readonly showNotationGuide = signal<boolean>(false);
   readonly showSolver = signal<boolean>(false);
+  readonly isSolving = signal<boolean>(false);
   readonly solveResult = signal<SolveResult | null>(null);
   readonly practiceFeedback = signal<{ success: boolean; message: string } | null>(null);
   readonly manualCompleted = signal<boolean>(false);
 
   private autoPlayTimer: ReturnType<typeof setTimeout> | null = null;
+  private solveComputationTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
-    this.destroyRef.onDestroy(() => this.stopAutoPlay());
+    this.destroyRef.onDestroy(() => {
+      this.clearSolveComputationTimer();
+      this.stopAutoPlay();
+    });
+  }
+
+  private clearSolveComputationTimer(): void {
+    if (this.solveComputationTimer !== null) {
+      clearTimeout(this.solveComputationTimer);
+      this.solveComputationTimer = null;
+    }
   }
 
   // Quick move buttons for interactive manual practice
@@ -491,12 +503,27 @@ export class CubeTutorialComponent {
 
   toggleSolver(): void {
     if (this.showSolver()) {
+      this.clearSolveComputationTimer();
+      this.isSolving.set(false);
       this.showSolver.set(false);
       return;
     }
-    const res = this.cubeStateService.solveCurrentCube();
-    this.solveResult.set(res);
+
+    this.clearSolveComputationTimer();
+    this.solveResult.set(null);
+    this.isSolving.set(true);
     this.showSolver.set(true);
+
+    this.solveComputationTimer = setTimeout(() => {
+      this.solveComputationTimer = null;
+      if (!this.showSolver()) {
+        this.isSolving.set(false);
+        return;
+      }
+      const res = this.cubeStateService.solveCurrentCube();
+      this.solveResult.set(res);
+      this.isSolving.set(false);
+    }, 140);
   }
 
   jumpToStage(stageIdOrNumber: string | number): void {
