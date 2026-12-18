@@ -90,6 +90,8 @@ export type ViewMode = '3d' | '2d';
 
 export type AppPage = 'home' | 'math' | 'validator' | 'tutorial' | 'custom';
 
+export type WorkspacePanel = 'solve' | 'share' | 'settings' | 'shortcuts' | 'guide';
+
 export interface Facelet2D {
   face: FaceName;
   row: number;

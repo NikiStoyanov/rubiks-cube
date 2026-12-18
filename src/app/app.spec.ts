@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
 import { vi } from 'vitest';
 import { App } from './app';
@@ -6,6 +7,7 @@ import { routes } from './app.routes';
 import { CubeStateService } from './services/cube-state.service';
 import { RubikGroupAlgebra } from './math/group-algebra';
 import { type RubiksCube3D, type HighlightConfig } from './3d/CubeRenderer';
+import { CubeViewportComponent } from './components/cube/cube-viewport/cube-viewport.component';
 
 describe('App', () => {
   beforeEach(async () => {
@@ -128,8 +130,11 @@ describe('App', () => {
       destroy: vi.fn(),
     };
 
+    const viewport = fixture.debugElement.query(By.directive(CubeViewportComponent))
+      .componentInstance as CubeViewportComponent;
+
     try {
-      fixture.componentInstance.cubeRenderer.set(stubRenderer as unknown as RubiksCube3D);
+      viewport.cubeRenderer.set(stubRenderer as unknown as RubiksCube3D);
       fixture.detectChanges();
 
       const el = fixture.nativeElement as HTMLElement;
@@ -170,9 +175,31 @@ describe('App', () => {
       const lastOnlyCall = setHighlight.mock.calls.at(-1)?.[0];
       expect(lastOnlyCall?.cycleData?.every((c) => c.length === 4)).toBe(true);
     } finally {
-      fixture.componentInstance.cubeRenderer.set(null);
+      viewport.cubeRenderer.set(null);
       cubeStateService.setCycleFilter('all');
       cubeStateService.setCycleScope('cumulative');
     }
+  }, 15000);
+
+  it('toggles header panels, closes on Escape, and opens shortcuts via ?', async () => {
+    const router = TestBed.inject(Router);
+    const fixture = TestBed.createComponent(App);
+    await router.navigateByUrl('/math');
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    const settingsBtn = compiled.querySelector('app-header .btn-settings-header') as HTMLButtonElement;
+    expect(settingsBtn).not.toBeNull();
+
+    // Open shortcuts via global '?' key
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: '?' }));
+    fixture.detectChanges();
+    expect(fixture.componentInstance.activePanel()).toBe('shortcuts');
+    expect(compiled.querySelector('app-workspace-panels app-shortcuts-modal')).not.toBeNull();
+
+    // Close active panel via Escape key
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    fixture.detectChanges();
+    expect(fixture.componentInstance.activePanel()).toBeNull();
   }, 15000);
 });

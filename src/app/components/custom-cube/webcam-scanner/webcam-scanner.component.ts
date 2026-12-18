@@ -175,9 +175,7 @@ export class WebcamScannerComponent {
       }, 30);
 
       // Start periodic 3x3 color sampling
-      this.scanTimer = setInterval(() => {
-        this.sampleVideoFrame();
-      }, 140);
+      this.resumeLiveSampling();
     } catch {
       this.cameraError.set(this.t().camErrorPermission);
       this.isCameraActive.set(false);
@@ -185,10 +183,7 @@ export class WebcamScannerComponent {
   }
 
   stopCamera(): void {
-    if (this.scanTimer) {
-      clearInterval(this.scanTimer);
-      this.scanTimer = null;
-    }
+    this.pauseLiveSampling();
     if (this.mediaStream) {
       for (const track of this.mediaStream.getTracks()) {
         track.stop();
@@ -200,6 +195,36 @@ export class WebcamScannerComponent {
       video.srcObject = null;
     }
     this.isCameraActive.set(false);
+  }
+
+  ngOnInit(): void {
+    // Keep 3x3 scanner preview synced when single stickers are painted via 3D cube or 2D net
+    const sub = this.cubeStateService.netSync$.subscribe((net) => {
+      const face = this.currentFace();
+      if (!this.isCameraActive() && (this.scannedFaces()[face] || this.allFacesScanned())) {
+        const grid: FaceName[][] = net[face].map((row) =>
+          row.map((cell) => this.hexToFaceName(cell.color, face))
+        );
+        grid[1][1] = face;
+        this.detectedGrid.set(grid);
+      }
+    });
+    this.destroyRef.onDestroy(() => sub.unsubscribe());
+  }
+
+  private pauseLiveSampling(): void {
+    if (this.scanTimer) {
+      clearInterval(this.scanTimer);
+      this.scanTimer = null;
+    }
+  }
+
+  private resumeLiveSampling(): void {
+    if (this.isCameraActive() && !this.scanTimer) {
+      this.scanTimer = setInterval(() => {
+        this.sampleVideoFrame();
+      }, 140);
+    }
   }
 
   toggleMirror(): void {
@@ -230,6 +255,15 @@ export class WebcamScannerComponent {
     }
     grid[1][1] = face;
     this.detectedGrid.set(grid);
+
+    if (this.isCameraActive()) {
+      if (this.scannedFaces()[face]) {
+        // Freeze previously scanned face so selecting it for inspection/editing is not overwritten
+        this.pauseLiveSampling();
+      } else {
+        this.resumeLiveSampling();
+      }
+    }
   }
 
   /**
@@ -238,18 +272,27 @@ export class WebcamScannerComponent {
   cyclePreviewCell(r: number, c: number): void {
     if (r === 1 && c === 1) return; // Center is locked to target face
 
+    const face = this.currentFace();
     const override = this.activeCorrectionFace();
+    const current = this.detectedGrid()[r][c];
+    const nextFace =
+      override || CYCLE_FACES[(CYCLE_FACES.indexOf(current) + 1) % CYCLE_FACES.length];
+
     this.detectedGrid.update((grid) => {
       const copy = grid.map((row) => [...row]);
-      if (override) {
-        copy[r][c] = override;
-      } else {
-        const current = copy[r][c];
-        const nextIdx = (CYCLE_FACES.indexOf(current) + 1) % CYCLE_FACES.length;
-        copy[r][c] = CYCLE_FACES[nextIdx];
-      }
+      copy[r][c] = nextFace;
       return copy;
     });
+
+    // Freeze live video sampling while touching up individual cells
+    if (this.isCameraActive()) {
+      this.pauseLiveSampling();
+    }
+
+    // Persist single-sticker edit directly to customNet/3D/2D/Validator once scanned
+    if (this.scannedFaces()[face] || this.allFacesScanned()) {
+      this.cubeStateService.paintSticker(face, r, c, FACE_COLORS[nextFace]);
+    }
   }
 
   selectCorrectionBrush(face: FaceName | null): void {
@@ -297,18 +340,30 @@ export class WebcamScannerComponent {
 
     // Auto-advance to the next unscanned face if any remain
     const updatedMap = this.scannedFaces();
+    let hasUnscannedFace = false;
     for (let offset = 1; offset <= 6; offset++) {
       const nextIdx = (this.currentStepIndex() + offset) % 6;
       const candidateFace = this.scanSteps[nextIdx].face;
       if (!updatedMap[candidateFace]) {
-        this.currentStepIndex.set(nextIdx);
-        this.detectedGrid.update((g) => {
-          const copy = g.map((row) => [...row]);
-          copy[1][1] = candidateFace;
-          return copy;
-        });
+        hasUnscannedFace = true;
+        if (this.isCameraActive()) {
+          this.currentStepIndex.set(nextIdx);
+          this.detectedGrid.update((g) => {
+            const copy = g.map((row) => [...row]);
+            copy[1][1] = candidateFace;
+            return copy;
+          });
+          this.resumeLiveSampling();
+        } else {
+          this.selectStep(nextIdx);
+        }
         break;
       }
+    }
+
+    // Stop camera sampling once all 6 faces finish scanning so manual single-sticker edits stay intact
+    if (!hasUnscannedFace && this.isCameraActive()) {
+      this.stopCamera();
     }
   }
 
@@ -316,6 +371,7 @@ export class WebcamScannerComponent {
    * Simulates scanning a realistic scrambled cube (for users without a webcam or quick demo).
    */
   simulateDemoScan(): void {
+    this.stopCamera();
     const demoMoves = RubikGroupAlgebra.parseAlgorithm("R U R' U' F' U2 L D' B2 R2 U");
     const scrambledState = RubikGroupAlgebra.applyAlgorithm(
       RubikGroupAlgebra.createIdentityState(),
@@ -443,10 +499,11 @@ export class WebcamScannerComponent {
       allB += b;
       allCount++;
 
-      // Exclude blown-out white specular glare when sampling chromatic stickers (like glossy Yellow)
+      // Exclude blown-out white specular glare when sampling strongly chromatic stickers;
+      // keep subtle cool/warm ambient tints on white stickers inside allCount.
       const isSpecularGlare = min > 236 && max - min < 16;
       const sat = max === 0 ? 0 : (max - min) / max;
-      if (!isSpecularGlare && sat >= 0.15) {
+      if (!isSpecularGlare && sat >= 0.22 && max - min >= 28) {
         chromR += r;
         chromG += g;
         chromB += b;
@@ -458,7 +515,7 @@ export class WebcamScannerComponent {
       return { r: 210, g: 210, b: 210 };
     }
 
-    // If at least 30% of the sticker patch has non-glare chromatic signal, use it so glare doesn't wash Yellow into White
+    // If at least 30% of the sticker patch has strong chromatic signal, isolate it from specular glare
     if (chromCount >= allCount * 0.3) {
       return {
         r: chromR / chromCount,
@@ -481,30 +538,7 @@ export class WebcamScannerComponent {
    */
   classifyRubikColor(r: number, g: number, b: number): FaceName {
     const lab = this.rgbToLab(r, g, b);
-
-    // 1. Check user-calibrated CIE Lab references first if available
-    const calibrated = this.calibratedLab();
-    const calibratedEntries = Object.entries(calibrated) as [
-      FaceName,
-      { l: number; a: number; b: number },
-    ][];
-    if (calibratedEntries.length > 0) {
-      let nearestCalFace: FaceName | null = null;
-      let nearestCalDist = Infinity;
-      for (const [cFace, cLab] of calibratedEntries) {
-        const dL = (lab.l - cLab.l) * 0.65;
-        const dA = lab.a - cLab.a;
-        const dB = lab.b - cLab.b;
-        const dist = Math.hypot(dL, dA, dB);
-        if (dist < nearestCalDist) {
-          nearestCalDist = dist;
-          nearestCalFace = cFace;
-        }
-      }
-      if (nearestCalFace && nearestCalDist < 19) {
-        return nearestCalFace;
-      }
-    }
+    const chroma = Math.hypot(lab.a, lab.b);
 
     const rn = r / 255;
     const gn = g / 255;
@@ -529,9 +563,47 @@ export class WebcamScannerComponent {
       if (h < 0) h += 360;
     }
 
+    // 1. Check user-calibrated CIE Lab references first if available
+    const calibrated = this.calibratedLab();
+    const calibratedEntries = Object.entries(calibrated) as [
+      FaceName,
+      { l: number; a: number; b: number },
+    ][];
+    if (calibratedEntries.length > 0) {
+      let nearestCalFace: FaceName | null = null;
+      let nearestCalDist = Infinity;
+      let nearestCalLab: { l: number; a: number; b: number } | null = null;
+      for (const [cFace, cLab] of calibratedEntries) {
+        const dL = (lab.l - cLab.l) * 0.85;
+        const dA = lab.a - cLab.a;
+        const dB = lab.b - cLab.b;
+        const dist = Math.hypot(dL, dA, dB);
+        if (dist < nearestCalDist) {
+          nearestCalDist = dist;
+          nearestCalFace = cFace;
+          nearestCalLab = cLab;
+        }
+      }
+      // Guard against uncalibrated cool White snapping onto saturated calibrated Blue
+      const calChroma = nearestCalLab ? Math.hypot(nearestCalLab.a, nearestCalLab.b) : 0;
+      const isLikelyUncalibratedCoolWhite =
+        nearestCalFace === 'B' &&
+        !calibrated['D'] &&
+        s < 0.35 &&
+        lab.l > 52 &&
+        chroma < 25 &&
+        calChroma > chroma + 8 &&
+        b >= r &&
+        r >= b * 0.62;
+      if (nearestCalFace && nearestCalDist < 17 && !isLikelyUncalibratedCoolWhite) {
+        return nearestCalFace;
+      }
+    }
+
     // 2. Dedicated Yellow (U) vs White (D) separation
     // Yellow stickers reflect both R and G strongly (G ~ R) while sharply absorbing B (G - B >> |R - G|).
     // Warm-lit White stickers have a smooth Planckian slope R > G > B where (G - B) is comparable to (R - G).
+    // Cool/daylight/LCD-lit White stickers have B >= R >= 0.62 * B with low-moderate saturation vs Blue's deep red absorption.
     const rgDiff = r - g;
     const gbDiff = g - b;
     const isYellowHueBand =
@@ -552,8 +624,7 @@ export class WebcamScannerComponent {
       return 'U'; // Yellow (Up face U)
     }
 
-    // Neutral White, Shaded White, or Warm-Indoor White
-    const chroma = Math.hypot(lab.a, lab.b);
+    // Neutral White, Shaded White, Warm-Indoor White, or Cool/Daylight White
     const isWarmIndoorWhite =
       s < 0.32 &&
       v > 0.45 &&
@@ -562,7 +633,19 @@ export class WebcamScannerComponent {
       gbDiff < 2.1 * Math.max(6, rgDiff) &&
       lab.b < 26;
 
-    if ((s < 0.16 && v > 0.28) || (chroma < 16 && lab.l > 55) || isWarmIndoorWhite) {
+    const isCoolWhite =
+      s < 0.35 &&
+      v > 0.34 &&
+      lab.l > 36 &&
+      b >= r &&
+      b >= g * 0.92 &&
+      r >= b * 0.62 &&
+      b - r < 76 &&
+      lab.b <= 4 &&
+      lab.b > -27 &&
+      Math.abs(lab.a) < 16;
+
+    if ((s < 0.16 && v > 0.28) || (chroma < 16 && lab.l > 55) || isWarmIndoorWhite || isCoolWhite) {
       return 'D'; // White (Down face D)
     }
 

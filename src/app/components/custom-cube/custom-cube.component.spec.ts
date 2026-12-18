@@ -66,4 +66,37 @@ describe('CustomCubeComponent', () => {
     fixture.componentInstance.showLeft2DNet();
     expect(cubeStateService.viewMode()).toBe('2d');
   });
+
+  it('allows single-sticker editing after scanning completes and keeps scanner preview, 2D net, and validator synced', () => {
+    const fixture = TestBed.createComponent(CustomCubeComponent);
+    const cubeStateService = TestBed.inject(CubeStateService);
+    fixture.detectChanges();
+
+    const scannerEl = fixture.nativeElement.querySelector('app-webcam-scanner') as HTMLElement;
+    expect(scannerEl).not.toBeNull();
+
+    // Trigger demo scan via button (completes all 6 faces -> valid cube)
+    const demoBtn = scannerEl.querySelector('.btn-cam-demo') as HTMLButtonElement | null;
+    expect(demoBtn).not.toBeNull();
+    demoBtn!.click();
+    fixture.detectChanges();
+
+    expect(scannerEl.querySelector('.cam-complete-banner')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.state-validator-card.is-ok')).not.toBeNull();
+
+    // Edit a single sticker via the 3x3 preview button -> validator & customNet update immediately
+    const editableCell = scannerEl.querySelector('.preview-cell-btn:not(.is-center)') as HTMLButtonElement | null;
+    expect(editableCell).not.toBeNull();
+    editableCell!.click();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.state-validator-card.is-warning')).not.toBeNull();
+
+    // Cycle the remaining 5 colors to restore the exact original sticker & return to valid state
+    for (let i = 0; i < 5; i++) {
+      editableCell!.click();
+    }
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.state-validator-card.is-ok')).not.toBeNull();
+  });
 });
