@@ -13,8 +13,9 @@ import {
 import { RouterLink } from '@angular/router';
 import { CubeStateService } from '../../../services/cube-state.service';
 import { LanguageService } from '../../../services/language.service';
+import { SolverWorkerService, type SolveHandle } from '../../../services/solver-worker.service';
 import { RubikGroupAlgebra, TUTORIAL_STEPS, TutorialStep } from '../../../math/group-algebra';
-import { SolveResult, SolverStage } from '../../../math/cube-solver';
+import { type SolveResult, type SolverStage } from '../../../math/cube-solver';
 import { StandardMove } from '../../../types/cube';
 import { CubeStepVisualComponent } from '../cube-step-visual/cube-step-visual.component';
 
@@ -28,6 +29,7 @@ import { CubeStepVisualComponent } from '../cube-step-visual/cube-step-visual.co
 export class SolveModalComponent {
   private readonly cubeStateService = inject(CubeStateService);
   private readonly languageService = inject(LanguageService);
+  private readonly solverWorker = inject(SolverWorkerService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly isOpen = input.required<boolean>();
@@ -48,7 +50,7 @@ export class SolveModalComponent {
   readonly speeds = [0.5, 1, 1.5, 2] as const;
 
   private solveAutoPlayTimer: ReturnType<typeof setTimeout> | null = null;
-  private solveComputationTimer: ReturnType<typeof setTimeout> | null = null;
+  private solveHandle: SolveHandle | null = null;
 
   readonly activeSolveStage = computed<SolverStage | null>(() => {
     const res = this.solveResult();
@@ -72,26 +74,32 @@ export class SolveModalComponent {
     effect(() => {
       if (this.isOpen()) {
         untracked(() => {
-          this.clearSolveComputationTimer();
+          this.clearPendingSolve();
           this.isSolving.set(true);
           this.solveResult.set(null);
           this.activeSolveStageIndex.set(0);
           this.currentSolveMoveIndex.set(0);
 
-          this.solveComputationTimer = setTimeout(() => {
-            this.solveComputationTimer = null;
-            if (!this.isOpen()) {
+          this.solveHandle = this.solverWorker.solveAsync(
+            this.cubeStateService.cubeState(),
+            (result) => {
+              this.solveHandle = null;
+              if (!this.isOpen()) {
+                this.isSolving.set(false);
+                return;
+              }
+              this.solveResult.set(result);
               this.isSolving.set(false);
-              return;
-            }
-            const result = this.cubeStateService.solveCurrentCube();
-            this.solveResult.set(result);
-            this.isSolving.set(false);
-          }, 140);
+            },
+            () => {
+              this.solveHandle = null;
+              this.isSolving.set(false);
+            },
+          );
         });
       } else {
         untracked(() => {
-          this.clearSolveComputationTimer();
+          this.clearPendingSolve();
           this.isSolving.set(false);
           this.stopSolveAutoPlay();
         });
@@ -99,15 +107,15 @@ export class SolveModalComponent {
     });
 
     this.destroyRef.onDestroy(() => {
-      this.clearSolveComputationTimer();
+      this.clearPendingSolve();
       this.stopSolveAutoPlay();
     });
   }
 
-  private clearSolveComputationTimer(): void {
-    if (this.solveComputationTimer !== null) {
-      clearTimeout(this.solveComputationTimer);
-      this.solveComputationTimer = null;
+  private clearPendingSolve(): void {
+    if (this.solveHandle !== null) {
+      this.solveHandle.cancel();
+      this.solveHandle = null;
     }
   }
 
@@ -227,4 +235,3 @@ export class SolveModalComponent {
     this.showStageGuide.update((v) => !v);
   }
 }
-

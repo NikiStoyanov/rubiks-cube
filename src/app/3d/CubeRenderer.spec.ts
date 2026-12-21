@@ -102,7 +102,10 @@ describe('RubiksCube3D (3D Paint Mode & Pointer Controls)', () => {
     const extHitClient = projectWorldToClient(new THREEMod.Vector3(1.0, 1.0, 1.47));
     const extResult = (
       renderer as unknown as {
-        getStickerAtPointer: (x: number, y: number) => { face: string; materialIndex: number } | null;
+        getStickerAtPointer: (
+          x: number,
+          y: number,
+        ) => { face: string; materialIndex: number } | null;
       }
     ).getStickerAtPointer(extHitClient.x, extHitClient.y);
     expect(extResult).not.toBeNull();
@@ -128,7 +131,7 @@ describe('RubiksCube3D (3D Paint Mode & Pointer Controls)', () => {
       }
     ).cubieMeshes;
     const ufr = cubieInfos.find(
-      (c) => c.defaultCoord.x === 1 && c.defaultCoord.y === 1 && c.defaultCoord.z === 1
+      (c) => c.defaultCoord.x === 1 && c.defaultCoord.y === 1 && c.defaultCoord.z === 1,
     )!;
     const ufrBody = ufr.mesh.children[0] as THREE.Mesh;
     const mats = ufrBody.material as THREE.MeshStandardMaterial[];
@@ -137,7 +140,12 @@ describe('RubiksCube3D (3D Paint Mode & Pointer Controls)', () => {
     expect(mats[1].color.getHex()).toBe(innerInitialHex);
   });
 
-  const createPointerEvent = (type: string, clientX: number, clientY: number, pointerId = 1): PointerEvent => {
+  const createPointerEvent = (
+    type: string,
+    clientX: number,
+    clientY: number,
+    pointerId = 1,
+  ): PointerEvent => {
     const ev = new MouseEvent(type, {
       bubbles: true,
       cancelable: true,
@@ -158,9 +166,8 @@ describe('RubiksCube3D (3D Paint Mode & Pointer Controls)', () => {
     renderer.onStickerClick = (ev) => clicks.push(ev);
 
     const cam = (renderer as unknown as { camera: THREE.PerspectiveCamera }).camera;
-    const controls = (
-      renderer as unknown as { controls: { state: number; enabled: boolean } }
-    ).controls;
+    const controls = (renderer as unknown as { controls: { state: number; enabled: boolean } })
+      .controls;
     const initialCamPos = cam.position.clone();
 
     // Track whether OrbitControls on document receives matching pointermove / pointerup
@@ -221,9 +228,7 @@ describe('RubiksCube3D (3D Paint Mode & Pointer Controls)', () => {
       ],
     });
 
-    const arrowsGroup = (
-      renderer as unknown as { arrowsGroup: THREE.Group }
-    ).arrowsGroup;
+    const arrowsGroup = (renderer as unknown as { arrowsGroup: THREE.Group }).arrowsGroup;
 
     // 2 corner nodes + 2 corner arcs (tube+cone each = 4) + 4 edge nodes + 4 edge arcs (8) = 18 meshes
     expect(arrowsGroup.children.length).toBe(18);
@@ -245,8 +250,12 @@ describe('RubiksCube3D (3D Paint Mode & Pointer Controls)', () => {
     expect(tubes.length).toBe(6);
 
     // Verify 2-cycle arcs (A -> B and B -> A) have distinct midpoints (no overlap)
-    const firstTubeMid = new THREEMod.Box3().setFromObject(tubes[0]).getCenter(new THREEMod.Vector3());
-    const secondTubeMid = new THREEMod.Box3().setFromObject(tubes[1]).getCenter(new THREEMod.Vector3());
+    const firstTubeMid = new THREEMod.Box3()
+      .setFromObject(tubes[0])
+      .getCenter(new THREEMod.Vector3());
+    const secondTubeMid = new THREEMod.Box3()
+      .setFromObject(tubes[1])
+      .getCenter(new THREEMod.Vector3());
     expect(firstTubeMid.distanceTo(secondTubeMid)).toBeGreaterThan(0.1);
 
     // Verify corners use amber and edges use cyan
@@ -262,7 +271,26 @@ describe('RubiksCube3D (3D Paint Mode & Pointer Controls)', () => {
 
   it('keeps 3D cubie positions and orientations 100% synchronized with RubikGroupAlgebra across all face and slice turns (including E)', () => {
     setupRenderer();
-    const moves: StandardMove[] = ['U', "U'", 'D', "D'", 'F', "F'", 'B', "B'", 'L', "L'", 'R', "R'", 'M', "M'", 'E', "E'", 'S', "S'"];
+    const moves: StandardMove[] = [
+      'U',
+      "U'",
+      'D',
+      "D'",
+      'F',
+      "F'",
+      'B',
+      "B'",
+      'L',
+      "L'",
+      'R',
+      "R'",
+      'M',
+      "M'",
+      'E',
+      "E'",
+      'S',
+      "S'",
+    ];
 
     for (const move of moves) {
       renderer.resetToIdentity();
@@ -272,9 +300,13 @@ describe('RubiksCube3D (3D Paint Mode & Pointer Controls)', () => {
       const algState = RubikGroupAlgebra.applyMove(RubikGroupAlgebra.createIdentityState(), move);
 
       expect(threeState.corners.map((c) => c.pos)).toEqual(algState.corners.map((c) => c.pos));
-      expect(threeState.corners.map((c) => c.orientation)).toEqual(algState.corners.map((c) => c.orientation));
+      expect(threeState.corners.map((c) => c.orientation)).toEqual(
+        algState.corners.map((c) => c.orientation),
+      );
       expect(threeState.edges.map((e) => e.pos)).toEqual(algState.edges.map((e) => e.pos));
-      expect(threeState.edges.map((e) => e.orientation)).toEqual(algState.edges.map((e) => e.orientation));
+      expect(threeState.edges.map((e) => e.orientation)).toEqual(
+        algState.edges.map((e) => e.orientation),
+      );
     }
   });
 
@@ -300,7 +332,11 @@ describe('RubiksCube3D (3D Paint Mode & Pointer Controls)', () => {
         new THREEMod.Vector3(0, 0, -1),
       ];
 
-      const requiredExteriorNormals = (coord: { x: number; y: number; z: number }): THREE.Vector3[] => {
+      const requiredExteriorNormals = (coord: {
+        x: number;
+        y: number;
+        z: number;
+      }): THREE.Vector3[] => {
         const res: THREE.Vector3[] = [];
         if (coord.x === 1) res.push(new THREEMod.Vector3(1, 0, 0));
         if (coord.x === -1) res.push(new THREEMod.Vector3(-1, 0, 0));
@@ -343,7 +379,7 @@ describe('RubiksCube3D (3D Paint Mode & Pointer Controls)', () => {
       RubikGroupAlgebra.createIdentityState(),
       1,
       1,
-      true
+      true,
     );
     renderer.applyCustomState(coset7);
     assertNoBlackExteriorStickers();

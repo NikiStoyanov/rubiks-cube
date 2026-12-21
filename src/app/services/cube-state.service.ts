@@ -7,7 +7,6 @@ import {
   MoveAnalysis,
   ViewMode,
   Net2DFaces,
-  PieceType,
   AppPage,
   SubgroupPreset,
   FaceName,
@@ -24,12 +23,8 @@ import {
   FACE_COLORS,
   FACE_NAMES,
 } from '../math/group-algebra';
-import { CubeSolver, type SolveResult, type SolverStage } from '../math/cube-solver';
-import {
-  encodeMovesToShortToken,
-  encodeFaceletsToShortToken,
-  decodeShortToken,
-} from '../math/cube-codec';
+import { type SolveResult } from '../math/cube-solver';
+import { decodeShortToken } from '../math/cube-codec';
 
 export type ActiveTab = 'orbit' | 'stabilizer' | 'cycles' | 'commutator' | 'order' | 'subgroups';
 
@@ -75,7 +70,7 @@ export class CubeStateService {
   readonly viewMode = signal<ViewMode>(
     (typeof localStorage !== 'undefined' &&
       (localStorage.getItem('rubik_view_mode') as ViewMode)) ||
-      '3d'
+      '3d',
   );
   readonly explodeFactor = signal<number>(0);
   readonly animSpeed = signal<number>(
@@ -85,24 +80,24 @@ export class CubeStateService {
         if (!isNaN(val) && val >= 0.05 && val <= 0.5) return val;
       }
       return 0.22;
-    })()
+    })(),
   );
   readonly showCycleArrows = signal<boolean>(
     typeof localStorage !== 'undefined'
       ? localStorage.getItem('rubik_cycle_arrows') !== 'false'
-      : true
+      : true,
   );
   readonly cycleFilter = signal<CycleFilter>('all');
   readonly cycleScope = signal<CycleAnalysisScope>('cumulative');
   readonly swipeToTurn = signal<boolean>(
     typeof localStorage !== 'undefined'
       ? localStorage.getItem('rubik_swipe_to_turn') !== 'false'
-      : true
+      : true,
   );
   readonly is3DPaintMode = signal<boolean>(false);
   readonly activeBrushColor = signal<FaceName>('U');
   readonly customNet = signal<Net2DFaces>(
-    RubikGroupAlgebra.compute2DNet(RubikGroupAlgebra.createIdentityState())
+    RubikGroupAlgebra.compute2DNet(RubikGroupAlgebra.createIdentityState()),
   );
 
   // ==========================================
@@ -139,16 +134,14 @@ export class CubeStateService {
     this.algorithmRequestSubject.asObservable();
   readonly tamperRequest$: Observable<'twist' | 'flip' | 'swap' | 'repair' | 'coset'> =
     this.tamperRequestSubject.asObservable();
-  readonly resetRequest$: Observable<void> =
-    this.resetRequestSubject.asObservable();
+  readonly resetRequest$: Observable<void> = this.resetRequestSubject.asObservable();
   readonly scrambleRequest$: Observable<StandardMove[]> =
     this.scrambleRequestSubject.asObservable();
   readonly customStateRequest$: Observable<CubeState> =
     this.customStateRequestSubject.asObservable();
   readonly cameraFocusRequest$: Observable<FaceName> =
     this.cameraFocusRequestSubject.asObservable();
-  readonly netSync$: Observable<Net2DFaces> =
-    this.netSyncSubject.asObservable();
+  readonly netSync$: Observable<Net2DFaces> = this.netSyncSubject.asObservable();
   readonly stickerPaintRequest$: Observable<{
     face: FaceName;
     row: number;
@@ -177,11 +170,7 @@ export class CubeStateService {
   readonly analysis = computed<MoveAnalysis | null>(() => {
     const last = this.lastTransitionMove();
     if (!last || last === 'e (Identity)') return null;
-    return RubikGroupAlgebra.analyzeTransformation(
-      this.previousState(),
-      this.cubeState(),
-      last
-    );
+    return RubikGroupAlgebra.analyzeTransformation(this.previousState(), this.cubeState(), last);
   });
 
   /**
@@ -195,7 +184,7 @@ export class CubeStateService {
     return RubikGroupAlgebra.analyzeTransformation(
       RubikGroupAlgebra.createIdentityState(),
       this.cubeState(),
-      label
+      label,
     );
   });
 
@@ -252,7 +241,12 @@ export class CubeStateService {
    */
   readonly cauchyAnalysis = computed<CauchyTheoremWitness | null>(() => {
     const move = this.lastMove();
-    if (!move || move === 'e (Identity)' || move.startsWith('Simulated') || move.startsWith('Scramble')) {
+    if (
+      !move ||
+      move === 'e (Identity)' ||
+      move.startsWith('Simulated') ||
+      move.startsWith('Scramble')
+    ) {
       return null;
     }
     return RubikGroupAlgebra.verifyCauchyTheorem(move);
@@ -308,7 +302,9 @@ export class CubeStateService {
         // Complete cancellation (g * g^-1 = e) -> delete from history
         this.moveHistory.set(remainingHistory);
         this.lastMove.set(
-          remainingHistory.length > 0 ? remainingHistory[remainingHistory.length - 1] : 'e (Identity)'
+          remainingHistory.length > 0
+            ? remainingHistory[remainingHistory.length - 1]
+            : 'e (Identity)',
         );
       } else {
         // Merge turns on the same face modulo 4 (e.g. R + R = R2, R2 + R = R')
@@ -412,9 +408,7 @@ export class CubeStateService {
   /**
    * Apply a sequence of moves (algorithm) algebraically and trigger animation.
    */
-  applyAlgorithm(
-    params: { algo: string; onComplete?: () => void } | string
-  ): void {
+  applyAlgorithm(params: { algo: string; onComplete?: () => void } | string): void {
     const algoStr = typeof params === 'string' ? params : params.algo;
     const onComplete = typeof params === 'string' ? undefined : params.onComplete;
 
@@ -466,10 +460,14 @@ export class CubeStateService {
    * Sets up a practice situation on the cube starting cleanly from identity.
    * Resets 3D renderer to solved state, then applies the setup moves instantly.
    */
-  setupPracticePosition(algoOrMoves: string | readonly StandardMove[], label = 'Practice Setup'): void {
-    const moves = typeof algoOrMoves === 'string'
-      ? RubikGroupAlgebra.parseAlgorithm(algoOrMoves)
-      : [...algoOrMoves];
+  setupPracticePosition(
+    algoOrMoves: string | readonly StandardMove[],
+    label = 'Practice Setup',
+  ): void {
+    const moves =
+      typeof algoOrMoves === 'string'
+        ? RubikGroupAlgebra.parseAlgorithm(algoOrMoves)
+        : [...algoOrMoves];
     const identity = RubikGroupAlgebra.createIdentityState();
     const nextState = RubikGroupAlgebra.applyAlgorithm(identity, moves);
 
@@ -486,21 +484,26 @@ export class CubeStateService {
   }
 
   /**
-   * Solves a cube state (or current state) using human LBL / CFOP stages.
+   * Solves a cube state asynchronously without pulling CubeSolver into the initial main bundle.
    */
-  solveState(state: CubeState): SolveResult {
+  async solveState(state: CubeState): Promise<SolveResult> {
+    const { CubeSolver } = await import('../math/cube-solver');
     return CubeSolver.solve(state);
   }
 
-  solveCurrentCube(): SolveResult {
-    return CubeSolver.solve(this.cubeState());
+  async solveCurrentCube(): Promise<SolveResult> {
+    return this.solveState(this.cubeState());
   }
 
   /**
    * Loads a custom physical cube state into the 3D model with physical mesh coordinates,
    * so that subsequent face turns animate smoothly.
    */
-  loadCustomPhysicalCube(state: CubeState, solutionMoves: readonly StandardMove[], label = 'Моето кубче'): void {
+  loadCustomPhysicalCube(
+    state: CubeState,
+    solutionMoves: readonly StandardMove[],
+    label = 'Моето кубче',
+  ): void {
     const scrambleMoves = RubikGroupAlgebra.invertAlgorithm(solutionMoves);
     this.setupPracticePosition(scrambleMoves, label);
   }
@@ -672,9 +675,10 @@ export class CubeStateService {
       this.cubeState(),
       twistMod3,
       flipMod2,
-      parityMismatch
+      parityMismatch,
     );
-    const cosetIndex = (((twistMod3 % 3) + 3) % 3) * 4 + (flipMod2 % 2) * 2 + (parityMismatch ? 1 : 0);
+    const cosetIndex =
+      (((twistMod3 % 3) + 3) % 3) * 4 + (flipMod2 % 2) * 2 + (parityMismatch ? 1 : 0);
     this.commitCubeState(next, `Simulated coset #${cosetIndex}`);
     this.tamperRequestSubject.next('coset');
   }
@@ -705,7 +709,9 @@ export class CubeStateService {
     if (typeof localStorage !== 'undefined') {
       try {
         localStorage.setItem('rubik_view_mode', mode);
-      } catch {}
+      } catch {
+        // Ignore storage quota / privacy mode errors
+      }
     }
   }
 
@@ -718,7 +724,9 @@ export class CubeStateService {
     if (typeof localStorage !== 'undefined') {
       try {
         localStorage.setItem('rubik_anim_speed', String(val));
-      } catch {}
+      } catch {
+        // Ignore storage quota / privacy mode errors
+      }
     }
   }
 
@@ -727,7 +735,9 @@ export class CubeStateService {
     if (typeof localStorage !== 'undefined') {
       try {
         localStorage.setItem('rubik_cycle_arrows', String(show));
-      } catch {}
+      } catch {
+        // Ignore storage quota / privacy mode errors
+      }
     }
   }
 
@@ -744,7 +754,9 @@ export class CubeStateService {
     if (typeof localStorage !== 'undefined') {
       try {
         localStorage.setItem('rubik_swipe_to_turn', String(enable));
-      } catch {}
+      } catch {
+        // Ignore storage quota / privacy mode errors
+      }
     }
   }
 
@@ -921,17 +933,16 @@ export class CubeStateService {
           this.setCustomNet(net);
           const recon = RubikGroupAlgebra.reconstructFrom2DNet(net);
           if (recon.success && recon.state) {
+            this.setCustomCubeState(recon.state, 'Споделено кубче');
+            this.netSyncSubject.next(net);
             if (recon.orbitValidation?.isValidOrbit) {
-              const sol = CubeSolver.solve(recon.state);
-              if (sol.isValid && sol.allMoves.length > 0) {
-                this.loadCustomPhysicalCube(recon.state, sol.allMoves, 'Споделено кубче');
-              } else {
-                this.setCustomCubeState(recon.state, 'Споделено кубче');
-                this.netSyncSubject.next(net);
-              }
-            } else {
-              this.setCustomCubeState(recon.state, 'Споделено кубче');
-              this.netSyncSubject.next(net);
+              const loadedState = this.cubeState();
+              const targetState = recon.state;
+              void this.solveState(targetState).then((sol) => {
+                if (sol.isValid && sol.allMoves.length > 0 && this.cubeState() === loadedState) {
+                  this.loadCustomPhysicalCube(targetState, sol.allMoves, 'Споделено кубче');
+                }
+              });
             }
             return true;
           } else {
@@ -958,17 +969,20 @@ export class CubeStateService {
               this.setCustomNet(net);
               const recon = RubikGroupAlgebra.reconstructFrom2DNet(net);
               if (recon.success && recon.state) {
+                this.setCustomCubeState(recon.state, 'Споделено кубче');
+                this.netSyncSubject.next(net);
                 if (recon.orbitValidation?.isValidOrbit) {
-                  const sol = CubeSolver.solve(recon.state);
-                  if (sol.isValid && sol.allMoves.length > 0) {
-                    this.loadCustomPhysicalCube(recon.state, sol.allMoves, 'Споделено кубче');
-                  } else {
-                    this.setCustomCubeState(recon.state, 'Споделено кубче');
-                    this.netSyncSubject.next(net);
-                  }
-                } else {
-                  this.setCustomCubeState(recon.state, 'Споделено кубче');
-                  this.netSyncSubject.next(net);
+                  const loadedState = this.cubeState();
+                  const targetState = recon.state;
+                  void this.solveState(targetState).then((sol) => {
+                    if (
+                      sol.isValid &&
+                      sol.allMoves.length > 0 &&
+                      this.cubeState() === loadedState
+                    ) {
+                      this.loadCustomPhysicalCube(targetState, sol.allMoves, 'Споделено кубче');
+                    }
+                  });
                 }
                 return true;
               } else {

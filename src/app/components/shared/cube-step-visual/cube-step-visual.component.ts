@@ -74,8 +74,9 @@ const FRONT_FACE_TOKEN_MAP: Record<FaceName, Record<FaceName, FaceName>> = {
 };
 
 function remapFaceGrid(grid: FaceGrid, faceMap: Record<FaceName, FaceName>): FaceGrid {
-  return grid.map((row) =>
-    row.map((cell) => (cell === 'X' ? 'X' : faceMap[cell])) as [CellToken, CellToken, CellToken]
+  return grid.map(
+    (row) =>
+      row.map((cell) => (cell === 'X' ? 'X' : faceMap[cell])) as [CellToken, CellToken, CellToken],
   ) as FaceGrid;
 }
 
@@ -791,7 +792,11 @@ const CASE_SPECS: Record<string, CubeDiagramSpec> = {
       [class.size-lg]="size() === 'lg'"
     >
       @if (label()) {
-        <span class="visual-label" [class.is-goal]="mode() === 'goal'" [class.is-case]="mode() === 'case'">
+        <span
+          class="visual-label"
+          [class.is-goal]="mode() === 'goal'"
+          [class.is-case]="mode() === 'case'"
+        >
           {{ label() }}
         </span>
       }
@@ -855,8 +860,16 @@ const CASE_SPECS: Record<string, CubeDiagramSpec> = {
         }
 
         <!-- Subtle 3D Directional Shading Overlays on F & R -->
-        <polygon [attr.points]="fFaceOverlayPoints" fill="rgba(15, 23, 42, 0.08)" pointer-events="none" />
-        <polygon [attr.points]="rFaceOverlayPoints" fill="rgba(15, 23, 42, 0.18)" pointer-events="none" />
+        <polygon
+          [attr.points]="fFaceOverlayPoints"
+          fill="rgba(15, 23, 42, 0.08)"
+          pointer-events="none"
+        />
+        <polygon
+          [attr.points]="rFaceOverlayPoints"
+          fill="rgba(15, 23, 42, 0.18)"
+          pointer-events="none"
+        />
 
         <!-- Inner Isometric Ridge Lines -->
         <path
@@ -887,7 +900,14 @@ const CASE_SPECS: Record<string, CubeDiagramSpec> = {
         @if (spec().overlayHint === 'solved') {
           <g transform="translate(132, 22)" pointer-events="none">
             <circle cx="0" cy="0" r="10" fill="#10b981" stroke="#0f172a" stroke-width="1.5" />
-            <path d="M-4 0.5 L-1 3.5 L4.5 -3" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <path
+              d="M-4 0.5 L-1 3.5 L4.5 -3"
+              fill="none"
+              stroke="#ffffff"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
           </g>
         } @else if (spec().overlayHint === 'twist-right' || spec().overlayHint === 'twist-front') {
           <g transform="translate(88, 60)" pointer-events="none">
@@ -913,79 +933,201 @@ const CASE_SPECS: Record<string, CubeDiagramSpec> = {
           </g>
         } @else if (spec().overlayHint === 'daisy-l-prime') {
           <g pointer-events="none">
-            <path d="M 45 77 Q 50 53 68 41" fill="none" stroke="#fb923c" stroke-width="2.4" stroke-linecap="round" />
+            <path
+              d="M 45 77 Q 50 53 68 41"
+              fill="none"
+              stroke="#fb923c"
+              stroke-width="2.4"
+              stroke-linecap="round"
+            />
             <polygon points="71,38 63,40 67,46" fill="#fb923c" />
           </g>
         } @else if (spec().overlayHint === 'daisy-r') {
           <g pointer-events="none">
-            <path d="M 80 97 Q 95 79 104 62" fill="none" stroke="#f87171" stroke-width="2.4" stroke-linecap="round" />
+            <path
+              d="M 80 97 Q 95 79 104 62"
+              fill="none"
+              stroke="#f87171"
+              stroke-width="2.4"
+              stroke-linecap="round"
+            />
             <polygon points="105,58 99,63 106,66" fill="#f87171" />
           </g>
         } @else if (spec().overlayHint === 'daisy-fr') {
           <g pointer-events="none">
-            <path d="M 64 76 Q 76 83 78 97" fill="none" stroke="#4ade80" stroke-width="2.2" stroke-linecap="round" />
+            <path
+              d="M 64 76 Q 76 83 78 97"
+              fill="none"
+              stroke="#4ade80"
+              stroke-width="2.2"
+              stroke-linecap="round"
+            />
             <polygon points="79,102 74,95 82,95" fill="#4ade80" />
-            <path d="M 82 99 Q 96 81 104 62" fill="none" stroke="#f87171" stroke-width="2.2" stroke-linecap="round" />
+            <path
+              d="M 82 99 Q 96 81 104 62"
+              fill="none"
+              stroke="#f87171"
+              stroke-width="2.2"
+              stroke-linecap="round"
+            />
             <polygon points="105,58 99,63 106,66" fill="#f87171" />
           </g>
         } @else if (spec().overlayHint === 'daisy-fprime-r') {
           <g pointer-events="none">
-            <path d="M 65 111 Q 75 110 78 104" fill="none" stroke="#4ade80" stroke-width="2.2" stroke-linecap="round" />
+            <path
+              d="M 65 111 Q 75 110 78 104"
+              fill="none"
+              stroke="#4ade80"
+              stroke-width="2.2"
+              stroke-linecap="round"
+            />
             <polygon points="79,100 74,106 82,107" fill="#4ade80" />
-            <path d="M 82 99 Q 96 81 104 62" fill="none" stroke="#f87171" stroke-width="2.2" stroke-linecap="round" />
+            <path
+              d="M 82 99 Q 96 81 104 62"
+              fill="none"
+              stroke="#f87171"
+              stroke-width="2.2"
+              stroke-linecap="round"
+            />
             <polygon points="105,58 99,63 106,66" fill="#f87171" />
           </g>
         } @else if (spec().overlayHint === 'daisy-f2') {
           <g pointer-events="none">
-            <path d="M 62 122 Q 46 92 67 62" fill="none" stroke="#4ade80" stroke-width="2.4" stroke-linecap="round" />
+            <path
+              d="M 62 122 Q 46 92 67 62"
+              fill="none"
+              stroke="#4ade80"
+              stroke-width="2.4"
+              stroke-linecap="round"
+            />
             <polygon points="71,58 63,62 69,67" fill="#4ade80" />
           </g>
         } @else if (spec().overlayHint === 'white-left-trigger') {
           <g pointer-events="none">
-            <polygon points="29,51 35,48 35,66 29,63" fill="#f8fafc" stroke="#090d16" stroke-width="0.9" stroke-linejoin="round" />
-            <path d="M 27 65 Q 25 83 34 99" fill="none" stroke="#fb923c" stroke-width="2.2" stroke-linecap="round" />
+            <polygon
+              points="29,51 35,48 35,66 29,63"
+              fill="#f8fafc"
+              stroke="#090d16"
+              stroke-width="0.9"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M 27 65 Q 25 83 34 99"
+              fill="none"
+              stroke="#fb923c"
+              stroke-width="2.2"
+              stroke-linecap="round"
+            />
             <polygon points="36,104 29,98 37,96" fill="#fb923c" />
           </g>
         } @else if (spec().overlayHint === 'white-right-trigger') {
           <g pointer-events="none">
-            <path d="M 101 82 Q 108 99 101 114" fill="none" stroke="#f87171" stroke-width="2.2" stroke-linecap="round" />
+            <path
+              d="M 101 82 Q 108 99 101 114"
+              fill="none"
+              stroke="#f87171"
+              stroke-width="2.2"
+              stroke-linecap="round"
+            />
             <polygon points="99,119 98,111 105,114" fill="#f87171" />
           </g>
         } @else if (spec().overlayHint === 'white-bottom-eject') {
           <g pointer-events="none">
-            <path d="M 101 118 Q 108 100 101 84" fill="none" stroke="#ef4444" stroke-width="2.4" stroke-linecap="round" />
+            <path
+              d="M 101 118 Q 108 100 101 84"
+              fill="none"
+              stroke="#ef4444"
+              stroke-width="2.4"
+              stroke-linecap="round"
+            />
             <polygon points="99,79 97,87 105,85" fill="#ef4444" />
           </g>
         } @else if (spec().overlayHint === 'edge-left') {
           <g pointer-events="none">
-            <path d="M 62 73 Q 52 70 48 80" fill="none" stroke="#fb923c" stroke-width="2.4" stroke-linecap="round" />
+            <path
+              d="M 62 73 Q 52 70 48 80"
+              fill="none"
+              stroke="#fb923c"
+              stroke-width="2.4"
+              stroke-linecap="round"
+            />
             <polygon points="44,84 45,76 51,81" fill="#fb923c" />
           </g>
         } @else if (spec().overlayHint === 'edge-right') {
           <g pointer-events="none">
-            <path d="M 62 73 Q 75 81 78 96" fill="none" stroke="#f87171" stroke-width="2.4" stroke-linecap="round" />
+            <path
+              d="M 62 73 Q 75 81 78 96"
+              fill="none"
+              stroke="#f87171"
+              stroke-width="2.4"
+              stroke-linecap="round"
+            />
             <polygon points="79,101 74,95 82,95" fill="#f87171" />
           </g>
         } @else if (spec().overlayHint === 'edge-eject') {
           <g pointer-events="none">
-            <path d="M 96 103 Q 106 94 104 79" fill="none" stroke="#ef4444" stroke-width="2.4" stroke-linecap="round" />
+            <path
+              d="M 96 103 Q 106 94 104 79"
+              fill="none"
+              stroke="#ef4444"
+              stroke-width="2.4"
+              stroke-linecap="round"
+            />
             <polygon points="104,74 100,81 108,81" fill="#ef4444" />
           </g>
         } @else if (spec().overlayHint === 'corner-yellow-left') {
           <g pointer-events="none">
-            <polygon points="34,49 23,54 23,67 34,63" fill="#eab308" stroke="#fef08a" stroke-width="1.2" />
-            <path d="M 21 59 L 13 59" fill="none" stroke="#eab308" stroke-width="2" stroke-linecap="round" />
+            <polygon
+              points="34,49 23,54 23,67 34,63"
+              fill="#eab308"
+              stroke="#fef08a"
+              stroke-width="1.2"
+            />
+            <path
+              d="M 21 59 L 13 59"
+              fill="none"
+              stroke="#eab308"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
             <polygon points="10,59 15,56 15,62" fill="#eab308" />
           </g>
         } @else if (spec().overlayHint === 'matching-left-corners') {
           <g pointer-events="none">
-            <polygon points="36,48 26,42 43,32 53,38" [attr.fill]="leftFaceColor()" stroke="#f8fafc" stroke-width="1.1" />
-            <polygon points="71,28 61,22 78,12 88,18" [attr.fill]="leftFaceColor()" stroke="#f8fafc" stroke-width="1.1" />
+            <polygon
+              points="36,48 26,42 43,32 53,38"
+              [attr.fill]="leftFaceColor()"
+              stroke="#f8fafc"
+              stroke-width="1.1"
+            />
+            <polygon
+              points="71,28 61,22 78,12 88,18"
+              [attr.fill]="leftFaceColor()"
+              stroke="#f8fafc"
+              stroke-width="1.1"
+            />
           </g>
         } @else if (spec().overlayHint === 'back-face-solved') {
           <g transform="translate(128, 22)" pointer-events="none">
-            <rect x="-18" y="-9" width="36" height="16" rx="8" fill="#0f172a" stroke="#10b981" stroke-width="1.2" />
-            <text x="0" y="2" text-anchor="middle" fill="#34d399" font-size="6.4" font-weight="800" font-family="system-ui, sans-serif">
+            <rect
+              x="-18"
+              y="-9"
+              width="36"
+              height="16"
+              rx="8"
+              fill="#0f172a"
+              stroke="#10b981"
+              stroke-width="1.2"
+            />
+            <text
+              x="0"
+              y="2"
+              text-anchor="middle"
+              fill="#34d399"
+              font-size="6.4"
+              font-weight="800"
+              font-family="system-ui, sans-serif"
+            >
               BACK ✓
             </text>
           </g>
@@ -1084,7 +1226,9 @@ const CASE_SPECS: Record<string, CubeDiagramSpec> = {
       width: var(--cube-visual-width, auto);
       max-width: 100%;
       box-sizing: border-box;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 4px 12px rgba(0, 0, 0, 0.3);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.04),
+        0 4px 12px rgba(0, 0, 0, 0.3);
     }
 
     .visual-label {
@@ -1152,7 +1296,9 @@ export class CubeStepVisualComponent {
   readonly mode = input<'goal' | 'case'>('goal');
   readonly size = input<'xs' | 'sm' | 'md' | 'lg'>('md');
   readonly frontFace = input<FaceName>('F');
-  readonly leftFaceColor = computed<string>(() => FACE_COLORS[FRONT_FACE_TOKEN_MAP[this.frontFace()]['L']]);
+  readonly leftFaceColor = computed<string>(
+    () => FACE_COLORS[FRONT_FACE_TOKEN_MAP[this.frontFace()]['L']],
+  );
   readonly label = input<string>('');
   readonly showCaption = input<boolean>(true);
 
@@ -1171,8 +1317,18 @@ export class CubeStepVisualComponent {
 
   private pt(leftSteps: number, rightSteps: number, downSteps: number): { x: number; y: number } {
     return {
-      x: +(this.cx + leftSteps * this.eLeft.x + rightSteps * this.eRight.x + downSteps * this.eDown.x).toFixed(2),
-      y: +(this.cy + leftSteps * this.eLeft.y + rightSteps * this.eRight.y + downSteps * this.eDown.y).toFixed(2),
+      x: +(
+        this.cx +
+        leftSteps * this.eLeft.x +
+        rightSteps * this.eRight.x +
+        downSteps * this.eDown.x
+      ).toFixed(2),
+      y: +(
+        this.cy +
+        leftSteps * this.eLeft.y +
+        rightSteps * this.eRight.y +
+        downSteps * this.eDown.y
+      ).toFixed(2),
     };
   }
 
@@ -1222,7 +1378,7 @@ export class CubeStepVisualComponent {
     const baseSpec =
       this.mode() === 'case' && this.caseId() && CASE_SPECS[this.caseId()!]
         ? CASE_SPECS[this.caseId()!]
-        : GOAL_SPECS[this.stepId()] ?? GOAL_SPECS['orient_yellow_corners_solved'];
+        : (GOAL_SPECS[this.stepId()] ?? GOAL_SPECS['orient_yellow_corners_solved']);
 
     const ff = this.frontFace();
     if (
@@ -1254,7 +1410,7 @@ export class CubeStepVisualComponent {
       grid,
       this.pt(3, 3, 0),
       { x: -this.eRight.x, y: -this.eRight.y }, // row: Back -> Front
-      { x: -this.eLeft.x, y: -this.eLeft.y } // col: Left -> Right
+      { x: -this.eLeft.x, y: -this.eLeft.y }, // col: Left -> Right
     );
   });
 
@@ -1264,7 +1420,7 @@ export class CubeStepVisualComponent {
       grid,
       this.pt(3, 0, 0),
       this.eDown, // row: Top -> Bottom
-      { x: -this.eLeft.x, y: -this.eLeft.y } // col: Left -> Right
+      { x: -this.eLeft.x, y: -this.eLeft.y }, // col: Left -> Right
     );
   });
 
@@ -1274,7 +1430,7 @@ export class CubeStepVisualComponent {
       grid,
       this.pt(0, 0, 0),
       this.eDown, // row: Top -> Bottom
-      this.eRight // col: Front -> Back
+      this.eRight, // col: Front -> Back
     );
   });
 
@@ -1298,13 +1454,15 @@ export class CubeStepVisualComponent {
   });
 
   readonly bottomPlateTitle = computed(() =>
-    this.languageService.language() === 'bg' ? 'Дъно (D)' : 'Bottom (D)'
+    this.languageService.language() === 'bg' ? 'Дъно (D)' : 'Bottom (D)',
   );
 
   readonly viewCaption = computed(() => {
     const isBg = this.languageService.language() === 'bg';
     if (this.spec().d) {
-      return isBg ? 'U отгоре · F отпред · R вдясно + Основа D' : 'U top · F front · R right + Bottom D';
+      return isBg
+        ? 'U отгоре · F отпред · R вдясно + Основа D'
+        : 'U top · F front · R right + Bottom D';
     }
     return isBg ? 'U отгоре · F отпред · R вдясно' : 'U top · F front · R right';
   });
@@ -1313,7 +1471,7 @@ export class CubeStepVisualComponent {
     grid: FaceGrid,
     origin: { x: number; y: number },
     vRow: { x: number; y: number },
-    vCol: { x: number; y: number }
+    vCol: { x: number; y: number },
   ): SvgPoly[] {
     const pad = 0.085;
     const polys: SvgPoly[] = [];

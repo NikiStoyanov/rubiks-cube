@@ -1,4 +1,12 @@
-import { Component, ChangeDetectionStrategy, inject, input, output, computed, model } from '@angular/core';
+import {
+  Component,
+  ChangeDetectionStrategy,
+  inject,
+  input,
+  output,
+  computed,
+  model,
+} from '@angular/core';
 import { MathViewComponent } from '../../shared/math-view/math-view.component';
 import { MoveAnalysis, DisjointCycle, CycleFilter, CycleAnalysisScope } from '../../../types/cube';
 import { LanguageService } from '../../../services/language.service';

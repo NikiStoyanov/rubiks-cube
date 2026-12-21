@@ -4,13 +4,19 @@
     <div>
       <div class="mc-title-row">
         <!-- ShieldCheck Icon -->
-        <svg class="icon-lg stab-icon-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg
+          class="icon-lg stab-icon-emerald"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
           <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
           <path d="m9 12 2 2 4-4" />
         </svg>
-        <h3 class="mc-title">
-          {{ t().stabilizerTitle }}: Stab_G({{ pieceName() }})
-        </h3>
+        <h3 class="mc-title">{{ t().stabilizerTitle }}: Stab_G({{ pieceName() }})</h3>
       </div>
       <p class="mc-subtitle">
         {{ t().stabilizerSubtitle }}
@@ -18,7 +24,15 @@
     </div>
     <div class="stab-badge">
       <!-- Lock Icon -->
-      <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <svg
+        class="icon-sm"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
         <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
         <path d="M7 11V7a5 5 0 0 1 10 0v4" />
       </svg>
@@ -45,8 +59,8 @@
             item.fixesOrientation
               ? item.move + ' fixes ' + pieceName()
               : item.fixesPos
-              ? item.move + ' twists ' + pieceName()
-              : item.move + ' moves ' + pieceName()
+                ? item.move + ' twists ' + pieceName()
+                : item.move + ' moves ' + pieceName()
           "
           class="gen-btn"
           [class.is-fixed]="item.fixesOrientation"
@@ -56,13 +70,30 @@
           <span class="gen-move">{{ item.move }}</span>
           @if (item.fixesOrientation) {
             <!-- Check Icon -->
-            <svg class="icon-sm stab-icon-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg
+              class="icon-sm stab-icon-emerald"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
               <polyline points="20 6 9 17 4 12" />
             </svg>
           } @else {
             <!-- X Icon -->
-            <svg class="icon-xs stab-icon-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M18 6 6 18" /><path d="m6 6 12 12" />
+            <svg
+              class="icon-xs stab-icon-muted"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
             </svg>
           }
         </button>
@@ -75,43 +106,62 @@
     <div class="stab-card">
       <div class="stab-card-title">
         <!-- Calculator Icon -->
-        <svg class="icon-md stab-icon-indigo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg
+          class="icon-md stab-icon-indigo"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
           <rect width="16" height="20" x="4" y="2" rx="2" />
           <line x1="8" x2="16" y1="6" y2="6" />
           <line x1="16" x2="16" y1="14" y2="18" />
-          <path d="M16 10h.01" /><path d="M12 10h.01" /><path d="M8 10h.01" />
-          <path d="M12 14h.01" /><path d="M8 14h.01" />
-          <path d="M12 18h.01" /><path d="M8 18h.01" />
+          <path d="M16 10h.01" />
+          <path d="M12 10h.01" />
+          <path d="M8 10h.01" />
+          <path d="M12 14h.01" />
+          <path d="M8 14h.01" />
+          <path d="M12 18h.01" />
+          <path d="M8 18h.01" />
         </svg>
         <span>{{ t().posStabilizerIndex }}</span>
       </div>
       <div class="stab-formula-box">
-        <app-math-view
-          [math]="posStabilizerFormula()"
-          [block]="true"
-        />
+        <app-math-view [math]="posStabilizerFormula()" [block]="true" />
       </div>
       <p class="stab-card-desc">
         <span class="stab-index-num">
-          {{ selectedPieceType() === 'corner' ? '5,406,500,409,311,232,000' : '3,604,333,606,207,488,000' }}
-        </span> {{ t().posStabDesc }}
+          {{
+            selectedPieceType() === 'corner'
+              ? '5,406,500,409,311,232,000'
+              : '3,604,333,606,207,488,000'
+          }}
+        </span>
+        {{ t().posStabDesc }}
       </p>
     </div>
 
     <div class="stab-card">
       <div class="stab-card-title">
         <!-- Lock Icon -->
-        <svg class="icon-md stab-icon-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg
+          class="icon-md stab-icon-emerald"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
           <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
           <path d="M7 11V7a5 5 0 0 1 10 0v4" />
         </svg>
         <span>{{ t().orientedStabTitle }}</span>
       </div>
       <div class="stab-formula-box">
-        <app-math-view
-          [math]="orientedStabilizerFormula()"
-          [block]="true"
-        />
+        <app-math-view [math]="orientedStabilizerFormula()" [block]="true" />
       </div>
       <p class="stab-card-desc">
         {{ t().orientedStabDesc }}

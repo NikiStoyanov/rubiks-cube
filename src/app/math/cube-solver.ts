@@ -38,17 +38,27 @@ interface FastCube {
 }
 
 const MOVE_NAMES: readonly StandardMove[] = [
-  'U', 'U2', "U'",
-  'D', 'D2', "D'",
-  'F', 'F2', "F'",
-  'B', 'B2', "B'",
-  'L', 'L2', "L'",
-  'R', 'R2', "R'",
+  'U',
+  'U2',
+  "U'",
+  'D',
+  'D2',
+  "D'",
+  'F',
+  'F2',
+  "F'",
+  'B',
+  'B2',
+  "B'",
+  'L',
+  'L2',
+  "L'",
+  'R',
+  'R2',
+  "R'",
 ];
 
-const MOVE_INDEX_BY_NAME = new Map<string, number>(
-  MOVE_NAMES.map((name, idx) => [name, idx])
-);
+const MOVE_INDEX_BY_NAME = new Map<string, number>(MOVE_NAMES.map((name, idx) => [name, idx]));
 
 const BASE_CYCLE_SPEC: readonly {
   readonly c: readonly [number, number, number, number];
@@ -145,21 +155,21 @@ const STAGE4_INSERT_TABLE: readonly (readonly { targetU: number; algo: readonly 
   // eId 4 (FL)
   [
     { targetU: 3, algo: STAGE4_RIGHT_ALGOS[3] }, // eo=0 -> align UL(3), Front=L(3), Move Right
-    { targetU: 0, algo: STAGE4_LEFT_ALGOS[0] },  // eo=1 -> align UF(0), Front=F(0), Move Left
+    { targetU: 0, algo: STAGE4_LEFT_ALGOS[0] }, // eo=1 -> align UF(0), Front=F(0), Move Left
   ],
   // eId 5 (FR)
   [
-    { targetU: 1, algo: STAGE4_LEFT_ALGOS[1] },  // eo=0 -> align UR(1), Front=R(1), Move Left
+    { targetU: 1, algo: STAGE4_LEFT_ALGOS[1] }, // eo=0 -> align UR(1), Front=R(1), Move Left
     { targetU: 0, algo: STAGE4_RIGHT_ALGOS[0] }, // eo=1 -> align UF(0), Front=F(0), Move Right
   ],
   // eId 6 (BR)
   [
     { targetU: 1, algo: STAGE4_RIGHT_ALGOS[1] }, // eo=0 -> align UR(1), Front=R(1), Move Right
-    { targetU: 2, algo: STAGE4_LEFT_ALGOS[2] },  // eo=1 -> align UB(2), Front=B(2), Move Left
+    { targetU: 2, algo: STAGE4_LEFT_ALGOS[2] }, // eo=1 -> align UB(2), Front=B(2), Move Left
   ],
   // eId 7 (BL)
   [
-    { targetU: 3, algo: STAGE4_LEFT_ALGOS[3] },  // eo=0 -> align UL(3), Front=L(3), Move Left
+    { targetU: 3, algo: STAGE4_LEFT_ALGOS[3] }, // eo=0 -> align UL(3), Front=L(3), Move Left
     { targetU: 2, algo: STAGE4_RIGHT_ALGOS[2] }, // eo=1 -> align UB(2), Front=B(2), Move Right
   ],
 ];
@@ -173,7 +183,7 @@ const DAISY_Q_MOVE = new Int8Array(DAISY_BUF_CAP);
 const STAGE5_YELLOW_CROSS_ALGO = compileAlgo("F R U R' U' F'");
 const STAGE6_SUNE_ALGO = compileAlgo("R U R' U R U2 R'");
 const STAGE7_CORNER_ALGOS = [0, 1, 2, 3].map((ff) =>
-  compileAlgo("L' U R U' L U R' R U R' U R U2 R'", ff)
+  compileAlgo("L' U R U' L U R' R U R' U R U2 R'", ff),
 );
 const STAGE7_LEFT_PAIRS: readonly (readonly [number, number, number])[] = [
   [0, 3, 0], // Left pair [UFL=0, UBL=3] -> Front = F (0)
@@ -181,9 +191,7 @@ const STAGE7_LEFT_PAIRS: readonly (readonly [number, number, number])[] = [
   [1, 2, 2], // Left pair [UFR=1, UBR=2] -> Front = B (2)
   [2, 3, 3], // Left pair [UBR=2, UBL=3] -> Front = L (3)
 ];
-const STAGE8_EDGE_CYCLE_ALGOS = [0, 1, 2, 3].map((ff) =>
-  compileAlgo("F2 U L R' F2 L' R U F2", ff)
-);
+const STAGE8_EDGE_CYCLE_ALGOS = [0, 1, 2, 3].map((ff) => compileAlgo("F2 U L R' F2 L' R U F2", ff));
 // Map solved U edge index [0=UF, 1=UR, 2=UB, 3=UL] -> frontIdx holding that solved face at Back
 const STAGE8_BACK_TO_FRONT: readonly number[] = [2, 3, 0, 1];
 
@@ -274,22 +282,17 @@ export class CubeSolver {
       }
     }
 
-    let mask =
-      (1 << posOri[0]) |
-      (1 << posOri[1]) |
-      (1 << posOri[2]) |
-      (1 << posOri[3]);
+    let mask = (1 << posOri[0]) | (1 << posOri[1]) | (1 << posOri[2]) | (1 << posOri[3]);
 
     const rawMoves: number[] = [];
 
     while (countPetals(mask) < 4) {
       const targetPetals = countPetals(mask) + 1;
       const visited = new Set<number>([mask]);
-      let qLen = 0;
       DAISY_Q_MASK[0] = mask;
       DAISY_Q_PARENT[0] = -1;
       DAISY_Q_MOVE[0] = -1;
-      qLen = 1;
+      let qLen = 1;
       let head = 0;
       let foundIdx = -1;
 
@@ -659,12 +662,7 @@ export class CubeSolver {
           for (let u2 = 0; u2 < 4; u2++) {
             const check = FastCubeEngine.clone(after);
             if (u2 > 0) FastCubeEngine.applyMove(check, u2 - 1);
-            if (
-              check.cp[0] === 0 &&
-              check.cp[1] === 1 &&
-              check.cp[2] === 2 &&
-              check.cp[3] === 3
-            ) {
+            if (check.cp[0] === 0 && check.cp[1] === 1 && check.cp[2] === 2 && check.cp[3] === 3) {
               if (u > 0) {
                 rawMoves.push(u - 1);
                 FastCubeEngine.applyMove(cube, u - 1);
@@ -696,8 +694,10 @@ export class CubeSolver {
       stageId: 'position_yellow_corners',
       nameBg: 'Позициониране на жълтите ъгли',
       nameEn: 'Position Yellow Corners',
-      goalBg: "Съвпаднете жълтите ъгли със съседните стени чрез L' U R U' L U R' + R U R' U R U2 R'.",
-      goalEn: "Match all yellow corners to their side faces using L' U R U' L U R' + R U R' U R U2 R'.",
+      goalBg:
+        "Съвпаднете жълтите ъгли със съседните стени чрез L' U R U' L U R' + R U R' U R U2 R'.",
+      goalEn:
+        "Match all yellow corners to their side faces using L' U R U' L U R' + R U R' U R U2 R'.",
       moves,
       algoString: moves.join(' '),
       stateAfter: FastCubeEngine.toCubeState(cube),

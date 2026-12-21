@@ -1,18 +1,24 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { 
-  CubeState, 
-  CornerPiece, 
-  EdgePiece, 
-  FaceName, 
-  PieceCoord, 
+import {
+  CubeState,
+  CornerPiece,
+  EdgePiece,
+  FaceName,
+  PieceCoord,
   DisjointCycle,
   Facelet2D,
   Net2DFaces,
   PieceType,
-  StandardMove
+  StandardMove,
 } from '../types/cube';
-import { FACE_COLORS, INITIAL_CORNERS, INITIAL_EDGES, INITIAL_CENTERS, RubikGroupAlgebra } from '../math/group-algebra';
+import {
+  FACE_COLORS,
+  INITIAL_CORNERS,
+  INITIAL_EDGES,
+  INITIAL_CENTERS,
+  RubikGroupAlgebra,
+} from '../math/group-algebra';
 
 export interface HighlightConfig {
   selectedPieceType?: 'corner' | 'edge' | 'all';
@@ -132,7 +138,9 @@ export class RubiksCube3D {
       this.resizeObserver.observe(this.container);
     }
     this.renderer.domElement.style.touchAction = 'none';
-    this.renderer.domElement.addEventListener('pointerdown', this.handlePointerDown, { capture: true });
+    this.renderer.domElement.addEventListener('pointerdown', this.handlePointerDown, {
+      capture: true,
+    });
     window.addEventListener('pointermove', this.handlePointerMove, { capture: true });
     window.addEventListener('pointerup', this.handlePointerUp, { capture: true });
     window.addEventListener('pointercancel', this.handlePointerCancel, { capture: true });
@@ -190,7 +198,9 @@ export class RubiksCube3D {
           cubieGroup.add(bodyMesh);
 
           // Glowing wireframe outline for highlighting
-          const edgesGeom = new THREE.EdgesGeometry(new THREE.BoxGeometry(size * 1.05, size * 1.05, size * 1.05));
+          const edgesGeom = new THREE.EdgesGeometry(
+            new THREE.BoxGeometry(size * 1.05, size * 1.05, size * 1.05),
+          );
           const lineMaterial = new THREE.LineBasicMaterial({
             color: 0x38bdf8,
             linewidth: 3,
@@ -226,17 +236,17 @@ export class RubiksCube3D {
           let pieceId = 0;
           if (isCorner) {
             const found = INITIAL_CORNERS.find(
-              (c) => c.homePos.x === x && c.homePos.y === y && c.homePos.z === z
+              (c) => c.homePos.x === x && c.homePos.y === y && c.homePos.z === z,
             );
             if (found) pieceId = found.id;
           } else if (isEdge) {
             const found = INITIAL_EDGES.find(
-              (e) => e.homePos.x === x && e.homePos.y === y && e.homePos.z === z
+              (e) => e.homePos.x === x && e.homePos.y === y && e.homePos.z === z,
             );
             if (found) pieceId = found.id;
           } else {
             const found = INITIAL_CENTERS.find(
-              (c) => c.homePos.x === x && c.homePos.y === y && c.homePos.z === z
+              (c) => c.homePos.x === x && c.homePos.y === y && c.homePos.z === z,
             );
             if (found) pieceId = found.id;
           }
@@ -264,7 +274,10 @@ export class RubiksCube3D {
     }
   }
 
-  private createFaceMaterial(color: string | number, isSticker: boolean): THREE.MeshStandardMaterial {
+  private createFaceMaterial(
+    color: string | number,
+    isSticker: boolean,
+  ): THREE.MeshStandardMaterial {
     const mat = new THREE.MeshStandardMaterial({
       color: new THREE.Color(color),
       roughness: isSticker ? 0.25 : 0.85,
@@ -288,7 +301,7 @@ export class RubiksCube3D {
       c.mesh.position.set(
         c.currentCoord.x * spacing,
         c.currentCoord.y * spacing,
-        c.currentCoord.z * spacing
+        c.currentCoord.z * spacing,
       );
     }
   }
@@ -323,25 +336,33 @@ export class RubiksCube3D {
     for (const c of this.cubieMeshes) {
       if (c.pieceType === 'corner') {
         const posIdx = INITIAL_CORNERS.findIndex(
-          (ic) => ic.homePos.x === c.currentCoord.x &&
-                  ic.homePos.y === c.currentCoord.y &&
-                  ic.homePos.z === c.currentCoord.z
+          (ic) =>
+            ic.homePos.x === c.currentCoord.x &&
+            ic.homePos.y === c.currentCoord.y &&
+            ic.homePos.z === c.currentCoord.z,
         );
 
         // Compute orientation twist (0, 1, 2)
         const vPrimary = new THREE.Vector3(0, c.defaultCoord.y, 0);
         const vCur = vPrimary.clone().applyQuaternion(c.mesh.quaternion);
-        let orientation = 0;
+        let orientation: number;
 
         if (Math.round(vCur.y) === c.currentCoord.y) {
           orientation = 0;
         } else {
           // Check 120 vs 240 degree twist around current diagonal axis
-          const diag = new THREE.Vector3(c.currentCoord.x, c.currentCoord.y, c.currentCoord.z).normalize();
+          const diag = new THREE.Vector3(
+            c.currentCoord.x,
+            c.currentCoord.y,
+            c.currentCoord.z,
+          ).normalize();
           const q120 = new THREE.Quaternion().setFromAxisAngle(diag, (2 * Math.PI) / 3);
           const v120 = new THREE.Vector3(0, c.currentCoord.y, 0).applyQuaternion(q120);
 
-          if (Math.round(vCur.x) === Math.round(v120.x) && Math.round(vCur.z) === Math.round(v120.z)) {
+          if (
+            Math.round(vCur.x) === Math.round(v120.x) &&
+            Math.round(vCur.z) === Math.round(v120.z)
+          ) {
             orientation = 1;
           } else {
             orientation = 2;
@@ -358,9 +379,10 @@ export class RubiksCube3D {
         });
       } else if (c.pieceType === 'edge') {
         const posIdx = INITIAL_EDGES.findIndex(
-          (ie) => ie.homePos.x === c.currentCoord.x &&
-                  ie.homePos.y === c.currentCoord.y &&
-                  ie.homePos.z === c.currentCoord.z
+          (ie) =>
+            ie.homePos.x === c.currentCoord.x &&
+            ie.homePos.y === c.currentCoord.y &&
+            ie.homePos.z === c.currentCoord.z,
         );
 
         // Compute edge orientation flip (0 or 1)
@@ -371,12 +393,13 @@ export class RubiksCube3D {
         const vCur = vPrimary.clone().applyQuaternion(c.mesh.quaternion);
 
         const curIsUD = c.currentCoord.y !== 0;
-        let orientation = 0;
-        if (curIsUD) {
-          orientation = Math.abs(Math.round(vCur.y)) === 1 ? 0 : 1;
-        } else {
-          orientation = Math.abs(Math.round(vCur.z)) === 1 ? 0 : 1;
-        }
+        const orientation = curIsUD
+          ? Math.abs(Math.round(vCur.y)) === 1
+            ? 0
+            : 1
+          : Math.abs(Math.round(vCur.z)) === 1
+            ? 0
+            : 1;
 
         edges.push({
           id: c.pieceId,
@@ -522,7 +545,11 @@ export class RubiksCube3D {
   public twistCornerMesh(pieceId: number, twistDelta: number): void {
     const c = this.cubieMeshes.find((m) => m.pieceType === 'corner' && m.pieceId === pieceId);
     if (!c) return;
-    const axis = new THREE.Vector3(c.currentCoord.x, c.currentCoord.y, c.currentCoord.z).normalize();
+    const axis = new THREE.Vector3(
+      c.currentCoord.x,
+      c.currentCoord.y,
+      c.currentCoord.z,
+    ).normalize();
     const q = new THREE.Quaternion().setFromAxisAngle(axis, twistDelta * ((2 * Math.PI) / 3));
     c.mesh.quaternion.premultiply(q);
     c.mesh.updateMatrixWorld(true);
@@ -673,11 +700,11 @@ export class RubiksCube3D {
     ];
 
     const materialNormals = [
-      new THREE.Vector3(1, 0, 0),  // 0: +X (R)
+      new THREE.Vector3(1, 0, 0), // 0: +X (R)
       new THREE.Vector3(-1, 0, 0), // 1: -X (L)
-      new THREE.Vector3(0, 1, 0),  // 2: +Y (U)
+      new THREE.Vector3(0, 1, 0), // 2: +Y (U)
       new THREE.Vector3(0, -1, 0), // 3: -Y (D)
-      new THREE.Vector3(0, 0, 1),  // 4: +Z (F)
+      new THREE.Vector3(0, 0, 1), // 4: +Z (F)
       new THREE.Vector3(0, 0, -1), // 5: -Z (B)
     ];
 
@@ -700,7 +727,7 @@ export class RubiksCube3D {
             (m) =>
               m.currentCoord.x === target.x &&
               m.currentCoord.y === target.y &&
-              m.currentCoord.z === target.z
+              m.currentCoord.z === target.z,
           );
 
           let color = FACE_COLORS[config.face];
@@ -985,10 +1012,7 @@ export class RubiksCube3D {
     }
   }
 
-  private drawCycleArrows(
-    cycles: DisjointCycle[],
-    explodeFactor = this.explodeFactor
-  ): void {
+  private drawCycleArrows(cycles: DisjointCycle[], explodeFactor = this.explodeFactor): void {
     this.clearCycleArrows();
 
     const spacing = 1.0 + explodeFactor * 0.7;
@@ -1039,7 +1063,7 @@ export class RubiksCube3D {
             primaryColor,
             emissiveColor,
             len === 2,
-            swapTier
+            swapTier,
           );
         }
       }
@@ -1048,7 +1072,7 @@ export class RubiksCube3D {
 
   private getSlotAnchorByName(
     name: string,
-    spacing = 1.0 + this.explodeFactor * 0.7
+    spacing = 1.0 + this.explodeFactor * 0.7,
   ): { pos: THREE.Vector3; kind: 'corner' | 'edge' } | null {
     const cornerInit = INITIAL_CORNERS.find((c) => c.name === name);
     if (cornerInit) {
@@ -1058,7 +1082,7 @@ export class RubiksCube3D {
         pos: new THREE.Vector3(
           cornerInit.homePos.x * offset,
           cornerInit.homePos.y * offset,
-          cornerInit.homePos.z * offset
+          cornerInit.homePos.z * offset,
         ),
       };
     }
@@ -1071,7 +1095,7 @@ export class RubiksCube3D {
         pos: new THREE.Vector3(
           edgeInit.homePos.x * offset,
           edgeInit.homePos.y * offset,
-          edgeInit.homePos.z * offset
+          edgeInit.homePos.z * offset,
         ),
       };
     }
@@ -1085,7 +1109,7 @@ export class RubiksCube3D {
     colorHex: number,
     emissiveHex: number,
     isBidirectional: boolean,
-    swapTier = 0
+    swapTier = 0,
   ): void {
     const chord = new THREE.Vector3().subVectors(to, from);
     const chordLen = chord.length();
@@ -1224,7 +1248,7 @@ export class RubiksCube3D {
 
     const mouse = new THREE.Vector2(
       ((clientX - rect.left) / rect.width) * 2 - 1,
-      -((clientY - rect.top) / rect.height) * 2 + 1
+      -((clientY - rect.top) / rect.height) * 2 + 1,
     );
 
     const raycaster = new THREE.Raycaster();
@@ -1394,7 +1418,7 @@ export class RubiksCube3D {
         this.pointerDownPos.x,
         this.pointerDownPos.y,
         event.clientX,
-        event.clientY
+        event.clientY,
       );
 
       if (move) {
@@ -1474,7 +1498,7 @@ export class RubiksCube3D {
     startX: number,
     startY: number,
     endX: number,
-    endY: number
+    endY: number,
   ): StandardMove | null {
     const cubieGroup = target.bodyMesh.parent;
     if (!cubieGroup) return null;
@@ -1532,10 +1556,7 @@ export class RubiksCube3D {
 
     const p0 = target.hitPoint ? target.hitPoint.clone() : new THREE.Vector3(x, y, z);
     const ndc0 = p0.clone().project(this.camera);
-    const s0 = new THREE.Vector2(
-      (ndc0.x * 0.5 + 0.5) * width,
-      (-(ndc0.y * 0.5) + 0.5) * height
-    );
+    const s0 = new THREE.Vector2((ndc0.x * 0.5 + 0.5) * width, (-(ndc0.y * 0.5) + 0.5) * height);
 
     let bestMove: StandardMove | null = null;
     let bestDot = -Infinity;
@@ -1548,10 +1569,7 @@ export class RubiksCube3D {
       const p1 = p0.clone().applyQuaternion(q);
 
       const ndc1 = p1.clone().project(this.camera);
-      const s1 = new THREE.Vector2(
-        (ndc1.x * 0.5 + 0.5) * width,
-        (-(ndc1.y * 0.5) + 0.5) * height
-      );
+      const s1 = new THREE.Vector2((ndc1.x * 0.5 + 0.5) * width, (-(ndc1.y * 0.5) + 0.5) * height);
 
       const moveScreenDir = new THREE.Vector2().subVectors(s1, s0);
       const len = moveScreenDir.length();
@@ -1649,7 +1667,9 @@ export class RubiksCube3D {
       this.resizeObserver = null;
     }
     window.removeEventListener('resize', this.handleResize);
-    this.renderer.domElement.removeEventListener('pointerdown', this.handlePointerDown, { capture: true });
+    this.renderer.domElement.removeEventListener('pointerdown', this.handlePointerDown, {
+      capture: true,
+    });
     window.removeEventListener('pointermove', this.handlePointerMove, { capture: true });
     window.removeEventListener('pointerup', this.handlePointerUp, { capture: true });
     window.removeEventListener('pointercancel', this.handlePointerCancel, { capture: true });

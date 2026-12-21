@@ -119,7 +119,7 @@ export class Cube2DComponent implements AfterViewInit, OnDestroy {
           row: r,
           col: c,
           color: this.getFaceColor(f),
-          pieceType: r === 1 && c === 1 ? 'center' : (r === 1 || c === 1 ? 'edge' : 'corner'),
+          pieceType: r === 1 && c === 1 ? 'center' : r === 1 || c === 1 ? 'edge' : 'corner',
           pieceId: 0,
         });
       }
@@ -131,13 +131,20 @@ export class Cube2DComponent implements AfterViewInit, OnDestroy {
   getFaceLabel(face: string): string {
     const isBg = this.language() === 'bg';
     switch (face) {
-      case 'U': return isBg ? 'Горе' : 'Up';
-      case 'D': return isBg ? 'Долу' : 'Down';
-      case 'F': return isBg ? 'Предна' : 'Front';
-      case 'B': return isBg ? 'Задна' : 'Back';
-      case 'L': return isBg ? 'Лява' : 'Left';
-      case 'R': return isBg ? 'Дясна' : 'Right';
-      default: return face;
+      case 'U':
+        return isBg ? 'Горе' : 'Up';
+      case 'D':
+        return isBg ? 'Долу' : 'Down';
+      case 'F':
+        return isBg ? 'Предна' : 'Front';
+      case 'B':
+        return isBg ? 'Задна' : 'Back';
+      case 'L':
+        return isBg ? 'Лява' : 'Left';
+      case 'R':
+        return isBg ? 'Дясна' : 'Right';
+      default:
+        return face;
     }
   }
 
@@ -153,7 +160,9 @@ export class Cube2DComponent implements AfterViewInit, OnDestroy {
 
   isStickerSelected(sticker: Facelet2D): boolean {
     if (!this.showHighlights() || sticker.pieceType === 'center') return false;
-    return sticker.pieceType === this.selectedPieceType() && sticker.pieceId === this.selectedPieceId();
+    return (
+      sticker.pieceType === this.selectedPieceType() && sticker.pieceId === this.selectedPieceId()
+    );
   }
 
   isStickerInOrbit(sticker: Facelet2D): boolean {
@@ -179,9 +188,8 @@ export class Cube2DComponent implements AfterViewInit, OnDestroy {
     if (sticker.pieceType === 'center') {
       return `${isBg ? 'Център' : 'Center'} ${sticker.face}`;
     }
-    const typeLabel = sticker.pieceType === 'corner'
-      ? (isBg ? 'Връх' : 'Corner')
-      : (isBg ? 'Ръб' : 'Edge');
+    const typeLabel =
+      sticker.pieceType === 'corner' ? (isBg ? 'Връх' : 'Corner') : isBg ? 'Ръб' : 'Edge';
     return `${typeLabel} #${sticker.pieceId} (${sticker.name || ''})`;
   }
 

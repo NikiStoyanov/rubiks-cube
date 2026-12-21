@@ -4,7 +4,15 @@
     <div>
       <div class="mc-title-row">
         <!-- GitCommit Icon -->
-        <svg class="icon-lg cycle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg
+          class="icon-lg cycle-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
           <circle cx="12" cy="12" r="3" />
           <line x1="3" x2="9" y1="12" y2="12" />
           <line x1="15" x2="21" y1="12" y2="12" />
@@ -33,7 +41,15 @@
       >
         <span class="vectors-dot" [class.is-on]="showCycleArrows()"></span>
         <!-- Eye / Vector Icon -->
-        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg
+          class="icon-sm"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
           <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
           <circle cx="12" cy="12" r="3" />
         </svg>
@@ -155,14 +171,35 @@
                     @for (el of cycle.elements; track $index; let last = $last) {
                       <span class="cycle-node-pill cycle-node-pill--amber">{{ el }}</span>
                       @if (!last) {
-                        <svg class="cycle-flow-arrow cycle-flow-arrow--amber" viewBox="0 0 20 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <svg
+                          class="cycle-flow-arrow cycle-flow-arrow--amber"
+                          viewBox="0 0 20 12"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        >
                           <path d="M1 6h16" />
                           <path d="m13 2 4 4-4 4" />
                         </svg>
                       }
                     }
-                    <span class="cycle-loop-return cycle-loop-return--amber" [attr.title]="cycle.elements[cycle.elements.length - 1] + ' → ' + cycle.elements[0]">
-                      <svg class="cycle-loop-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <span
+                      class="cycle-loop-return cycle-loop-return--amber"
+                      [attr.title]="
+                        cycle.elements[cycle.elements.length - 1] + ' → ' + cycle.elements[0]
+                      "
+                    >
+                      <svg
+                        class="cycle-loop-icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
                         <polyline points="9 14 4 9 9 4" />
                         <path d="M20 20v-7a4 4 0 0 0-4-4H4" />
                       </svg>
@@ -210,14 +247,35 @@
                     @for (el of cycle.elements; track $index; let last = $last) {
                       <span class="cycle-node-pill cycle-node-pill--cyan">{{ el }}</span>
                       @if (!last) {
-                        <svg class="cycle-flow-arrow cycle-flow-arrow--cyan" viewBox="0 0 20 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <svg
+                          class="cycle-flow-arrow cycle-flow-arrow--cyan"
+                          viewBox="0 0 20 12"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        >
                           <path d="M1 6h16" />
                           <path d="m13 2 4 4-4 4" />
                         </svg>
                       }
                     }
-                    <span class="cycle-loop-return cycle-loop-return--cyan" [attr.title]="cycle.elements[cycle.elements.length - 1] + ' → ' + cycle.elements[0]">
-                      <svg class="cycle-loop-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <span
+                      class="cycle-loop-return cycle-loop-return--cyan"
+                      [attr.title]="
+                        cycle.elements[cycle.elements.length - 1] + ' → ' + cycle.elements[0]
+                      "
+                    >
+                      <svg
+                        class="cycle-loop-icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
                         <polyline points="9 14 4 9 9 4" />
                         <path d="M20 20v-7a4 4 0 0 0-4-4H4" />
                       </svg>
@@ -245,16 +303,40 @@
 
     <!-- Parity & Order Metrics Strip -->
     <div class="cycle-stats-grid">
-      <div class="cycle-stat-card" [class.is-even]="isEvenParity()" [class.is-odd]="!isEvenParity()">
+      <div
+        class="cycle-stat-card"
+        [class.is-even]="isEvenParity()"
+        [class.is-odd]="!isEvenParity()"
+      >
         <div class="cycle-stat-label">{{ t().parityLabel }}</div>
-        <div class="cycle-stat-val" [class.cycle-stat-val--even]="isEvenParity()" [class.cycle-stat-val--odd]="!isEvenParity()">
+        <div
+          class="cycle-stat-val"
+          [class.cycle-stat-val--even]="isEvenParity()"
+          [class.cycle-stat-val--odd]="!isEvenParity()"
+        >
           @if (isEvenParity()) {
-            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg
+              class="icon-sm"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
               <circle cx="12" cy="12" r="10" />
               <path d="m9 12 2 2 4-4" />
             </svg>
           } @else {
-            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg
+              class="icon-sm"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
               <circle cx="12" cy="12" r="10" />
               <line x1="12" x2="12" y1="8" y2="12" />
               <line x1="12" x2="12.01" y1="16" y2="16" />
@@ -267,7 +349,15 @@
       <div class="cycle-stat-card cycle-stat-card--indigo">
         <div class="cycle-stat-label">{{ t().elementOrderLabel }}</div>
         <div class="cycle-stat-val cycle-stat-val--order">
-          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg
+            class="icon-sm"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
             <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
             <path d="M21 3v5h-5" />
           </svg>
@@ -295,7 +385,15 @@
     <!-- Empty State before any cube move -->
     <div class="cycle-empty-card">
       <div class="cycle-empty-icon">
-        <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg
+          class="icon-lg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
           <circle cx="12" cy="12" r="3" />
           <line x1="3" x2="9" y1="12" y2="12" />
           <line x1="15" x2="21" y1="12" y2="12" />

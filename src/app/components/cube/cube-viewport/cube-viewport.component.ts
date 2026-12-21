@@ -12,7 +12,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { RubiksCube3D } from '../../../3d/CubeRenderer';
+import { type RubiksCube3D } from '../../../3d/CubeRenderer';
 import { FaceName, PieceType, StandardMove, ViewMode, WorkspacePanel } from '../../../types/cube';
 import { FACE_COLORS, FACE_NAMES, RubikGroupAlgebra } from '../../../math/group-algebra';
 import { CubeStateService } from '../../../services/cube-state.service';
@@ -41,6 +41,8 @@ export class CubeViewportComponent implements AfterViewInit {
 
   readonly cubeContainerRef = viewChild<ElementRef<HTMLDivElement>>('cubeContainer');
   readonly cubeRenderer = signal<RubiksCube3D | null>(null);
+  private isRendererLoading = false;
+  private isDestroyed = false;
 
   readonly t = this.languageService.t;
   readonly activePage = this.cubeStateService.activePage;
@@ -67,6 +69,7 @@ export class CubeViewportComponent implements AfterViewInit {
 
   constructor() {
     this.destroyRef.onDestroy(() => {
+      this.isDestroyed = true;
       const renderer = this.cubeRenderer();
       if (renderer) {
         renderer.destroy();
@@ -86,6 +89,7 @@ export class CubeViewportComponent implements AfterViewInit {
       }
 
       const page = this.activePage();
+      const mode = this.viewMode();
       this.selectedPieceType();
       this.selectedPieceId();
       this.activeSubgroupId();
@@ -97,7 +101,9 @@ export class CubeViewportComponent implements AfterViewInit {
       this.activeCycleAnalysis();
       this.explodeFactor();
 
-      if (renderer && page !== 'home' && typeof requestAnimationFrame !== 'undefined') {
+      if (!renderer && page !== 'home' && mode === '3d') {
+        void this.ensureRendererInitialized();
+      } else if (renderer && page !== 'home' && typeof requestAnimationFrame !== 'undefined') {
         requestAnimationFrame(() => renderer.handleResize());
       }
       this.updateHighlights();
@@ -115,25 +121,21 @@ export class CubeViewportComponent implements AfterViewInit {
         this.animateAlgorithmMoves(moves, onComplete);
       });
 
-    this.cubeStateService.tamperRequest$
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => {
-        const renderer = this.cubeRenderer();
-        if (renderer) {
-          renderer.applyCustomState(this.cubeStateService.cubeState());
-        }
-        this.updateHighlights();
-      });
+    this.cubeStateService.tamperRequest$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      const renderer = this.cubeRenderer();
+      if (renderer) {
+        renderer.applyCustomState(this.cubeStateService.cubeState());
+      }
+      this.updateHighlights();
+    });
 
-    this.cubeStateService.resetRequest$
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => {
-        const renderer = this.cubeRenderer();
-        if (renderer) {
-          renderer.resetToIdentity();
-          this.updateHighlights();
-        }
-      });
+    this.cubeStateService.resetRequest$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      const renderer = this.cubeRenderer();
+      if (renderer) {
+        renderer.resetToIdentity();
+        this.updateHighlights();
+      }
+    });
 
     this.cubeStateService.scrambleRequest$
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -163,83 +165,107 @@ export class CubeViewportComponent implements AfterViewInit {
         this.cubeRenderer()?.focusFace(face);
       });
 
-    this.cubeStateService.netSync$
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((net) => {
-        const renderer = this.cubeRenderer();
-        if (renderer) {
-          renderer.resetToIdentity();
-          renderer.applyNetColors(net);
-          this.updateHighlights();
-        }
-      });
+    this.cubeStateService.netSync$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((net) => {
+      const renderer = this.cubeRenderer();
+      if (renderer) {
+        renderer.resetToIdentity();
+        renderer.applyNetColors(net);
+        this.updateHighlights();
+      }
+    });
   }
 
   ngAfterViewInit(): void {
+    void this.ensureRendererInitialized();
+  }
+
+  private async ensureRendererInitialized(): Promise<void> {
+    if (
+      this.isDestroyed ||
+      this.cubeRenderer() ||
+      this.isRendererLoading ||
+      this.activePage() === 'home' ||
+      this.viewMode() !== '3d'
+    ) {
+      return;
+    }
+
     const container = this.cubeContainerRef()?.nativeElement;
     if (!container) return;
 
-    this.ngZone.runOutsideAngular(() => {
-      try {
-        const renderer = new RubiksCube3D(container);
-        renderer.animationSpeed = this.animSpeed();
-        renderer.enableSwipeToTurn = this.cubeStateService.swipeToTurn();
-        renderer.isPaintMode = this.is3DPaintMode();
-        renderer.onSwipeMove = (move) => {
+    this.isRendererLoading = true;
+    try {
+      const { RubiksCube3D } = await import('../../../3d/CubeRenderer');
+      if (this.isDestroyed || this.cubeRenderer()) return;
+
+      this.ngZone.runOutsideAngular(() => {
+        try {
+          const renderer = new RubiksCube3D(container);
+          renderer.animationSpeed = this.animSpeed();
+          renderer.enableSwipeToTurn = this.cubeStateService.swipeToTurn();
+          renderer.isPaintMode = this.is3DPaintMode();
+          renderer.onSwipeMove = (move) => {
+            this.ngZone.run(() => {
+              if (this.is3DPaintMode()) return;
+              this.handleApplyMove(move);
+            });
+          };
+          renderer.onPieceClick = (pieceType, pieceId) => {
+            this.ngZone.run(() => {
+              if (this.activePage() !== 'math') return;
+              this.cubeStateService.setSelectedPiece(pieceType, pieceId);
+              this.updateHighlights();
+            });
+          };
+          renderer.onStickerClick = (event) => {
+            this.ngZone.run(() => {
+              if (this.activePage() === 'custom' && this.is3DPaintMode()) {
+                const brush = this.activeBrushColor();
+                const color = this.getFaceColor(brush);
+                if (event.materialIndex >= 0) {
+                  renderer.paintStickerMesh(event.bodyMesh, event.materialIndex, color);
+                }
+                this.cubeStateService.paintSticker(event.face, event.row, event.col, color);
+              }
+            });
+          };
+
           this.ngZone.run(() => {
-            if (this.is3DPaintMode()) return;
-            this.handleApplyMove(move);
-          });
-        };
-        renderer.onPieceClick = (pieceType, pieceId) => {
-          this.ngZone.run(() => {
-            if (this.activePage() !== 'math') return;
-            this.cubeStateService.setSelectedPiece(pieceType, pieceId);
+            if (this.isDestroyed || this.cubeRenderer()) {
+              renderer.destroy();
+              return;
+            }
+            this.cubeRenderer.set(renderer);
+            const current = this.cubeStateService.cubeState();
+            if (!RubikGroupAlgebra.isIdentity(current)) {
+              const history = this.cubeStateService.moveHistory();
+              const cleanMoves: StandardMove[] = [];
+              let allHistoryIsMoves = history.length > 0;
+              for (const item of history) {
+                const parsed = RubikGroupAlgebra.parseAlgorithm(item);
+                if (parsed.length === 0) {
+                  allHistoryIsMoves = false;
+                  break;
+                }
+                cleanMoves.push(...parsed);
+              }
+              if (allHistoryIsMoves && cleanMoves.length > 0) {
+                for (const m of cleanMoves) {
+                  renderer.applyMoveInstant(m);
+                }
+              } else {
+                renderer.applyCustomState(current);
+              }
+            }
             this.updateHighlights();
           });
-        };
-        renderer.onStickerClick = (event) => {
-          this.ngZone.run(() => {
-            if (this.activePage() === 'custom' && this.is3DPaintMode()) {
-              const brush = this.activeBrushColor();
-              const color = this.getFaceColor(brush);
-              if (event.materialIndex >= 0) {
-                renderer.paintStickerMesh(event.bodyMesh, event.materialIndex, color);
-              }
-              this.cubeStateService.paintSticker(event.face, event.row, event.col, color);
-            }
-          });
-        };
-
-        this.ngZone.run(() => {
-          this.cubeRenderer.set(renderer);
-          const current = this.cubeStateService.cubeState();
-          if (!RubikGroupAlgebra.isIdentity(current)) {
-            const history = this.cubeStateService.moveHistory();
-            const cleanMoves: StandardMove[] = [];
-            let allHistoryIsMoves = history.length > 0;
-            for (const item of history) {
-              const parsed = RubikGroupAlgebra.parseAlgorithm(item);
-              if (parsed.length === 0) {
-                allHistoryIsMoves = false;
-                break;
-              }
-              cleanMoves.push(...parsed);
-            }
-            if (allHistoryIsMoves && cleanMoves.length > 0) {
-              for (const m of cleanMoves) {
-                renderer.applyMoveInstant(m);
-              }
-            } else {
-              renderer.applyCustomState(current);
-            }
-          }
-          this.updateHighlights();
-        });
-      } catch (err) {
-        console.warn('WebGL context unavailable or not supported:', err);
-      }
-    });
+        } catch (err) {
+          console.warn('WebGL context unavailable or not supported:', err);
+        }
+      });
+    } finally {
+      this.isRendererLoading = false;
+    }
   }
 
   setViewMode(mode: ViewMode): void {

@@ -51,9 +51,7 @@ export class AlgebraHudComponent {
     if (!anal || anal.cornerCycles.length === 0) {
       return '(e) Identity';
     }
-    return anal.cornerCycles
-      .map((c) => `(${c.elements.join(' \\to ')})`)
-      .join(' ');
+    return anal.cornerCycles.map((c) => `(${c.elements.join(' \\to ')})`).join(' ');
   });
 
   readonly edgeCyclesFormatted = computed<string>(() => {
@@ -61,14 +59,11 @@ export class AlgebraHudComponent {
     if (!anal || anal.edgeCycles.length === 0) {
       return '(e) Identity';
     }
-    return anal.edgeCycles
-      .map((c) => `(${c.elements.join(' \\to ')})`)
-      .join(' ');
+    return anal.edgeCycles.map((c) => `(${c.elements.join(' \\to ')})`).join(' ');
   });
 
   readonly humanExplanation = computed<string>(() => {
     const m = this.lastMove();
-    const lang = this.language();
 
     if (this.isSolved() || m.includes('Identity')) {
       return this.t().hudIdentityExplain;

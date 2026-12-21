@@ -12,7 +12,7 @@ describe('MathViewComponent', () => {
     const fixture = TestBed.createComponent(MathViewComponent);
     fixture.componentRef.setInput(
       'math',
-      '|\\mathrm{Stab}_G(\\mathrm{UBR})| = \\frac{|G|}{|\\mathrm{Orb}(\\mathrm{UBR})|} = \\frac{|G|}{8}'
+      '|\\mathrm{Stab}_G(\\mathrm{UBR})| = \\frac{|G|}{|\\mathrm{Orb}(\\mathrm{UBR})|} = \\frac{|G|}{8}',
     );
     fixture.componentRef.setInput('block', true);
     fixture.detectChanges();
@@ -28,7 +28,7 @@ describe('MathViewComponent', () => {
 
     // Inline vertical-positioning styles inside .vlist must remain unstripped
     const styledVlistChild = Array.from(el.querySelectorAll('.katex-html .vlist > span')).find(
-      (node) => Boolean((node as HTMLElement).style.top)
+      (node) => Boolean((node as HTMLElement).style.top),
     );
     expect(styledVlistChild).toBeDefined();
   }, 15000);
@@ -41,7 +41,10 @@ describe('MathViewComponent', () => {
     const el: HTMLElement = fixture.nativeElement;
     expect(el.textContent).toContain('g=e');
 
-    fixture.componentRef.setInput('math', '|\\mathrm{Stab}_G(x_{\\mathrm{oriented}})| = \\frac{|G|}{24}');
+    fixture.componentRef.setInput(
+      'math',
+      '|\\mathrm{Stab}_G(x_{\\mathrm{oriented}})| = \\frac{|G|}{24}',
+    );
     fixture.detectChanges();
     expect(el.querySelectorAll('.frac-line').length).toBe(1);
     expect(el.textContent).toContain('oriented');

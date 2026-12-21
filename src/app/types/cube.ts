@@ -2,16 +2,34 @@
 
 export type FaceName = 'U' | 'D' | 'F' | 'B' | 'L' | 'R';
 
-export type StandardMove = 
-  | 'U' | "U'" | 'U2'
-  | 'D' | "D'" | 'D2'
-  | 'F' | "F'" | 'F2'
-  | 'B' | "B'" | 'B2'
-  | 'L' | "L'" | 'L2'
-  | 'R' | "R'" | 'R2'
-  | 'M' | "M'" | 'M2'
-  | 'E' | "E'" | 'E2'
-  | 'S' | "S'" | 'S2';
+export type StandardMove =
+  | 'U'
+  | "U'"
+  | 'U2'
+  | 'D'
+  | "D'"
+  | 'D2'
+  | 'F'
+  | "F'"
+  | 'F2'
+  | 'B'
+  | "B'"
+  | 'B2'
+  | 'L'
+  | "L'"
+  | 'L2'
+  | 'R'
+  | "R'"
+  | 'R2'
+  | 'M'
+  | "M'"
+  | 'M2'
+  | 'E'
+  | "E'"
+  | 'E2'
+  | 'S'
+  | "S'"
+  | 'S2';
 
 export interface PieceCoord {
   x: number; // -1, 0, 1

@@ -40,7 +40,10 @@
   flex-direction: column;
   gap: 0.875rem;
   box-shadow: var(--shadow-lg);
-  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
   min-width: 0;
 }
 
@@ -174,7 +177,9 @@
   gap: 0.4375rem;
   box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
   cursor: pointer;
-  transition: transform 0.15s ease, filter 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    filter 0.15s ease;
   white-space: nowrap;
 }
 
@@ -593,14 +598,18 @@
   border-color: #fb7185;
   background: rgba(136, 19, 55, 0.48);
   color: #fff1f2;
-  box-shadow: 0 0 0 1px rgba(251, 113, 133, 0.5), 0 4px 12px rgba(244, 63, 94, 0.22);
+  box-shadow:
+    0 0 0 1px rgba(251, 113, 133, 0.5),
+    0 4px 12px rgba(244, 63, 94, 0.22);
 }
 
 .coset-tile.is-solvable.is-current {
   border-color: #34d399;
   background: rgba(6, 95, 70, 0.55);
   color: #ecfdf5;
-  box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.55), 0 4px 12px rgba(16, 185, 129, 0.25);
+  box-shadow:
+    0 0 0 1px rgba(52, 211, 153, 0.55),
+    0 4px 12px rgba(16, 185, 129, 0.25);
 }
 
 .coset-tile:disabled {

@@ -19,10 +19,10 @@ describe('CubeSolver (Tutorial 8-Stage Solver)', () => {
     // Stage 1: either White Cross already solved or all 4 white edges form the U Daisy
     const s1 = result.stages[0].stateAfter;
     const crossDone1 = [8, 9, 10, 11].every(
-      (id) => s1.edges[id].pos === id && s1.edges[id].orientation === 0
+      (id) => s1.edges[id].pos === id && s1.edges[id].orientation === 0,
     );
     const daisyDone1 = [8, 9, 10, 11].every(
-      (id) => s1.edges[id].pos < 4 && s1.edges[id].orientation === 0
+      (id) => s1.edges[id].pos < 4 && s1.edges[id].orientation === 0,
     );
     expect(crossDone1 || daisyDone1).toBe(true);
 
@@ -103,7 +103,7 @@ describe('CubeSolver (Tutorial 8-Stage Solver)', () => {
   it('solves simple single-trigger and last-layer states cleanly', () => {
     const sune = RubikGroupAlgebra.applyAlgorithm(
       RubikGroupAlgebra.createIdentityState(),
-      "R U R' U R U2 R'"
+      "R U R' U R U2 R'",
     );
     const res = CubeSolver.solve(sune);
     expect(res.isAlreadySolved).toBe(false);
@@ -122,7 +122,7 @@ describe('CubeSolver (Tutorial 8-Stage Solver)', () => {
   it('solves the classic Sexy Move and H-Perm slice scrambles through all 8 tutorial stages', () => {
     const sexyState = RubikGroupAlgebra.applyAlgorithm(
       RubikGroupAlgebra.createIdentityState(),
-      "R U R' U'"
+      "R U R' U'",
     );
     const sexyResult = CubeSolver.solve(sexyState);
     verifyStageInvariants(sexyResult);
@@ -130,7 +130,7 @@ describe('CubeSolver (Tutorial 8-Stage Solver)', () => {
 
     const hPermState = RubikGroupAlgebra.applyAlgorithm(
       RubikGroupAlgebra.createIdentityState(),
-      'M2 U M2 U2 M2 U M2'
+      'M2 U M2 U2 M2 U M2',
     );
     const hPermResult = CubeSolver.solve(hPermState);
     verifyStageInvariants(hPermResult);
@@ -139,9 +139,24 @@ describe('CubeSolver (Tutorial 8-Stage Solver)', () => {
 
   it('solves 50 deterministic random scrambles reliably under minimal time budget', () => {
     const basicMoves: StandardMove[] = [
-      'U', "U'", 'U2', 'D', "D'", 'D2',
-      'F', "F'", 'F2', 'B', "B'", 'B2',
-      'L', "L'", 'L2', 'R', "R'", 'R2',
+      'U',
+      "U'",
+      'U2',
+      'D',
+      "D'",
+      'D2',
+      'F',
+      "F'",
+      'F2',
+      'B',
+      "B'",
+      'B2',
+      'L',
+      "L'",
+      'L2',
+      'R',
+      "R'",
+      'R2',
     ];
 
     let seed = 987654321;
@@ -167,9 +182,7 @@ describe('CubeSolver (Tutorial 8-Stage Solver)', () => {
       let replay = RubikGroupAlgebra.cloneState(state);
       for (const stage of result.stages) {
         replay = applyMoves(replay, stage.moves);
-        expect(CubeSolver.isSolvedState(stage.stateAfter)).toBe(
-          CubeSolver.isSolvedState(replay)
-        );
+        expect(CubeSolver.isSolvedState(stage.stateAfter)).toBe(CubeSolver.isSolvedState(replay));
       }
       expect(CubeSolver.isSolvedState(replay)).toBe(true);
     }

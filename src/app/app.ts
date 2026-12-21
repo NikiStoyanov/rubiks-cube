@@ -1,10 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  inject,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
@@ -14,6 +8,7 @@ import { CubeStateService } from './services/cube-state.service';
 import { ToastService } from './services/toast.service';
 import { KeyboardShortcutsService } from './services/keyboard-shortcuts.service';
 import { AppHeaderComponent } from './components/layout/app-header/app-header.component';
+import { AppFooterComponent } from './components/layout/app-footer/app-footer.component';
 import { CubeViewportComponent } from './components/cube/cube-viewport/cube-viewport.component';
 import { WorkspacePanelsComponent } from './components/layout/workspace-panels/workspace-panels.component';
 
@@ -23,7 +18,12 @@ import { WorkspacePanelsComponent } from './components/layout/workspace-panels/w
  */
 @Component({
   selector: 'app-root',
-  imports: [AppHeaderComponent, CubeViewportComponent, WorkspacePanelsComponent],
+  imports: [
+    AppHeaderComponent,
+    AppFooterComponent,
+    CubeViewportComponent,
+    WorkspacePanelsComponent,
+  ],
   templateUrl: './app.html',
   styleUrl: './app.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -48,7 +48,7 @@ export class App {
     this.router.events
       .pipe(
         filter((e): e is NavigationEnd => e instanceof NavigationEnd),
-        takeUntilDestroyed(this.destroyRef)
+        takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((e) => {
         const url = e.urlAfterRedirects;

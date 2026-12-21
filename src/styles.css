@@ -76,7 +76,9 @@
 /* =========================================================
    BASE STYLES & PURE CSS RESET
    ========================================================= */
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   border-width: 0;
   border-style: solid;
@@ -86,7 +88,7 @@
 html {
   box-sizing: border-box;
   max-width: 100vw;
-  overflow-x: hidden;
+  overflow-x: clip;
   line-height: 1.5;
   -webkit-text-size-adjust: 100%;
 }
@@ -105,20 +107,32 @@ body {
   line-height: inherit;
   background-color: var(--bg-canvas);
   color: var(--text-primary);
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   font-size: inherit;
   font-weight: inherit;
   margin: 0;
 }
 
-p, blockquote, dd, dl, figure, pre {
+p,
+blockquote,
+dd,
+dl,
+figure,
+pre {
   margin: 0;
 }
 
-ol, ul, menu {
+ol,
+ul,
+menu {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -129,7 +143,11 @@ a {
   text-decoration: inherit;
 }
 
-button, input, optgroup, select, textarea {
+button,
+input,
+optgroup,
+select,
+textarea {
   font-family: inherit;
   font-feature-settings: inherit;
   font-variation-settings: inherit;
@@ -142,18 +160,23 @@ button, input, optgroup, select, textarea {
   padding: 0;
 }
 
-button, select {
+button,
+select {
   text-transform: none;
 }
 
-button, [type='button'], [type='reset'], [type='submit'] {
+button,
+[type='button'],
+[type='reset'],
+[type='submit'] {
   appearance: button;
   -webkit-appearance: button;
   background-color: transparent;
   background-image: none;
 }
 
-button, [role='button'] {
+button,
+[role='button'] {
   cursor: pointer;
 }
 
@@ -161,12 +184,20 @@ button:disabled {
   cursor: default;
 }
 
-img, svg, video, canvas, audio, iframe, embed, object {
+img,
+svg,
+video,
+canvas,
+audio,
+iframe,
+embed,
+object {
   display: block;
   vertical-align: middle;
 }
 
-img, video {
+img,
+video {
   max-width: 100%;
   height: auto;
 }
@@ -203,7 +234,8 @@ img, video {
 }
 
 @keyframes pulseAnim {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 1;
   }
   50% {
@@ -212,7 +244,8 @@ img, video {
 }
 
 @keyframes pingAnim {
-  75%, 100% {
+  75%,
+  100% {
     transform: scale(2);
     opacity: 0;
   }
@@ -375,12 +408,24 @@ img, video {
   font-weight: 700;
 }
 
-.mc-callout-title--cyan { color: #67e8f9; }
-.mc-callout-title--emerald { color: #6ee7b7; }
-.mc-callout-title--indigo { color: #a5b4fc; }
-.mc-callout-title--fuchsia { color: #f0abfc; }
-.mc-callout-title--amber { color: #fcd34d; }
-.mc-callout-title--sky { color: #7dd3fc; }
+.mc-callout-title--cyan {
+  color: #67e8f9;
+}
+.mc-callout-title--emerald {
+  color: #6ee7b7;
+}
+.mc-callout-title--indigo {
+  color: #a5b4fc;
+}
+.mc-callout-title--fuchsia {
+  color: #f0abfc;
+}
+.mc-callout-title--amber {
+  color: #fcd34d;
+}
+.mc-callout-title--sky {
+  color: #7dd3fc;
+}
 
 .mc-callout-desc {
   margin: 0;

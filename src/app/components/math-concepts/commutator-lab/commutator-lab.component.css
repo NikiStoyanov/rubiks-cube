@@ -205,7 +205,9 @@
   font-family: var(--font-mono);
   font-size: 0.875rem;
   font-weight: 500;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .algo-input::placeholder {
@@ -282,7 +284,9 @@
   font-size: 0.75rem;
   font-weight: 600;
   box-shadow: 0 4px 12px rgba(192, 38, 211, 0.32);
-  transition: transform 0.15s ease, filter 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    filter 0.15s ease;
   cursor: pointer;
 }
 

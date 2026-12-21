@@ -18,7 +18,10 @@
         <app-math-view [math]="currentMoveTex()" [block]="false" />
       </div>
 
-      <span class="hud-move-badge" style="color: var(--color-cyan); font-family: var(--font-mono); font-size: 0.7rem;">
+      <span
+        class="hud-move-badge"
+        style="color: var(--color-cyan); font-family: var(--font-mono); font-size: 0.7rem"
+      >
         ord={{ orderText() }}
       </span>
 
@@ -49,10 +52,12 @@
       <div class="metric-card">
         <div class="metric-header">
           <span>{{ t().hudOrder }}</span>
-          <span class="metric-header-tag" style="color: var(--color-indigo);">k = {{ orderText() }}</span>
+          <span class="metric-header-tag" style="color: var(--color-indigo)"
+            >k = {{ orderText() }}</span
+          >
         </div>
         <div class="metric-body">
-          <span class="metric-value-lg" style="color: var(--color-cyan);">{{ orderText() }}</span>
+          <span class="metric-value-lg" style="color: var(--color-cyan)">{{ orderText() }}</span>
           <span class="metric-sub-label">
             {{ orderText() === 1 ? 'identity e' : t().hudOrderDesc }}
           </span>
@@ -63,10 +68,12 @@
       <div class="metric-card">
         <div class="metric-header">
           <span>{{ t().hudOrbitSize }}</span>
-          <span class="metric-header-tag" style="color: var(--color-emerald);">{{ activePieceName() }}</span>
+          <span class="metric-header-tag" style="color: var(--color-emerald)">{{
+            activePieceName()
+          }}</span>
         </div>
         <div class="metric-body">
-          <span class="metric-value-lg" style="color: var(--color-emerald);">
+          <span class="metric-value-lg" style="color: var(--color-emerald)">
             {{ orbitPieces().length }} / {{ selectedPieceType() === 'corner' ? 8 : 12 }}
           </span>
           <span class="metric-sub-label">
@@ -79,7 +86,12 @@
       <div class="metric-card">
         <div class="metric-header">
           <span>{{ t().hudParity }}</span>
-          <span class="metric-header-tag" [style.color]="analysis()?.parity === 'odd' ? 'var(--color-amber)' : 'var(--color-indigo)'">
+          <span
+            class="metric-header-tag"
+            [style.color]="
+              analysis()?.parity === 'odd' ? 'var(--color-amber)' : 'var(--color-indigo)'
+            "
+          >
             {{ analysis()?.parity === 'odd' ? 'sgn = -1' : 'sgn = +1' }}
           </span>
         </div>
@@ -102,17 +114,19 @@
     <div class="cycles-ribbon">
       <div class="cycles-header">
         <span>{{ t().hudCycles }}</span>
-        <span style="color: var(--text-dim); font-family: var(--font-mono); font-size: 0.65rem;">{{ lastMove() }}</span>
+        <span style="color: var(--text-dim); font-family: var(--font-mono); font-size: 0.65rem">{{
+          lastMove()
+        }}</span>
       </div>
 
       <!-- Corner cycles -->
-      <div class="cycles-row" style="color: #a5b4fc;">
+      <div class="cycles-row" style="color: #a5b4fc">
         <span class="cycle-type-label">C:</span>
         <app-math-view [math]="cornerCyclesFormatted()" [block]="false" />
       </div>
 
       <!-- Edge cycles -->
-      <div class="cycles-row" style="color: #6ee7b7;">
+      <div class="cycles-row" style="color: #6ee7b7">
         <span class="cycle-type-label">E:</span>
         <app-math-view [math]="edgeCyclesFormatted()" [block]="false" />
       </div>
@@ -120,7 +134,13 @@
 
     <!-- Plain Language Translation Card for Non-Specialists -->
     <div class="plain-explain-card">
-      <svg class="plain-explain-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <svg
+        class="plain-explain-icon"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
         <circle cx="12" cy="12" r="10" />
         <line x1="12" y1="16" x2="12" y2="12" />
         <line x1="12" y1="8" x2="12.01" y2="8" />

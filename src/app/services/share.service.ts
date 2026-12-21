@@ -31,7 +31,7 @@ export class ShareService {
     textArea.style.opacity = '0';
     document.body.appendChild(textArea);
     textArea.select();
-    let success = false;
+    let success: boolean;
     try {
       success = document.execCommand('copy');
     } catch {
@@ -66,19 +66,13 @@ export class ShareService {
   }
 
   getTelegramShareUrl(url: string, lang: Language): string {
-    const text =
-      lang === 'bg'
-        ? '3D Кубче на Рубик - Конфигурация'
-        : "3D Rubik's Cube State";
+    const text = lang === 'bg' ? '3D Кубче на Рубик - Конфигурация' : "3D Rubik's Cube State";
     return `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
   }
 
   getXShareUrl(url: string, lang: Language): string {
     const text =
-      lang === 'bg'
-        ? '3D Кубче на Рубик - Конфигурация:'
-        : "Check out this Rubik's Cube 3D state:";
+      lang === 'bg' ? '3D Кубче на Рубик - Конфигурация:' : "Check out this Rubik's Cube 3D state:";
     return `https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
   }
 }
-

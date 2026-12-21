@@ -287,7 +287,11 @@ describe('CubeStateService (Reactive Signals & Separation of Concerns)', () => {
     expect(service.customNet()).toEqual(service.net2DFaces());
 
     // Valid custom net (twisted corner) syncs cubeState so validator & other pages see it
-    const twisted = RubikGroupAlgebra.simulateCornerTwist(RubikGroupAlgebra.createIdentityState(), 0, 1);
+    const twisted = RubikGroupAlgebra.simulateCornerTwist(
+      RubikGroupAlgebra.createIdentityState(),
+      0,
+      1,
+    );
     const twistedNet = RubikGroupAlgebra.compute2DNet(twisted);
     service.setCustomNet(twistedNet);
     expect(service.orbitValidation().isValidOrbit).toBe(false);

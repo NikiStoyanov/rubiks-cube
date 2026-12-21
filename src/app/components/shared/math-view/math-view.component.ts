@@ -32,7 +32,9 @@ export function normalizeMathLatex(input: string): string {
   template: `
     <span
       #mathHost
-      [class]="'math-view-host ' + (block() ? 'math-view-block ' : 'math-view-inline ') + className()"
+      [class]="
+        'math-view-host ' + (block() ? 'math-view-block ' : 'math-view-inline ') + className()
+      "
     ></span>
   `,
   styles: `

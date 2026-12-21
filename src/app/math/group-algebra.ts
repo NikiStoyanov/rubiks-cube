@@ -8,7 +8,6 @@ import {
   MoveAnalysis,
   Net2DFaces,
   Facelet2D,
-  PieceType,
   SubgroupPreset,
   AlgorithmPreset,
 } from '../types/cube';
@@ -208,7 +207,10 @@ export class RubikGroupAlgebra {
   /**
    * Check if state is equal to identity e (or to another state).
    */
-  static isIdentity(state: CubeState, reference: CubeState = RubikGroupAlgebra.createIdentityState()): boolean {
+  static isIdentity(
+    state: CubeState,
+    reference: CubeState = RubikGroupAlgebra.createIdentityState(),
+  ): boolean {
     for (let i = 0; i < 8; i++) {
       if (
         state.corners[i].pos !== reference.corners[i].pos ||
@@ -416,11 +418,14 @@ export class RubikGroupAlgebra {
    */
   static invertAlgorithm(alg: string | readonly StandardMove[]): string {
     const moves = typeof alg === 'string' ? RubikGroupAlgebra.parseAlgorithm(alg) : alg;
-    const invMoves = moves.slice().reverse().map((m) => {
-      if (m.endsWith('2')) return m;
-      if (m.endsWith("'")) return m[0] as StandardMove;
-      return `${m}'` as StandardMove;
-    });
+    const invMoves = moves
+      .slice()
+      .reverse()
+      .map((m) => {
+        if (m.endsWith('2')) return m;
+        if (m.endsWith("'")) return m[0] as StandardMove;
+        return `${m}'` as StandardMove;
+      });
     return invMoves.join(' ');
   }
 
@@ -559,7 +564,7 @@ export class RubikGroupAlgebra {
   static analyzeTransformation(
     beforeState: CubeState,
     afterState: CubeState,
-    moveName: string
+    moveName: string,
   ): MoveAnalysis {
     const cornerLabels = INITIAL_CORNERS.map((c) => c.name);
     const edgeLabels = INITIAL_EDGES.map((e) => e.name);
@@ -696,13 +701,15 @@ export class RubikGroupAlgebra {
         return {
           prime: 2,
           generatorAlgorithm: 'U2',
-          description: 'Double turn U2 has order 2: (U2)^2 = e, producing 2-cycles of corners and edges.',
+          description:
+            'Double turn U2 has order 2: (U2)^2 = e, producing 2-cycles of corners and edges.',
         };
       case 3:
         return {
           prime: 3,
           generatorAlgorithm: "R U' L' U R' U' L U",
-          description: 'Niklas commutator has order 3: (Niklas)^3 = e, producing a pure 3-cycle of corners.',
+          description:
+            'Niklas commutator has order 3: (Niklas)^3 = e, producing a pure 3-cycle of corners.',
         };
       case 5:
         // RU has order 105 = 3 * 5 * 7. By Cauchy/group theory, (RU)^(105/5) = (RU)^21 has exact order 5!
@@ -742,7 +749,7 @@ export class RubikGroupAlgebra {
   static computeOrbit(
     pieceType: 'corner' | 'edge',
     pieceIndex: number,
-    generators: readonly StandardMove[]
+    generators: readonly StandardMove[],
   ): {
     orbitPositions: number[];
     orbitNames: string[];
@@ -783,7 +790,9 @@ export class RubikGroupAlgebra {
 
     const orbitPositions = Array.from(visitedPositions).sort((a, b) => a - b);
     const labels =
-      pieceType === 'corner' ? INITIAL_CORNERS.map((c) => c.name) : INITIAL_EDGES.map((e) => e.name);
+      pieceType === 'corner'
+        ? INITIAL_CORNERS.map((c) => c.name)
+        : INITIAL_EDGES.map((e) => e.name);
     const orbitNames = orbitPositions.map((idx) => labels[idx]);
 
     return {
@@ -800,7 +809,7 @@ export class RubikGroupAlgebra {
   static inspectPieceStabilizer(
     pieceType: 'corner' | 'edge',
     pieceIndex: number,
-    candidateMoves: readonly StandardMove[]
+    candidateMoves: readonly StandardMove[],
   ): { move: StandardMove; fixesPos: boolean; fixesOrientation: boolean }[] {
     const initialState = RubikGroupAlgebra.createIdentityState();
 
@@ -926,7 +935,7 @@ export class RubikGroupAlgebra {
     baseState: CubeState,
     twistMod3: number,
     flipMod2: number,
-    parityMismatch: boolean
+    parityMismatch: boolean,
   ): CubeState {
     let next = RubikGroupAlgebra.repairToValidOrbit(baseState);
     const t = ((twistMod3 % 3) + 3) % 3;
@@ -963,7 +972,10 @@ export class RubikGroupAlgebra {
     // (2,0)=UFL(0), (2,1)=UF(0),  (2,2)=UFR(1)
     //
     // Let's create an exact coordinate-based lookup:
-    const faceCoords: Record<FaceName, { getCoords: (r: number, c: number) => { x: number; y: number; z: number } }> = {
+    const faceCoords: Record<
+      FaceName,
+      { getCoords: (r: number, c: number) => { x: number; y: number; z: number } }
+    > = {
       U: { getCoords: (r, c) => ({ x: c - 1, y: 1, z: r - 1 }) },
       D: { getCoords: (r, c) => ({ x: c - 1, y: -1, z: 1 - r }) },
       F: { getCoords: (r, c) => ({ x: c - 1, y: 1 - r, z: 1 }) },
@@ -1033,7 +1045,8 @@ export class RubikGroupAlgebra {
           } else if (r === 1 || c === 1) {
             // Edge cell: locate which edge slot corresponds to (coord.x, coord.y, coord.z)
             const edgePosIdx = INITIAL_EDGES.findIndex(
-              (ie) => ie.homePos.x === coord.x && ie.homePos.y === coord.y && ie.homePos.z === coord.z
+              (ie) =>
+                ie.homePos.x === coord.x && ie.homePos.y === coord.y && ie.homePos.z === coord.z,
             );
             const edgePiece = edgeAtPos[edgePosIdx];
             let color = FACE_COLORS[face];
@@ -1064,7 +1077,8 @@ export class RubikGroupAlgebra {
           } else {
             // Corner cell: locate which corner slot corresponds to (coord.x, coord.y, coord.z)
             const cornerPosIdx = INITIAL_CORNERS.findIndex(
-              (ic) => ic.homePos.x === coord.x && ic.homePos.y === coord.y && ic.homePos.z === coord.z
+              (ic) =>
+                ic.homePos.x === coord.x && ic.homePos.y === coord.y && ic.homePos.z === coord.z,
             );
             const cornerPiece = cornerAtPos[cornerPosIdx];
             let color = FACE_COLORS[face];
@@ -1171,14 +1185,86 @@ export class RubikGroupAlgebra {
       slotFaces: readonly FaceName[];
       facelets: { face: FaceName; r: number; c: number }[];
     }[] = [
-      { slotId: 0, name: 'UFL', slotFaces: CORNER_ORIENTED_FACES[0], facelets: [{ face: 'U', r: 2, c: 0 }, { face: 'L', r: 0, c: 2 }, { face: 'F', r: 0, c: 0 }] },
-      { slotId: 1, name: 'UFR', slotFaces: CORNER_ORIENTED_FACES[1], facelets: [{ face: 'U', r: 2, c: 2 }, { face: 'F', r: 0, c: 2 }, { face: 'R', r: 0, c: 0 }] },
-      { slotId: 2, name: 'UBR', slotFaces: CORNER_ORIENTED_FACES[2], facelets: [{ face: 'U', r: 0, c: 2 }, { face: 'R', r: 0, c: 2 }, { face: 'B', r: 0, c: 0 }] },
-      { slotId: 3, name: 'UBL', slotFaces: CORNER_ORIENTED_FACES[3], facelets: [{ face: 'U', r: 0, c: 0 }, { face: 'B', r: 0, c: 2 }, { face: 'L', r: 0, c: 0 }] },
-      { slotId: 4, name: 'DFL', slotFaces: CORNER_ORIENTED_FACES[4], facelets: [{ face: 'D', r: 0, c: 0 }, { face: 'F', r: 2, c: 0 }, { face: 'L', r: 2, c: 2 }] },
-      { slotId: 5, name: 'DFR', slotFaces: CORNER_ORIENTED_FACES[5], facelets: [{ face: 'D', r: 0, c: 2 }, { face: 'R', r: 2, c: 0 }, { face: 'F', r: 2, c: 2 }] },
-      { slotId: 6, name: 'DBR', slotFaces: CORNER_ORIENTED_FACES[6], facelets: [{ face: 'D', r: 2, c: 2 }, { face: 'B', r: 2, c: 0 }, { face: 'R', r: 2, c: 2 }] },
-      { slotId: 7, name: 'DBL', slotFaces: CORNER_ORIENTED_FACES[7], facelets: [{ face: 'D', r: 2, c: 0 }, { face: 'L', r: 2, c: 0 }, { face: 'B', r: 2, c: 2 }] },
+      {
+        slotId: 0,
+        name: 'UFL',
+        slotFaces: CORNER_ORIENTED_FACES[0],
+        facelets: [
+          { face: 'U', r: 2, c: 0 },
+          { face: 'L', r: 0, c: 2 },
+          { face: 'F', r: 0, c: 0 },
+        ],
+      },
+      {
+        slotId: 1,
+        name: 'UFR',
+        slotFaces: CORNER_ORIENTED_FACES[1],
+        facelets: [
+          { face: 'U', r: 2, c: 2 },
+          { face: 'F', r: 0, c: 2 },
+          { face: 'R', r: 0, c: 0 },
+        ],
+      },
+      {
+        slotId: 2,
+        name: 'UBR',
+        slotFaces: CORNER_ORIENTED_FACES[2],
+        facelets: [
+          { face: 'U', r: 0, c: 2 },
+          { face: 'R', r: 0, c: 2 },
+          { face: 'B', r: 0, c: 0 },
+        ],
+      },
+      {
+        slotId: 3,
+        name: 'UBL',
+        slotFaces: CORNER_ORIENTED_FACES[3],
+        facelets: [
+          { face: 'U', r: 0, c: 0 },
+          { face: 'B', r: 0, c: 2 },
+          { face: 'L', r: 0, c: 0 },
+        ],
+      },
+      {
+        slotId: 4,
+        name: 'DFL',
+        slotFaces: CORNER_ORIENTED_FACES[4],
+        facelets: [
+          { face: 'D', r: 0, c: 0 },
+          { face: 'F', r: 2, c: 0 },
+          { face: 'L', r: 2, c: 2 },
+        ],
+      },
+      {
+        slotId: 5,
+        name: 'DFR',
+        slotFaces: CORNER_ORIENTED_FACES[5],
+        facelets: [
+          { face: 'D', r: 0, c: 2 },
+          { face: 'R', r: 2, c: 0 },
+          { face: 'F', r: 2, c: 2 },
+        ],
+      },
+      {
+        slotId: 6,
+        name: 'DBR',
+        slotFaces: CORNER_ORIENTED_FACES[6],
+        facelets: [
+          { face: 'D', r: 2, c: 2 },
+          { face: 'B', r: 2, c: 0 },
+          { face: 'R', r: 2, c: 2 },
+        ],
+      },
+      {
+        slotId: 7,
+        name: 'DBL',
+        slotFaces: CORNER_ORIENTED_FACES[7],
+        facelets: [
+          { face: 'D', r: 2, c: 0 },
+          { face: 'L', r: 2, c: 0 },
+          { face: 'B', r: 2, c: 2 },
+        ],
+      },
     ];
 
     // Edge slot definitions: slotId, name, slotFaces [Primary, Secondary], facelet coordinates
@@ -1188,18 +1274,114 @@ export class RubikGroupAlgebra {
       slotFaces: FaceName[];
       facelets: { face: FaceName; r: number; c: number }[];
     }[] = [
-      { slotId: 0, name: 'UF', slotFaces: ['U', 'F'], facelets: [{ face: 'U', r: 2, c: 1 }, { face: 'F', r: 0, c: 1 }] },
-      { slotId: 1, name: 'UR', slotFaces: ['U', 'R'], facelets: [{ face: 'U', r: 1, c: 2 }, { face: 'R', r: 0, c: 1 }] },
-      { slotId: 2, name: 'UB', slotFaces: ['U', 'B'], facelets: [{ face: 'U', r: 0, c: 1 }, { face: 'B', r: 0, c: 1 }] },
-      { slotId: 3, name: 'UL', slotFaces: ['U', 'L'], facelets: [{ face: 'U', r: 1, c: 0 }, { face: 'L', r: 0, c: 1 }] },
-      { slotId: 4, name: 'FL', slotFaces: ['F', 'L'], facelets: [{ face: 'F', r: 1, c: 0 }, { face: 'L', r: 1, c: 2 }] },
-      { slotId: 5, name: 'FR', slotFaces: ['F', 'R'], facelets: [{ face: 'F', r: 1, c: 2 }, { face: 'R', r: 1, c: 0 }] },
-      { slotId: 6, name: 'BR', slotFaces: ['B', 'R'], facelets: [{ face: 'B', r: 1, c: 0 }, { face: 'R', r: 1, c: 2 }] },
-      { slotId: 7, name: 'BL', slotFaces: ['B', 'L'], facelets: [{ face: 'B', r: 1, c: 2 }, { face: 'L', r: 1, c: 0 }] },
-      { slotId: 8, name: 'DF', slotFaces: ['D', 'F'], facelets: [{ face: 'D', r: 0, c: 1 }, { face: 'F', r: 2, c: 1 }] },
-      { slotId: 9, name: 'DR', slotFaces: ['D', 'R'], facelets: [{ face: 'D', r: 1, c: 2 }, { face: 'R', r: 2, c: 1 }] },
-      { slotId: 10, name: 'DB', slotFaces: ['D', 'B'], facelets: [{ face: 'D', r: 2, c: 1 }, { face: 'B', r: 2, c: 1 }] },
-      { slotId: 11, name: 'DL', slotFaces: ['D', 'L'], facelets: [{ face: 'D', r: 1, c: 0 }, { face: 'L', r: 2, c: 1 }] },
+      {
+        slotId: 0,
+        name: 'UF',
+        slotFaces: ['U', 'F'],
+        facelets: [
+          { face: 'U', r: 2, c: 1 },
+          { face: 'F', r: 0, c: 1 },
+        ],
+      },
+      {
+        slotId: 1,
+        name: 'UR',
+        slotFaces: ['U', 'R'],
+        facelets: [
+          { face: 'U', r: 1, c: 2 },
+          { face: 'R', r: 0, c: 1 },
+        ],
+      },
+      {
+        slotId: 2,
+        name: 'UB',
+        slotFaces: ['U', 'B'],
+        facelets: [
+          { face: 'U', r: 0, c: 1 },
+          { face: 'B', r: 0, c: 1 },
+        ],
+      },
+      {
+        slotId: 3,
+        name: 'UL',
+        slotFaces: ['U', 'L'],
+        facelets: [
+          { face: 'U', r: 1, c: 0 },
+          { face: 'L', r: 0, c: 1 },
+        ],
+      },
+      {
+        slotId: 4,
+        name: 'FL',
+        slotFaces: ['F', 'L'],
+        facelets: [
+          { face: 'F', r: 1, c: 0 },
+          { face: 'L', r: 1, c: 2 },
+        ],
+      },
+      {
+        slotId: 5,
+        name: 'FR',
+        slotFaces: ['F', 'R'],
+        facelets: [
+          { face: 'F', r: 1, c: 2 },
+          { face: 'R', r: 1, c: 0 },
+        ],
+      },
+      {
+        slotId: 6,
+        name: 'BR',
+        slotFaces: ['B', 'R'],
+        facelets: [
+          { face: 'B', r: 1, c: 0 },
+          { face: 'R', r: 1, c: 2 },
+        ],
+      },
+      {
+        slotId: 7,
+        name: 'BL',
+        slotFaces: ['B', 'L'],
+        facelets: [
+          { face: 'B', r: 1, c: 2 },
+          { face: 'L', r: 1, c: 0 },
+        ],
+      },
+      {
+        slotId: 8,
+        name: 'DF',
+        slotFaces: ['D', 'F'],
+        facelets: [
+          { face: 'D', r: 0, c: 1 },
+          { face: 'F', r: 2, c: 1 },
+        ],
+      },
+      {
+        slotId: 9,
+        name: 'DR',
+        slotFaces: ['D', 'R'],
+        facelets: [
+          { face: 'D', r: 1, c: 2 },
+          { face: 'R', r: 2, c: 1 },
+        ],
+      },
+      {
+        slotId: 10,
+        name: 'DB',
+        slotFaces: ['D', 'B'],
+        facelets: [
+          { face: 'D', r: 2, c: 1 },
+          { face: 'B', r: 2, c: 1 },
+        ],
+      },
+      {
+        slotId: 11,
+        name: 'DL',
+        slotFaces: ['D', 'L'],
+        facelets: [
+          { face: 'D', r: 1, c: 0 },
+          { face: 'L', r: 2, c: 1 },
+        ],
+      },
     ];
 
     const reconstructedCorners: CornerPiece[] = new Array(8);
@@ -1377,51 +1559,58 @@ export const SUBGROUP_PRESETS: SubgroupPreset[] = [
   {
     id: 'full',
     name: "Full Rubik's Group",
-    nameBg: "Пълна група на Рубик",
-    formula: "\\mathcal{G} = \\langle U, D, L, R, F, B \\rangle",
+    nameBg: 'Пълна група на Рубик',
+    formula: '\\mathcal{G} = \\langle U, D, L, R, F, B \\rangle',
     generators: ['U', 'D', 'L', 'R', 'F', 'B'],
     description: "The complete group of legal Rubik's Cube operations, order ~ 4.33 × 10¹⁹.",
-    descriptionBg: "Пълната група от позволени операции върху Кубчето на Рубик, ред ~ 4.33 × 10¹⁹.",
+    descriptionBg: 'Пълната група от позволени операции върху Кубчето на Рубик, ред ~ 4.33 × 10¹⁹.',
     orderApprox: '43,252,003,274,489,856,000',
   },
   {
     id: 'two_gen',
     name: 'Two-Generator Subgroup ⟨R, U⟩',
     nameBg: 'Двугенераторна подгрупа ⟨R, U⟩',
-    formula: "\\langle R, U \\rangle",
+    formula: '\\langle R, U \\rangle',
     generators: ['R', 'U'],
-    description: 'Subgroup generated by turning only the Right and Up faces. Transitive on 6 corners and 7 edges.',
-    descriptionBg: 'Породена само от завъртания на дясната и горната стена. Транзитивна върху 6 върха и 7 ръба.',
+    description:
+      'Subgroup generated by turning only the Right and Up faces. Transitive on 6 corners and 7 edges.',
+    descriptionBg:
+      'Породена само от завъртания на дясната и горната стена. Транзитивна върху 6 върха и 7 ръба.',
     orderApprox: '73,483,200',
   },
   {
     id: 'slice',
     name: 'Slice Subgroup ⟨M, E, S⟩',
     nameBg: 'Слойна подгрупа (Слайсове) ⟨M, E, S⟩',
-    formula: "\\langle M, E, S \\rangle",
+    formula: '\\langle M, E, S \\rangle',
     generators: ['M', 'E', 'S'],
-    description: 'Fixes all 8 corners completely while acting transitively on edges! Corners are invariant.',
-    descriptionBg: 'Фиксира напълно всички 8 върха, като действа транзитивно върху ръбовете! Върховете са инвариантни.',
+    description:
+      'Fixes all 8 corners completely while acting transitively on edges! Corners are invariant.',
+    descriptionBg:
+      'Фиксира напълно всички 8 върха, като действа транзитивно върху ръбовете! Върховете са инвариантни.',
     orderApprox: '768',
   },
   {
     id: 'squares',
     name: 'Squares / Half-Turn Subgroup ⟨R², L², U², D², F², B²⟩',
     nameBg: 'Подгрупа на полузавъртанията ⟨R², L², U², D², F², B²⟩',
-    formula: "\\langle R^2, L^2, U^2, D^2, F^2, B^2 \\rangle",
+    formula: '\\langle R^2, L^2, U^2, D^2, F^2, B^2 \\rangle',
     generators: ['R2', 'L2', 'U2', 'D2', 'F2', 'B2'],
-    description: "Thistlethwaite G₃ subgroup. Every piece stays within its bipartite set. Generates checkerboard patterns.",
-    descriptionBg: "Подгрупа G₃ на Тистлетуейт. Всяко парче остава в своето двуделно подмножество. Поражда шахматни шарки.",
+    description:
+      'Thistlethwaite G₃ subgroup. Every piece stays within its bipartite set. Generates checkerboard patterns.',
+    descriptionBg:
+      'Подгрупа G₃ на Тистлетуейт. Всяко парче остава в своето двуделно подмножество. Поражда шахматни шарки.',
     orderApprox: '663,552',
   },
   {
     id: 'klein4',
     name: 'Klein 4-Group ⟨R², U²⟩',
     nameBg: 'Четворна група на Клайн ⟨R², U²⟩',
-    formula: "\\langle R^2, U^2 \\rangle",
+    formula: '\\langle R^2, U^2 \\rangle',
     generators: ['R2', 'U2'],
     description: 'Abelian/dihedral mini-subgroup acting on a small closed orbit of 4 pieces.',
-    descriptionBg: 'Абелева/диедрална мини-подгрупа, действаща върху малка затворена орбита от 4 парчета.',
+    descriptionBg:
+      'Абелева/диедрална мини-подгрупа, действаща върху малка затворена орбита от 4 парчета.',
     orderApprox: '12',
   },
 ];
@@ -1473,17 +1662,21 @@ export const ALGORITHM_PRESETS: AlgorithmPreset[] = [
     category: 'Center / Symmetry',
     alg: "U R2 F B R B2 R U2 L B2 R U' D' R2 F R' L B2 U2 F2",
     order: 2,
-    description: 'Every single one of the 12 edges is flipped in place; all corners and centers fixed.',
-    descriptionBg: 'Всеки един от 12-те ръба е обърнат на място; всички върхове и центрове са фиксирани.',
-    groupNote: 'The Superflip is in the center of the Rubik group Z(G)! It commutes with every element in G: g · Superflip = Superflip · g.',
-    groupNoteBg: 'Суперфлипът лежи в центъра на групата на Рубик Z(G)! Той комутира с всеки елемент от G: g · Superflip = Superflip · g.',
+    description:
+      'Every single one of the 12 edges is flipped in place; all corners and centers fixed.',
+    descriptionBg:
+      'Всеки един от 12-те ръба е обърнат на място; всички върхове и центрове са фиксирани.',
+    groupNote:
+      'The Superflip is in the center of the Rubik group Z(G)! It commutes with every element in G: g · Superflip = Superflip · g.',
+    groupNoteBg:
+      'Суперфлипът лежи в центъра на групата на Рубик Z(G)! Той комутира с всеки елемент от G: g · Superflip = Superflip · g.',
   },
   {
     id: 'checkerboard',
     name: 'Checkerboard Pattern',
     nameBg: 'Шахматна дъска',
     category: 'Center / Symmetry',
-    alg: "R2 L2 U2 D2 F2 B2",
+    alg: 'R2 L2 U2 D2 F2 B2',
     order: 2,
     description: 'Swaps antipodal edges across all 6 faces.',
     descriptionBg: 'Разменя срещуположните ръбове на всички 6 страни.',
@@ -1507,12 +1700,15 @@ export const ALGORITHM_PRESETS: AlgorithmPreset[] = [
     name: '⟨R, U⟩ Order 105 Cycle',
     nameBg: '⟨R, U⟩ Цикъл от ред 105',
     category: 'Classic Cycles',
-    alg: "R U",
+    alg: 'R U',
     order: 105,
     description: 'Repeatedly applying R U requires exactly 105 repetitions to return to identity!',
-    descriptionBg: 'Многократното прилагане на R U изисква точно 105 повторения за връщане към идентитета!',
-    groupNote: 'ord(R U) = lcm(corner cycle 7 * 3, edge cycle 5) = 105. Demonstrates the Orbit-Stabilizer theorem.',
-    groupNoteBg: 'ord(R U) = НОК(цикъл на върхове 7 * 3, цикъл на ръбове 5) = 105. Демонстрира теоремата за орбитата и стабилизатора.',
+    descriptionBg:
+      'Многократното прилагане на R U изисква точно 105 повторения за връщане към идентитета!',
+    groupNote:
+      'ord(R U) = lcm(corner cycle 7 * 3, edge cycle 5) = 105. Demonstrates the Orbit-Stabilizer theorem.',
+    groupNoteBg:
+      'ord(R U) = НОК(цикъл на върхове 7 * 3, цикъл на ръбове 5) = 105. Демонстрира теоремата за орбитата и стабилизатора.',
   },
 ];
 
@@ -1571,10 +1767,13 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     algorithmName: 'Daisy Petal Insertion (1–2 Moves)',
     algorithmNameBg: 'Качване на венчелистчетата (1–2 хода)',
     setupAlgorithm: "L'",
-    mathExplanation: 'Orbit placement onto the U-face petal subset using single quarter or half turns (generators L\', R, F, F2) before any cross edges are locked at D.',
-    mathExplanationBg: 'Преместване на 4-те бели ръба в орбитата на горния слой U чрез директни 90° и 180° завъртания (генератори L\', R, F, F2), докато долният слой все още е свободен.',
+    mathExplanation:
+      "Orbit placement onto the U-face petal subset using single quarter or half turns (generators L', R, F, F2) before any cross edges are locked at D.",
+    mathExplanationBg:
+      "Преместване на 4-те бели ръба в орбитата на горния слой U чрез директни 90° и 180° завъртания (генератори L', R, F, F2), докато долният слой все още е свободен.",
     tips: 'Turn the top layer (U) first if the target top slot already has a white edge.',
-    tipsBg: 'Ако горе вече има бял ръб, завъртете първо горния слой (U), за да освободите празно място.',
+    tipsBg:
+      'Ако горе вече има бял ръб, завъртете първо горния слой (U), за да освободите празно място.',
     cases: [
       {
         id: 'daisy_left_mid',
@@ -1661,15 +1860,19 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     subtitle: 'Rotate top layer (U) to match center, then drop 180°',
     subtitleBg: 'Завъртете горния слой (U) до съвпадане и свалете 180°',
     goal: 'Rotate U until each top white petal matches its side center, then turn that face 180° down.',
-    goalBg: 'Завъртете горния слой (U), докато горният ръб съвпадне с предния център, и го свалете на 180°.',
+    goalBg:
+      'Завъртете горния слой (U), докато горният ръб съвпадне с предния център, и го свалете на 180°.',
     algorithm: 'F2',
     algorithmName: 'Align Top (U) & Drop 180°',
     algorithmNameBg: 'Напасване с U и сваляне (180°)',
     setupAlgorithm: 'F2',
-    mathExplanation: 'Conjugated coset alignment using U-layer turns followed by 180° half-turns (F2, R2, B2, L2) onto the bottom white face D.',
-    mathExplanationBg: 'Подравняване на венчелистчетата от маргаритката чрез завъртания на горния слой U и сваляне на 180° (F2, R2, B2, L2) към долния слой D.',
+    mathExplanation:
+      'Conjugated coset alignment using U-layer turns followed by 180° half-turns (F2, R2, B2, L2) onto the bottom white face D.',
+    mathExplanationBg:
+      'Подравняване на венчелистчетата от маргаритката чрез завъртания на горния слой U и сваляне на 180° (F2, R2, B2, L2) към долния слой D.',
     tips: 'Rotate U until the front petal side sticker matches the center below it, then turn that face 180°.',
-    tipsBg: 'Въртете горния слой (U), докато цветът отпред съвпадне с центъра под него, после завъртете стената на 180°.',
+    tipsBg:
+      'Въртете горния слой (U), докато цветът отпред съвпадне с центъра под него, после завъртете стената на 180°.',
     cases: [
       {
         id: 'daisy',
@@ -1696,15 +1899,19 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     subtitle: 'Insert all 4 white corners with Left / Right Triggers',
     subtitleBg: 'Поставяне на 4-те бели ъгъла с ляв и десен тригер',
     goal: 'Insert all 4 white corners into the bottom layer so every side matches its center.',
-    goalBg: 'Свалете 4-те бели ъгъла в долния слой, докато цялата бяла стена и долните странични редове са готови.',
+    goalBg:
+      'Свалете 4-те бели ъгъла в долния слой, докато цялата бяла стена и долните странични редове са готови.',
     algorithm: "R U R'",
     algorithmName: 'Left & Right Triggers',
     algorithmNameBg: 'Ляв и десен тригер',
     setupAlgorithm: "R U' R'",
-    mathExplanation: 'The 3-move triggers [L\', U\', L] and [R, U, R\'] insert corner pieces from top U into DFL/DFR while keeping the entire white cross on D invariant.',
-    mathExplanationBg: '3-ходовите тригери L\' U\' L и R U R\' поставят белите ъгли от горния слой в долните позиции DFL/DFR, запазвайки целия бял кръст на D непокътнат.',
+    mathExplanation:
+      "The 3-move triggers [L', U', L] and [R, U, R'] insert corner pieces from top U into DFL/DFR while keeping the entire white cross on D invariant.",
+    mathExplanationBg:
+      "3-ходовите тригери L' U' L и R U R' поставят белите ъгли от горния слой в долните позиции DFL/DFR, запазвайки целия бял кръст на D непокътнат.",
     tips: 'Align a top white corner over its target slot with U, then match Case 1–3; if stuck in the bottom layer, lift it out with Case 4.',
-    tipsBg: 'Подравнете горния бял ъгъл над целевото място с U и приложете Случай 1–3; ако е заклещен долу, изведете го със Случай 4.',
+    tipsBg:
+      'Подравнете горния бял ъгъл над целевото място с U и приложете Случай 1–3; ако е заклещен долу, изведете го със Случай 4.',
     cases: [
       {
         id: 'white_top_left',
@@ -1744,7 +1951,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
         badgeBg: 'Случай 3 · Отгоре',
         when: 'White sticker sits on Top between the matching corner centers.',
         whenBg: 'Белият стикер на горния ъгъл гледа право нагоре.',
-        actionSummary: 'Flip white outside (2× Right Trigger / R U2 R\') and insert down.',
+        actionSummary: "Flip white outside (2× Right Trigger / R U2 R') and insert down.",
         actionSummaryBg: 'Обръща бялото навън (като 2× десен тригер) и го слага долу.',
         description: 'Flip a top-facing white corner out and drop it cleanly into the bottom slot.',
         descriptionBg: 'Обръща сочещия нагоре бял ъгъл навън и го вкарва в долния слой.',
@@ -1776,15 +1983,19 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     subtitle: 'Place the 4 middle-layer edges using Left/Right triggers',
     subtitleBg: 'Поставяне на 4-те средни ръба с ляв и десен тригер',
     goal: 'Insert all 4 non-yellow middle edges into their slots while keeping the white bottom layer solved.',
-    goalBg: 'Поставете 4-те средни ръба без жълто на местата им, без да разваляте белия долен слой.',
+    goalBg:
+      'Поставете 4-те средни ръба без жълто на местата им, без да разваляте белия долен слой.',
     algorithm: "U' L' U' L U F U F'",
     algorithmName: 'Middle Edge Triggers (Move Left / Right)',
     algorithmNameBg: 'Вмъкване на среден ръб с тригери',
     setupAlgorithm: "F U' F' U' L' U L U",
-    mathExplanation: 'Conjugated left/right trigger sequences act inside Stab_G(Layer 1), moving an edge from U into FL or FR while leaving the entire solved first layer invariant.',
-    mathExplanationBg: 'Комбинацията от два тригера на съседни стени действа в стабилизатора Stab_G(Слой 1) — вмъква ръб от горния слой в средния, оставяйки целия първи слой непроменен.',
+    mathExplanation:
+      'Conjugated left/right trigger sequences act inside Stab_G(Layer 1), moving an edge from U into FL or FR while leaving the entire solved first layer invariant.',
+    mathExplanationBg:
+      'Комбинацията от два тригера на съседни стени действа в стабилизатора Stab_G(Слой 1) — вмъква ръб от горния слой в средния, оставяйки целия първи слой непроменен.',
     tips: 'Line up the edge above its matching center. Notice that the active trigger face changes after the first half!',
-    tipsBg: 'Завъртете горния слой, докато ръбът съвпадне с предния център. Обърнете внимание, че след първия тригер довършвате на съседната стена!',
+    tipsBg:
+      'Завъртете горния слой, докато ръбът съвпадне с предния център. Обърнете внимание, че след първия тригер довършвате на съседната стена!',
     cases: [
       {
         id: 'insert_left',
@@ -1796,8 +2007,10 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
         whenBg: 'Предният стикер съвпада с центъра, а горният — с ЛЕВИЯ център.',
         actionSummary: 'Push right → Left Trigger → turn top → Right Trigger on Left face.',
         actionSummaryBg: 'Бутнете надясно → Ляв тригер → Десен тригер на лявата стена.',
-        description: 'Moves the top-front edge down to the left of the center using a Left Trigger followed by a Right Trigger on the left face.',
-        descriptionBg: 'Сваля горния ръб в предно-левия среден слот чрез ляв тригер отпред и десен тригер на лявата стена.',
+        description:
+          'Moves the top-front edge down to the left of the center using a Left Trigger followed by a Right Trigger on the left face.',
+        descriptionBg:
+          'Сваля горния ръб в предно-левия среден слот чрез ляв тригер отпред и десен тригер на лявата стена.',
         algorithm: "U' L' U' L U F U F'",
         setupMoves: "F U' F' U' L' U L U",
       },
@@ -1811,8 +2024,10 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
         whenBg: 'Предният стикер съвпада с центъра, а горният — с ДЕСНИЯ център.',
         actionSummary: 'Push left → Right Trigger → turn top → Left Trigger on Right face.',
         actionSummaryBg: 'Бутнете наляво → Десен тригер → Ляв тригер на дясната стена.',
-        description: 'Moves the top-front edge down to the right of the center using a Right Trigger followed by a Left Trigger on the right face.',
-        descriptionBg: 'Сваля горния ръб в предно-десния среден слот чрез десен тригер отпред и ляв тригер на дясната стена.',
+        description:
+          'Moves the top-front edge down to the right of the center using a Right Trigger followed by a Left Trigger on the right face.',
+        descriptionBg:
+          'Сваля горния ръб в предно-десния среден слот чрез десен тригер отпред и ляв тригер на дясната стена.',
         algorithm: "U R U R' U' F' U' F",
         setupMoves: "F' U F U R U' R' U'",
       },
@@ -1826,8 +2041,10 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
         whenBg: 'Горе има само жълти ръбове, но средният слой не е завършен.',
         actionSummary: 'Swap a top yellow edge into the wrong slot to free the stuck edge.',
         actionSummaryBg: 'Вмъкнете горен жълт ръб в грешния слот, за да извадите ръба горе.',
-        description: 'Applies Move Right over a top yellow edge to swap it with a misplaced middle edge and lift it to the top layer.',
-        descriptionBg: 'Изпълнява „Вмъкване надясно“ над грешния слот, за да качи заклещения ръб на горния слой.',
+        description:
+          'Applies Move Right over a top yellow edge to swap it with a misplaced middle edge and lift it to the top layer.',
+        descriptionBg:
+          'Изпълнява „Вмъкване надясно“ над грешния слот, за да качи заклещения ръб на горния слой.',
         algorithm: "U R U R' U' F' U' F",
         setupMoves: "F' U F U R U' R' U'",
       },
@@ -1841,15 +2058,19 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     subtitle: 'Form the yellow cross on top (U)',
     subtitleBg: 'Образуване на жълт кръст на горната стена (U)',
     goal: 'Orient all 4 yellow top edges around the yellow center to form the yellow cross. Side colors and corners do not matter yet.',
-    goalBg: 'Ориентирайте 4-те жълти ръба около жълтия център, за да получите жълт кръст (Точка → L-форма → Линия → Кръст). Страничните цветове и ъглите още нямат значение.',
+    goalBg:
+      'Ориентирайте 4-те жълти ръба около жълтия център, за да получите жълт кръст (Точка → L-форма → Линия → Кръст). Страничните цветове и ъглите още нямат значение.',
     algorithm: "F R U R' U' F'",
-    algorithmName: 'Front · Right Trigger (R U R\') · U\' F\'',
-    algorithmNameBg: 'Предна стена · Десен тригер (R U R\') · U\' F\'',
+    algorithmName: "Front · Right Trigger (R U R') · U' F'",
+    algorithmNameBg: "Предна стена · Десен тригер (R U R') · U' F'",
     setupAlgorithm: "F U R U' R' F'",
-    mathExplanation: 'Conjugating F with [R, U] flips two top edges per execution while keeping all first two layers (F2L) invariant and conserving the edge-flip parity Σ flip ≡ 0 (mod 2).',
-    mathExplanationBg: 'Последователността завърта предната стена, прилага десен тригер и затваря, обръщайки точно 2 горни ръба без да променя долните два слоя (Σ flip ≡ 0 mod 2).',
-    tips: 'Make sure the correct front face is facing you (or turn U) before running the algorithm: L-shape at 9 & 12 o\'clock, Line horizontally.',
-    tipsBg: 'Уверете се, че гледате правилната предна стена (или подравнете с U): L-формата трябва да е на 9 и 12 часа, а линията — хоризонтално.',
+    mathExplanation:
+      'Conjugating F with [R, U] flips two top edges per execution while keeping all first two layers (F2L) invariant and conserving the edge-flip parity Σ flip ≡ 0 (mod 2).',
+    mathExplanationBg:
+      'Последователността завърта предната стена, прилага десен тригер и затваря, обръщайки точно 2 горни ръба без да променя долните два слоя (Σ flip ≡ 0 mod 2).',
+    tips: "Make sure the correct front face is facing you (or turn U) before running the algorithm: L-shape at 9 & 12 o'clock, Line horizontally.",
+    tipsBg:
+      'Уверете се, че гледате правилната предна стена (или подравнете с U): L-формата трябва да е на 9 и 12 часа, а линията — хоризонтално.',
     cases: [
       {
         id: 'dot',
@@ -1861,23 +2082,26 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
         whenBg: 'На горната стена свети само жълтият център (0 жълти ръба горе).',
         actionSummary: 'Execute once from any front face → forms an L-shape.',
         actionSummaryBg: 'Изпълнете веднъж от произволна стена → става L-форма.',
-        description: 'Performs F + Right Trigger (R U R\') + U\' F\' from any front face to turn the dot into an L-shape.',
+        description:
+          "Performs F + Right Trigger (R U R') + U' F' from any front face to turn the dot into an L-shape.",
         descriptionBg: 'Прилага алгоритъма от произволна стена, за да превърне точката в L-форма.',
         algorithm: "F R U R' U' F'",
         setupMoves: "F U R U' R' U R U' R' F' U2 F U R U' R' F'",
       },
       {
         id: 'l_shape',
-        name: 'L-Shape (9 & 12 o\'clock)',
+        name: "L-Shape (9 & 12 o'clock)",
         nameBg: 'L-форма (9 и 12 ч.)',
         badge: 'Case 2 · L-Shape',
         badgeBg: 'Случай 2 · L-форма',
-        when: 'Two adjacent yellow edges face Up at 9 and 12 o\'clock (left & back).',
+        when: "Two adjacent yellow edges face Up at 9 and 12 o'clock (left & back).",
         whenBg: 'Два съседни жълти ръба сочат нагоре на 9 и 12 часа (отляво и отзад).',
         actionSummary: 'Run once → forms Horizontal Line (repeat once more for Cross).',
         actionSummaryBg: 'Изпълнете веднъж → става Линия (след още веднъж → Кръст).',
-        description: 'With the L-shape in the top-left (9 and 12 o\'clock), execute once to form a horizontal line, then repeat for Cross.',
-        descriptionBg: 'При L-форма на 9 и 12 часа изпълнете алгоритъма — преминава в хоризонтална линия, а при повторно изпълнение в кръст.',
+        description:
+          "With the L-shape in the top-left (9 and 12 o'clock), execute once to form a horizontal line, then repeat for Cross.",
+        descriptionBg:
+          'При L-форма на 9 и 12 часа изпълнете алгоритъма — преминава в хоризонтална линия, а при повторно изпълнение в кръст.',
         algorithm: "F R U R' U' F'",
         setupMoves: "F U R U' R' U R U' R' F'",
       },
@@ -1891,8 +2115,10 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
         whenBg: 'Два срещуположни жълти ръба образуват хоризонтална линия отляво надясно.',
         actionSummary: 'Run once while holding the bar horizontally → Yellow Cross!',
         actionSummaryBg: 'Дръжте хоризонтално и изпълнете веднъж → Готов Жълт Кръст!',
-        description: 'Hold the horizontal bar left-to-right and run F + Right Trigger (R U R\') + U\' F\' once to finish the Yellow Cross.',
-        descriptionBg: 'Дръжте линията хоризонтално и изпълнете веднъж алгоритъма за готов жълт кръст.',
+        description:
+          "Hold the horizontal bar left-to-right and run F + Right Trigger (R U R') + U' F' once to finish the Yellow Cross.",
+        descriptionBg:
+          'Дръжте линията хоризонтално и изпълнете веднъж алгоритъма за готов жълт кръст.',
         algorithm: "F R U R' U' F'",
         setupMoves: "F U R U' R' F'",
       },
@@ -1906,15 +2132,19 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     subtitle: 'Orient all 4 top corners to make the entire UP face yellow',
     subtitleBg: 'Нареждане на цялата горна стена (U) в жълто',
     goal: 'Keep the yellow cross intact and orient the 4 top corners with Sune until the entire top face is yellow. You may see the same case twice in a row — keep going until the yellow face appears!',
-    goalBg: 'Запазете жълтия кръст и ориентирайте 4-те горни ъгъла, докато цялата горна стена стане жълта. Случаите не се редуват линейно — продължавайте до появата на жълтото лице.',
+    goalBg:
+      'Запазете жълтия кръст и ориентирайте 4-те горни ъгъла, докато цялата горна стена стане жълта. Случаите не се редуват линейно — продължавайте до появата на жълтото лице.',
     algorithm: "R U R' U R U2 R'",
-    algorithmName: 'Sune · Right Trigger (R U R\') + U R U2 R\'',
-    algorithmNameBg: 'Рибка (Sune) · Десен тригер (R U R\') + U R U2 R\'',
+    algorithmName: "Sune · Right Trigger (R U R') + U R U2 R'",
+    algorithmNameBg: "Рибка (Sune) · Десен тригер (R U R') + U R U2 R'",
     setupAlgorithm: "R U2 R' U' R U' R'",
-    mathExplanation: 'Sune twists 3 top corners cleanly inside Stab_G(F2L) while preserving all 4 top cross edge orientations. Since corner twist sum Σ twist ≡ 0 (mod 3), repeating Sune from the front-left corner reference always completes the yellow face.',
-    mathExplanationBg: 'Алгоритъмът Sune завърта 3 горни ъгъла в стабилизатора Stab_G(F2L), без да разваля горния кръст или долните два слоя (Σ twist ≡ 0 mod 3).',
+    mathExplanation:
+      'Sune twists 3 top corners cleanly inside Stab_G(F2L) while preserving all 4 top cross edge orientations. Since corner twist sum Σ twist ≡ 0 (mod 3), repeating Sune from the front-left corner reference always completes the yellow face.',
+    mathExplanationBg:
+      'Алгоритъмът Sune завърта 3 горни ъгъла в стабилизатора Stab_G(F2L), без да разваля горния кръст или долните два слоя (Σ twist ≡ 0 mod 3).',
     tips: 'Always focus on the front-left top corner (closest to you on the left): 0 corners → yellow facing Left; 1 corner → yellow on UP; 2 corners → yellow on front top-left.',
-    tipsBg: 'Следете най-близкия до Вас преден-ляв ъгъл: при 0 ъгъла — жълтото сочи наляво; при 1 — е отгоре; при 2 — е горе-вляво на предната стена.',
+    tipsBg:
+      'Следете най-близкия до Вас преден-ляв ъгъл: при 0 ъгъла — жълтото сочи наляво; при 1 — е отгоре; при 2 — е горе-вляво на предната стена.',
     cases: [
       {
         id: 'no_corners_yellow',
@@ -1923,11 +2153,14 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
         badge: '0 Corners',
         badgeBg: 'Случай 1 · 0 ъгъла',
         when: 'None of the 4 corners are yellow on UP; yellow tile faces out on the left corner.',
-        whenBg: 'Нито един жълт ъгъл горе — жълтият стикер на предния-ляв ъгъл сочи наляво (навън).',
+        whenBg:
+          'Нито един жълт ъгъл горе — жълтият стикер на предния-ляв ъгъл сочи наляво (навън).',
         actionSummary: 'Orient with U so left corner yellow faces out left → run algorithm.',
         actionSummaryBg: 'Жълтото от предния-ляв ъгъл да сочи наляво → изпълнете алгоритъма.',
-        description: 'With 0 yellow corners on top and the front-left corner\'s yellow tile facing out to the left, perform R U R\' U R U2 R\'.',
-        descriptionBg: 'При 0 жълти ъгъла горе и жълт стикер на предния-ляв ъгъл, сочещ навън наляво, приложете алгоритъма.',
+        description:
+          "With 0 yellow corners on top and the front-left corner's yellow tile facing out to the left, perform R U R' U R U2 R'.",
+        descriptionBg:
+          'При 0 жълти ъгъла горе и жълт стикер на предния-ляв ъгъл, сочещ навън наляво, приложете алгоритъма.',
         algorithm: "R U R' U R U2 R'",
         setupMoves: "R U2 R' U' R U R' U' R U' R'",
       },
@@ -1939,10 +2172,13 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
         badgeBg: 'Случай 2 · 1 ъгъл',
         when: 'Exactly 1 yellow corner on UP; place it on the bottom-left of the UP face.',
         whenBg: 'Точно 1 жълт ъгъл горе — поставете го долу-вляво на горната стена.',
-        actionSummary: 'Put the single yellow corner bottom-left → run algorithm (repeats if needed).',
+        actionSummary:
+          'Put the single yellow corner bottom-left → run algorithm (repeats if needed).',
         actionSummaryBg: 'Сложете жълтия ъгъл долу-вляво → изпълнете алгоритъма.',
-        description: 'Align the single yellow corner at bottom-left of the UP face and execute R U R\' U R U2 R\' until the yellow face appears.',
-        descriptionBg: 'Подравнете единия жълт ъгъл долу-вляво на горната стена и изпълнете алгоритъма до поява на жълтото лице.',
+        description:
+          "Align the single yellow corner at bottom-left of the UP face and execute R U R' U R U2 R' until the yellow face appears.",
+        descriptionBg:
+          'Подравнете единия жълт ъгъл долу-вляво на горната стена и изпълнете алгоритъма до поява на жълтото лице.',
         algorithm: "R U R' U R U2 R'",
         setupMoves: "R U2 R' U' R U' R'",
       },
@@ -1956,8 +2192,10 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
         whenBg: '2 жълти ъгъла горе (съседни или диагонални) — жълтото да е горе-вляво отпред.',
         actionSummary: 'Put yellow tile on top-left of front face → run algorithm → continue.',
         actionSummaryBg: 'Жълтият стикер да е горе-вляво на предната стена → приложете алгоритъма.',
-        description: 'Regardless of which 2 corners face Up, align so the front-left corner\'s yellow sticker is on top-left of the front face, then run R U R\' U R U2 R\'.',
-        descriptionBg: 'Независимо кои 2 ъгъла са горе, подравнете така, че жълтото да е горе-вляво на предната стена, и приложете алгоритъма.',
+        description:
+          "Regardless of which 2 corners face Up, align so the front-left corner's yellow sticker is on top-left of the front face, then run R U R' U R U2 R'.",
+        descriptionBg:
+          'Независимо кои 2 ъгъла са горе, подравнете така, че жълтото да е горе-вляво на предната стена, и приложете алгоритъма.',
         algorithm: "R U R' U R U2 R'",
         setupMoves: "R U2 R' U' R U R' U' R U R' U' R U' R' U2",
       },
@@ -1970,16 +2208,20 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     titleBg: 'Позициониране на Жълтите Ъгли',
     subtitle: 'Align all 4 top corners into their matching faces',
     subtitleBg: 'Поставяне на 4-те жълти ъгъла на правилните им места',
-    goal: 'Position all 4 top yellow corners cleanly while keeping the yellow top face and F2L solved: run L\' U R U\' L U R\', then restore the yellow face with Sune (R U R\' U R U2 R\').',
-    goalBg: 'Поставете 4-те жълти ъгъла по местата им при готово жълто лице: първо L\' U R U\' L U R\', след това върнете жълтата стена със Sune (R U R\' U R U2 R\').',
+    goal: "Position all 4 top yellow corners cleanly while keeping the yellow top face and F2L solved: run L' U R U' L U R', then restore the yellow face with Sune (R U R' U R U2 R').",
+    goalBg:
+      "Поставете 4-те жълти ъгъла по местата им при готово жълто лице: първо L' U R U' L U R', след това върнете жълтата стена със Sune (R U R' U R U2 R').",
     algorithm: "L' U R U' L U R' R U R' U R U2 R'",
-    algorithmName: 'Corner Swap (L\' U R U\' L U R\' + Sune)',
-    algorithmNameBg: 'Размяна на ъгли (L\' U R U\' L U R\' + Sune)',
+    algorithmName: "Corner Swap (L' U R U' L U R' + Sune)",
+    algorithmNameBg: "Размяна на ъгли (L' U R U' L U R' + Sune)",
     setupAlgorithm: "R U2 R' U' R U2 L' U R' U' L",
-    mathExplanation: 'Composing the 7-move Niklas prefix L\' U R U\' L U R\' with Sune (R U R\' U R U2 R\') keeps the two left corners fixed and swaps the two right corners while restoring full yellow face orientation and F2L.',
-    mathExplanationBg: 'Комбинацията от L\' U R U\' L U R\' и Sune оставя двата леви ъгъла неподвижни и разменя двата десни, възстановявайки жълтата горна стена и долните два слоя.',
-    tips: 'Don\'t be alarmed after the first 7 moves when only 1 yellow corner faces Up — the second half (Sune) brings back the full yellow face!',
-    tipsBg: 'Не се притеснявайте, че след първите 7 хода горе остава само 1 жълт ъгъл — втората част (Sune) веднага връща цялото жълто лице!',
+    mathExplanation:
+      "Composing the 7-move Niklas prefix L' U R U' L U R' with Sune (R U R' U R U2 R') keeps the two left corners fixed and swaps the two right corners while restoring full yellow face orientation and F2L.",
+    mathExplanationBg:
+      "Комбинацията от L' U R U' L U R' и Sune оставя двата леви ъгъла неподвижни и разменя двата десни, възстановявайки жълтата горна стена и долните два слоя.",
+    tips: "Don't be alarmed after the first 7 moves when only 1 yellow corner faces Up — the second half (Sune) brings back the full yellow face!",
+    tipsBg:
+      'Не се притеснявайте, че след първите 7 хода горе остава само 1 жълт ъгъл — втората част (Sune) веднага връща цялото жълто лице!',
     cases: [
       {
         id: 'no_matching_corners',
@@ -1991,8 +2233,10 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
         whenBg: 'Нито една от 4-те странични стени няма два еднакви горни ъгъла.',
         actionSummary: 'Run from any front face → creates 2 matching corners (then use Case 2).',
         actionSummaryBg: 'Изпълнете от коя да е стена → получават се 2 съвпадащи ъгъла.',
-        description: 'Using any face as the front, run L\' U R U\' L U R\' followed by R U R\' U R U2 R\' to create two matching corners on one face.',
-        descriptionBg: 'Изпълнете формулата от коя да е предна стена, за да получите два съвпадащи ъгъла на една стена.',
+        description:
+          "Using any face as the front, run L' U R U' L U R' followed by R U R' U R U2 R' to create two matching corners on one face.",
+        descriptionBg:
+          'Изпълнете формулата от коя да е предна стена, за да получите два съвпадащи ъгъла на една стена.',
         algorithm: "L' U R U' L U R' R U R' U R U2 R'",
         setupMoves: "R U2 R' U' R U2 L' U R' U' L U R U2 R' U' R U2 L' U R' U' L",
       },
@@ -2005,9 +2249,12 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
         when: 'Turn U so the 2 matching corners align with their center and sit on your LEFT.',
         whenBg: 'Подравнете с U двата еднакви ъгъла над центъра им и дръжте тази стена ОТЛЯВО.',
         actionSummary: 'Matching face on Left → run both parts once → all 4 corners align!',
-        actionSummaryBg: 'Съвпадащата стена отляво → изпълнете алгоритъма веднъж → всички 4 ъгъла са готови!',
-        description: 'Line up the two matching corners with their center, hold that face on the left, and perform L\' U R U\' L U R\' + R U R\' U R U2 R\'.',
-        descriptionBg: 'Напаснете двата съвпадащи ъгъла с техния център отляво и изпълнете двете части на алгоритъма.',
+        actionSummaryBg:
+          'Съвпадащата стена отляво → изпълнете алгоритъма веднъж → всички 4 ъгъла са готови!',
+        description:
+          "Line up the two matching corners with their center, hold that face on the left, and perform L' U R U' L U R' + R U R' U R U2 R'.",
+        descriptionBg:
+          'Напаснете двата съвпадащи ъгъла с техния център отляво и изпълнете двете части на алгоритъма.',
         algorithm: "L' U R U' L U R' R U R' U R U2 R'",
         setupMoves: "R U2 R' U' R U2 L' U R' U' L",
       },
@@ -2020,16 +2267,20 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     titleBg: 'Позициониране на Жълтите Ръбове (Финал!)',
     subtitle: 'Finish the cube with the solved face at the back',
     subtitleBg: 'Финално нареждане с готовата стена отзад',
-    goal: 'Hold the solved face at the BACK and run F2 U L R\' F2 L\' R U F2 until all 4 top edges line up and the cube is completely solved.',
-    goalBg: 'Дръжте готовата стена ОТЗАД и изпълнете F2 U L R\' F2 L\' R U F2, докато всички 4 горни ръба съвпаднат и кубчето е изцяло наредено.',
+    goal: "Hold the solved face at the BACK and run F2 U L R' F2 L' R U F2 until all 4 top edges line up and the cube is completely solved.",
+    goalBg:
+      "Дръжте готовата стена ОТЗАД и изпълнете F2 U L R' F2 L' R U F2, докато всички 4 горни ръба съвпаднат и кубчето е изцяло наредено.",
     algorithm: "F2 U L R' F2 L' R U F2",
-    algorithmName: 'Final Edge Cycle (F2 U L R\' F2 L\' R U F2)',
-    algorithmNameBg: 'Финален цикъл на ръбове (F2 U L R\' F2 L\' R U F2)',
+    algorithmName: "Final Edge Cycle (F2 U L R' F2 L' R U F2)",
+    algorithmNameBg: "Финален цикъл на ръбове (F2 U L R' F2 L' R U F2)",
     setupAlgorithm: "F2 U' R' L F2 R L' U' F2",
-    mathExplanation: 'Conjugated edge 3-cycle preserving all 8 corners, F2L, and top face orientation while cycling the remaining 3 top edges around the fixed back face.',
-    mathExplanationBg: 'Конюгиран 3-цикъл на горните ръбове (UF → UL → UR), който запазва задната стена, всички 8 ъгъла и долните два слоя непроменени.',
-    tips: 'If you don\'t have a solved face yet, put any face at the back and run the algorithm once to create one!',
-    tipsBg: 'Ако все още нямате напълно готова стена, поставете коя да е стена отзад и изпълнете алгоритъма веднъж — веднага ще получите готова стена.',
+    mathExplanation:
+      'Conjugated edge 3-cycle preserving all 8 corners, F2L, and top face orientation while cycling the remaining 3 top edges around the fixed back face.',
+    mathExplanationBg:
+      'Конюгиран 3-цикъл на горните ръбове (UF → UL → UR), който запазва задната стена, всички 8 ъгъла и долните два слоя непроменени.',
+    tips: "If you don't have a solved face yet, put any face at the back and run the algorithm once to create one!",
+    tipsBg:
+      'Ако все още нямате напълно готова стена, поставете коя да е стена отзад и изпълнете алгоритъма веднъж — веднага ще получите готова стена.',
     cases: [
       {
         id: 'solved_face_back',
@@ -2038,11 +2289,15 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
         badge: 'Case 1 · Solved Back',
         badgeBg: 'Случай 1 · Готова отзад',
         when: 'One side face is completely solved — hold that solved face at the BACK.',
-        whenBg: 'Една странична стена е напълно наредена — завъртете кубчето така, че тя да остане ОТЗАД.',
+        whenBg:
+          'Една странична стена е напълно наредена — завъртете кубчето така, че тя да остане ОТЗАД.',
         actionSummary: 'Keep solved face at the back → run once (or twice) to finish!',
-        actionSummaryBg: 'Готовата стена отзад → изпълнете веднъж (или два пъти) до крайно решение!',
-        description: 'Hold the cube with the solved face at the back and perform F2 U L R\' F2 L\' R U F2.',
-        descriptionBg: 'Дръжте готовата стена отзад и изпълнете алгоритъма, за да наредите останалите 3 ръба.',
+        actionSummaryBg:
+          'Готовата стена отзад → изпълнете веднъж (или два пъти) до крайно решение!',
+        description:
+          "Hold the cube with the solved face at the back and perform F2 U L R' F2 L' R U F2.",
+        descriptionBg:
+          'Дръжте готовата стена отзад и изпълнете алгоритъма, за да наредите останалите 3 ръба.',
         algorithm: "F2 U L R' F2 L' R U F2",
         setupMoves: "F2 U' R' L F2 R L' U' F2",
       },
@@ -2056,12 +2311,13 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
         whenBg: 'Нито една от 4-те странични стени все още не е изцяло наредена.',
         actionSummary: 'Use any face as back and run once → creates a solved face for Case 1.',
         actionSummaryBg: 'Използвайте коя да е стена отзад → появява се готова стена за Случай 1.',
-        description: 'Perform the algorithm once with any face at the back; one face will become completely solved so you can finish with Case 1.',
-        descriptionBg: 'Изпълнете алгоритъма веднъж с произволна стена отзад — след това едната стена ще стане готова.',
+        description:
+          'Perform the algorithm once with any face at the back; one face will become completely solved so you can finish with Case 1.',
+        descriptionBg:
+          'Изпълнете алгоритъма веднъж с произволна стена отзад — след това едната стена ще стане готова.',
         algorithm: "F2 U L R' F2 L' R U F2",
         setupMoves: "F2 U L R' F2 L' R U F2 U' F2 U L R' F2 L' R U F2 U",
       },
     ],
   },
 ];
-

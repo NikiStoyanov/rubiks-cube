@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   DestroyRef,
   ElementRef,
+  OnInit,
   signal,
   computed,
   inject,
@@ -43,7 +44,7 @@ const CYCLE_FACES: FaceName[] = ['U', 'D', 'F', 'B', 'L', 'R'];
     '(window:keydown.space)': 'onSpaceKey($event)',
   },
 })
-export class WebcamScannerComponent {
+export class WebcamScannerComponent implements OnInit {
   private readonly cubeStateService = inject(CubeStateService);
   private readonly languageService = inject(LanguageService);
   private readonly soundService = inject(SoundService);
@@ -99,7 +100,7 @@ export class WebcamScannerComponent {
 
   readonly centerDetectedFace = computed<FaceName>(() => this.detectedGrid()[1][1]);
   readonly isCenterMatching = computed<boolean>(
-    () => this.centerDetectedFace() === this.currentFace()
+    () => this.centerDetectedFace() === this.currentFace(),
   );
 
   // Active manual override brush (optional quick-correction color)
@@ -107,10 +108,10 @@ export class WebcamScannerComponent {
 
   // Live center RGB & optional per-face CIE Lab calibration
   readonly lastCenterRgb = signal<{ r: number; g: number; b: number }>({ r: 245, g: 245, b: 245 });
-  readonly calibratedLab = signal<Partial<Record<FaceName, { l: number; a: number; b: number }>>>({});
-  readonly hasCalibration = computed<boolean>(
-    () => Object.keys(this.calibratedLab()).length > 0
+  readonly calibratedLab = signal<Partial<Record<FaceName, { l: number; a: number; b: number }>>>(
+    {},
   );
+  readonly hasCalibration = computed<boolean>(() => Object.keys(this.calibratedLab()).length > 0);
 
   private mediaStream: MediaStream | null = null;
   private scanTimer: ReturnType<typeof setInterval> | null = null;
@@ -203,7 +204,7 @@ export class WebcamScannerComponent {
       const face = this.currentFace();
       if (!this.isCameraActive() && (this.scannedFaces()[face] || this.allFacesScanned())) {
         const grid: FaceName[][] = net[face].map((row) =>
-          row.map((cell) => this.hexToFaceName(cell.color, face))
+          row.map((cell) => this.hexToFaceName(cell.color, face)),
         );
         grid[1][1] = face;
         this.detectedGrid.set(grid);
@@ -327,7 +328,7 @@ export class WebcamScannerComponent {
     const grid = this.detectedGrid();
 
     const hexColors: string[][] = grid.map((row, r) =>
-      row.map((cellFace, c) => (r === 1 && c === 1 ? FACE_COLORS[face] : FACE_COLORS[cellFace]))
+      row.map((cellFace, c) => (r === 1 && c === 1 ? FACE_COLORS[face] : FACE_COLORS[cellFace])),
     );
 
     this.cubeStateService.setFaceStickers(face, hexColors);
@@ -375,14 +376,14 @@ export class WebcamScannerComponent {
     const demoMoves = RubikGroupAlgebra.parseAlgorithm("R U R' U' F' U2 L D' B2 R2 U");
     const scrambledState = RubikGroupAlgebra.applyAlgorithm(
       RubikGroupAlgebra.createIdentityState(),
-      demoMoves
+      demoMoves,
     );
     const demoNet = RubikGroupAlgebra.compute2DNet(scrambledState);
     this.cubeStateService.setCustomNet(demoNet);
 
     const face = this.currentFace();
     const currentFaceGrid: FaceName[][] = demoNet[face].map((row) =>
-      row.map((cell) => this.hexToFaceName(cell.color, face))
+      row.map((cell) => this.hexToFaceName(cell.color, face)),
     );
     this.detectedGrid.set(currentFaceGrid);
 
@@ -400,7 +401,10 @@ export class WebcamScannerComponent {
   onSpaceKey(event: Event): void {
     if (!this.isCameraActive()) return;
     const target = event.target as HTMLElement | null;
-    if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'BUTTON')) {
+    if (
+      target &&
+      (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'BUTTON')
+    ) {
       return;
     }
     event.preventDefault();
@@ -468,7 +472,7 @@ export class WebcamScannerComponent {
     ctx: CanvasRenderingContext2D,
     cx: number,
     cy: number,
-    halfSize: number
+    halfSize: number,
   ): { r: number; g: number; b: number } {
     const size = halfSize * 2;
     const imgData = ctx.getImageData(cx - halfSize, cy - halfSize, size, size).data;
@@ -606,11 +610,7 @@ export class WebcamScannerComponent {
     // Cool/daylight/LCD-lit White stickers have B >= R >= 0.62 * B with low-moderate saturation vs Blue's deep red absorption.
     const rgDiff = r - g;
     const gbDiff = g - b;
-    const isYellowHueBand =
-      h >= 38 &&
-      h < 88 &&
-      g >= r * 0.68 &&
-      r >= g * 0.64;
+    const isYellowHueBand = h >= 38 && h < 88 && g >= r * 0.68 && r >= g * 0.64;
 
     const hasSharpYellowBlueDrop =
       isYellowHueBand &&
@@ -740,4 +740,3 @@ export class WebcamScannerComponent {
     return fallback;
   }
 }
-

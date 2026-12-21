@@ -114,7 +114,7 @@ export class Permutation {
     if (exp === 0) return Permutation.identity(this.size);
     if (exp < 0) return this.invert().pow(-exp);
 
-    let base: Permutation = this;
+    let base = new Permutation([...this.mapping]);
     let result = Permutation.identity(this.size);
     let n = exp;
 

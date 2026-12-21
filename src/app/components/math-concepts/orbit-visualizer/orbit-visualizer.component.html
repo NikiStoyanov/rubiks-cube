@@ -4,7 +4,15 @@
     <div>
       <div class="mc-title-row">
         <!-- Orbit Icon -->
-        <svg class="icon-lg orbit-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg
+          class="icon-lg orbit-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
           <circle cx="12" cy="12" r="3" />
           <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(45 12 12)" />
           <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-45 12 12)" />
@@ -17,8 +25,18 @@
     </div>
     <div class="orbit-count-badge">
       <!-- Sparkles Icon -->
-      <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
+      <svg
+        class="icon-sm"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path
+          d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"
+        />
       </svg>
       <span>|Orb(x)| = {{ orbitData().orbitPositions.length }}</span>
     </div>
@@ -28,9 +46,9 @@
   <div class="orbit-controls-grid">
     <!-- Set X Selection -->
     <div>
-      <label class="mc-section-label orbit-label">
+      <span class="mc-section-label orbit-label">
         {{ t().targetSetLabel }}
-      </label>
+      </span>
       <div class="type-toggle-group">
         <button
           (click)="onTypeClick('corner')"
@@ -51,10 +69,11 @@
 
     <!-- Subgroup H Selection -->
     <div>
-      <label class="mc-section-label orbit-label">
+      <label for="orbit-subgroup-select" class="mc-section-label orbit-label">
         {{ t().actingSubgroupLabel }}
       </label>
       <select
+        id="orbit-subgroup-select"
         [value]="activeSubgroupId()"
         (change)="onSubgroupChange($event)"
         class="subgroup-select"
@@ -74,9 +93,7 @@
       <span class="mc-section-label">
         {{ t().choosePieceLabel }}
       </span>
-      <span class="selected-piece-label">
-        {{ t().selectedLabel }} {{ currentPieceName() }}
-      </span>
+      <span class="selected-piece-label"> {{ t().selectedLabel }} {{ currentPieceName() }} </span>
     </div>
     <div class="pieces-grid">
       @for (p of availablePieces(); track p.id) {
@@ -113,7 +130,15 @@
     <div class="theorem-top">
       <span class="theorem-heading">
         <!-- Network Icon -->
-        <svg class="icon-md orbit-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg
+          class="icon-md orbit-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
           <rect x="16" y="16" width="6" height="6" rx="1" />
           <rect x="2" y="16" width="6" height="6" rx="1" />
           <rect x="9" y="2" width="6" height="6" rx="1" />
@@ -134,10 +159,7 @@
     <!-- Orbit pieces badges -->
     <div class="orbit-badges-list">
       @for (name of orbitData().orbitNames; track name) {
-        <span
-          class="orbit-piece-pill"
-          [class.is-current]="name === currentPieceName()"
-        >
+        <span class="orbit-piece-pill" [class.is-current]="name === currentPieceName()">
           {{ name }}
         </span>
       }
@@ -152,24 +174,41 @@
         </span>
       </div>
       <div class="theorem-formula-box">
-        <app-math-view
-          [math]="orbitTheoremFormula()"
-          [block]="true"
-        />
+        <app-math-view [math]="orbitTheoremFormula()" [block]="true" />
       </div>
       <div class="theorem-explain">
         <div>
           @if (language() === 'bg') {
-            Всеки елемент <app-math-view math="h \in H" />, който премества парчето, принадлежи на съседен клас на стабилизатора <app-math-view [math]="'\\mathrm{Stab}_H(\\text{' + currentPieceName() + '})'" />.
+            Всеки елемент <app-math-view math="h \in H" />, който премества парчето, принадлежи на
+            съседен клас на стабилизатора
+            <app-math-view [math]="'\\mathrm{Stab}_H(\\text{' + currentPieceName() + '})'" />.
           } @else {
-            Every element <app-math-view math="h \in H" /> that moves the piece belongs to a coset of the stabilizer <app-math-view [math]="'\\mathrm{Stab}_H(\\text{' + currentPieceName() + '})'" />.
+            Every element <app-math-view math="h \in H" /> that moves the piece belongs to a coset
+            of the stabilizer
+            <app-math-view [math]="'\\mathrm{Stab}_H(\\text{' + currentPieceName() + '})'" />.
           }
         </div>
         <div class="theorem-explain-sub">
           @if (language() === 'bg') {
-            Общият брой достижими позиции (орбитата) е точно равен на индекса <app-math-view [math]="'[H : \\mathrm{Stab}_H(\\text{' + currentPieceName() + '})] = ' + orbitData().orbitPositions.length" />.
+            Общият брой достижими позиции (орбитата) е точно равен на индекса
+            <app-math-view
+              [math]="
+                '[H : \\mathrm{Stab}_H(\\text{' +
+                currentPieceName() +
+                '})] = ' +
+                orbitData().orbitPositions.length
+              "
+            />.
           } @else {
-            The total number of reachable positions (the orbit) equals the coset index <app-math-view [math]="'[H : \\mathrm{Stab}_H(\\text{' + currentPieceName() + '})] = ' + orbitData().orbitPositions.length" />.
+            The total number of reachable positions (the orbit) equals the coset index
+            <app-math-view
+              [math]="
+                '[H : \\mathrm{Stab}_H(\\text{' +
+                currentPieceName() +
+                '})] = ' +
+                orbitData().orbitPositions.length
+              "
+            />.
           }
         </div>
       </div>

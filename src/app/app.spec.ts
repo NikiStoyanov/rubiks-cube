@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { DeferBlockBehavior, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
 import { vi } from 'vitest';
@@ -14,6 +14,7 @@ describe('App', () => {
     await TestBed.configureTestingModule({
       imports: [App],
       providers: [provideRouter(routes)],
+      deferBlockBehavior: DeferBlockBehavior.Playthrough,
     }).compileComponents();
   });
 
@@ -24,9 +25,16 @@ describe('App', () => {
   }, 15000);
 
   it('should render title', async () => {
+    const router = TestBed.inject(Router);
     const fixture = TestBed.createComponent(App);
+    await router.navigateByUrl('/');
+    fixture.detectChanges();
     await fixture.whenStable();
+    fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('header img.logo-img')?.getAttribute('src')).toBe('logo.svg');
+    expect(compiled.querySelector('header h1')).toBeNull();
+    expect(compiled.querySelectorAll('h1').length).toBe(1);
     expect(compiled.querySelector('h1')?.textContent).toContain('Rubik');
   }, 15000);
 
@@ -97,7 +105,9 @@ describe('App', () => {
     expect(compiled.querySelector('.paint-3d-toolbar')).not.toBeNull();
     expect(compiled.querySelector('app-custom-cube app-webcam-scanner')).not.toBeNull();
 
-    const u00Sticker = compiled.querySelector('.net-mount app-cube-2d .face-U .sticker-btn') as HTMLButtonElement;
+    const u00Sticker = compiled.querySelector(
+      '.net-mount app-cube-2d .face-U .sticker-btn',
+    ) as HTMLButtonElement;
     expect(u00Sticker).not.toBeNull();
     u00Sticker.click();
     fixture.detectChanges();
@@ -138,7 +148,9 @@ describe('App', () => {
       fixture.detectChanges();
 
       const el = fixture.nativeElement as HTMLElement;
-      const filterBtns = el.querySelectorAll<HTMLButtonElement>('app-cycle-notation-panel .cycle-filter-btn');
+      const filterBtns = el.querySelectorAll<HTMLButtonElement>(
+        'app-cycle-notation-panel .cycle-filter-btn',
+      );
       expect(filterBtns.length).toBe(3);
 
       // All: contains both 1 corner 4-cycle and 1 edge 4-cycle (total 2 cycles)
@@ -168,7 +180,9 @@ describe('App', () => {
       const cumulativeCall = setHighlight.mock.calls.at(-1)?.[0];
       expect(cumulativeCall?.cycleData?.some((c) => c.elements.length >= 5)).toBe(true);
 
-      const scopeBtns = el.querySelectorAll<HTMLButtonElement>('app-cycle-notation-panel .cycle-scope-btn');
+      const scopeBtns = el.querySelectorAll<HTMLButtonElement>(
+        'app-cycle-notation-panel .cycle-scope-btn',
+      );
       expect(scopeBtns.length).toBe(2);
       scopeBtns[1].click();
       fixture.detectChanges();
@@ -188,11 +202,15 @@ describe('App', () => {
     fixture.detectChanges();
 
     const compiled = fixture.nativeElement as HTMLElement;
-    const settingsBtn = compiled.querySelector('app-header .btn-settings-header') as HTMLButtonElement;
+    const settingsBtn = compiled.querySelector(
+      'app-header .btn-settings-header',
+    ) as HTMLButtonElement;
     expect(settingsBtn).not.toBeNull();
 
     // Open shortcuts via global '?' key
     window.dispatchEvent(new KeyboardEvent('keydown', { key: '?' }));
+    fixture.detectChanges();
+    await fixture.whenStable();
     fixture.detectChanges();
     expect(fixture.componentInstance.activePanel()).toBe('shortcuts');
     expect(compiled.querySelector('app-workspace-panels app-shortcuts-modal')).not.toBeNull();
@@ -201,5 +219,38 @@ describe('App', () => {
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     fixture.detectChanges();
     expect(fixture.componentInstance.activePanel()).toBeNull();
+  }, 15000);
+
+  it('renders a semantic contentinfo footer on Home (full) and Tutorial (compact)', async () => {
+    const router = TestBed.inject(Router);
+    const fixture = TestBed.createComponent(App);
+
+    await router.navigateByUrl('/');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    const headerHost = compiled.querySelector('app-header') as HTMLElement;
+    expect(headerHost).not.toBeNull();
+    expect(getComputedStyle(headerHost).position).toBe('sticky');
+    expect(getComputedStyle(headerHost).top).toBe('0px');
+    const footerEl = compiled.querySelector('footer.app-footer');
+    expect(footerEl).not.toBeNull();
+    expect(footerEl!.closest('main')).toBeNull();
+    expect(footerEl!.classList.contains('compact')).toBe(false);
+    expect(footerEl!.querySelectorAll('a.footer-nav-link').length).toBe(5);
+    expect(footerEl!.querySelector('img.footer-logo-img')?.getAttribute('src')).toBe('logo.svg');
+    expect(compiled.querySelectorAll('h1').length).toBe(1);
+
+    await router.navigateByUrl('/tutorial');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const compactFooter = compiled.querySelector('footer.app-footer');
+    expect(compactFooter).not.toBeNull();
+    expect(compactFooter!.classList.contains('compact')).toBe(true);
+    expect(compactFooter!.querySelectorAll('a.footer-compact-link').length).toBe(5);
   }, 15000);
 });

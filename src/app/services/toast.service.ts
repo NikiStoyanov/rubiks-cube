@@ -26,4 +26,3 @@ export class ToastService {
     this.message.set(null);
   }
 }
-

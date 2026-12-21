@@ -37,11 +37,11 @@ export class CustomCubeComponent implements OnInit {
   readonly faceColors = FACE_COLORS;
 
   readonly reconstruction = computed<ReconstructionResult>(() =>
-    RubikGroupAlgebra.reconstructFrom2DNet(this.cubeStateService.customNet())
+    RubikGroupAlgebra.reconstructFrom2DNet(this.cubeStateService.customNet()),
   );
   readonly colorCounts = computed(() => this.reconstruction().colorCounts);
-  readonly readyColorsCount = computed(() =>
-    this.faceNames.filter((f) => this.colorCounts()[f] === 9).length
+  readonly readyColorsCount = computed(
+    () => this.faceNames.filter((f) => this.colorCounts()[f] === 9).length,
   );
   readonly orbitValidation = computed(() => this.reconstruction().orbitValidation);
   readonly isSolvable = computed(() => !!this.orbitValidation()?.isValidOrbit);

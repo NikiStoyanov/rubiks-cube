@@ -1,121 +1,118 @@
 <div class="moves-guide-card animate-fade-in">
-  <!-- Header -->
-  <div class="guide-top-header">
-    <div class="guide-title-group">
-      <span class="guide-badge">🧭 {{ isBg() ? 'Визуален справочник' : 'Visual Cube Guide' }}</span>
-      <h2 class="guide-main-title">{{ t().guidePanelTitle }}</h2>
-      <p class="guide-main-sub">{{ t().guidePanelSubtitle }}</p>
-    </div>
-
-    <div class="guide-top-actions">
-      @if (!showCloseBtn()) {
-        <a routerLink="/tutorial" class="guide-tutorial-link">
-          <span>🎓</span>
-          <span>{{ t().pageTutorial }} →</span>
-        </a>
-      }
-      @if (showCloseBtn()) {
-        <button type="button" (click)="close.emit()" class="guide-close-btn" [title]="t().modalCloseBtn">
-          &times;
-        </button>
-      }
-    </div>
-  </div>
-
   <!-- Section 1: General Cube Hold & Orientation (With Isometric Cube Pictures) -->
-  <section class="guide-section">
+  <section class="guide-section" [attr.aria-labelledby]="holdHeadingId">
     <div class="section-label-row">
-      <span class="section-icon">🤲</span>
-      <h3 class="section-title">{{ t().guideHoldSectionTitle }}</h3>
+      <span class="section-icon" aria-hidden="true">🤲</span>
+      <h2 [id]="holdHeadingId" class="section-title">{{ t().guideHoldSectionTitle }}</h2>
     </div>
 
     <div class="hold-cards-grid">
       <!-- Card 1: Standard Home Grip & Fixed Centers -->
-      <div class="hold-visual-card">
-        <app-cube-move-visual variant="hold-home" size="md" />
+      <article class="hold-visual-card">
+        <div class="hold-visual-stage">
+          <div class="hold-mini-item">
+            <app-cube-move-visual variant="hold-home" size="lg" />
+          </div>
+        </div>
         <div class="hold-card-text">
-          <h4 class="hold-card-title">
-            {{ isBg() ? '1. Основен захват (Home Grip) и фиксирани центрове' : '1. Standard Grip & Fixed Centers' }}
-          </h4>
+          <h3 class="hold-card-title">
+            {{ isBg() ? '1. Стандартен захват и центрове' : '1. Standard Grip & Fixed Centers' }}
+          </h3>
           <p class="hold-card-desc">
             {{
               isBg()
-                ? 'Палците лежат леко отпред на ПРЕДНАТА стена (F), средните/безименните пръсти поддържат отзад и отдолу, а показалците стоят горе отзад готови за U/U\'. Центровете са неподвижни (Жълто↔Бяло, Зелено↔Синьо, Червено↔Оранжево).'
-                : 'Rest thumbs on the FRONT face (F), middle/ring fingers along back/bottom, and index fingers ready on top back corners for quick U/U\' turns. Centers never move relative to each other.'
+                ? "Дръж палците отпред на F, средните и безименните отзад, а показалците горе за U/U'. Центровете не се
+            местят (Жълто↔Бяло, Зелено↔Синьо, Червено↔Оранжево)."
+                : "Rest thumbs on the FRONT face (F), middle/ring fingers along back/bottom, and index fingers ready on top
+            back corners for quick U/U' turns. Centers never move relative to each other."
             }}
           </p>
         </div>
-      </div>
+      </article>
 
       <!-- Card 2: Keeping Yellow Up / White Down -->
-      <div class="hold-visual-card">
-        <div class="dual-mini-pics">
-          <app-cube-move-visual variant="hold-daisy" size="sm" />
-          <span class="dual-arrow">→</span>
-          <app-cube-move-visual variant="hold-solve" size="sm" />
+      <article class="hold-visual-card">
+        <div class="hold-visual-stage">
+          <div class="dual-mini-pics">
+            <div class="hold-mini-item">
+              <app-cube-move-visual variant="hold-home" size="lg" />
+            </div>
+          </div>
         </div>
         <div class="hold-card-text">
-          <h4 class="hold-card-title">
-            {{ isBg() ? '2. Дръжте ЖЪЛТОТО отгоре (U), БЯЛОТО отдолу (D)' : '2. Keep YELLOW on Top (U), WHITE on Bottom (D)' }}
-          </h4>
+          <h3 class="hold-card-title">
+            {{
+              isBg()
+                ? '2. ЖЪЛТОТО отгоре (U), БЯЛОТО отдолу (D)'
+                : '2. Keep YELLOW on Top (U), WHITE on Bottom (D)'
+            }}
+          </h3>
           <p class="hold-card-desc">
             {{
               isBg()
-                ? 'Още от Маргаритката до финала дръжте жълтия център НАГОРЕ (U), а белия НАДОЛУ (D). Не обръщайте кубчето в ръцете си по средата на формула — за смяна на горен ъгъл завъртете само горния слой (U)!'
-                : 'From the Daisy step all the way to the finish, keep Yellow on Top (U) and White on Bottom (D). Never rotate the whole cube mid-algorithm — turn only the U layer when switching top slots!'
+                ? 'През цялото нареждане жълтият център стои отгоре (U), а белият – отдолу (D). Не обръщай кубчето по
+            средата на формула – върти само горния слой (U).'
+                : 'From the Daisy step all the way to the finish, keep Yellow on Top (U) and White on Bottom (D). Never
+            rotate the whole cube mid-algorithm — turn only the U layer when switching top slots!'
             }}
           </p>
         </div>
-      </div>
+      </article>
 
       <!-- Card 3: Clockwise / Prime / Double visual rule -->
-      <div class="hold-visual-card clock-card">
-        <div class="clock-trio-row">
-          <div class="clock-mini-item">
-            <app-cube-move-visual variant="clock-cw" size="sm" />
-            <span class="clock-code">X (напр. F, R)</span>
-            <span class="clock-caption">{{ isBg() ? '↻ 90° по часовника' : '↻ 90° Clockwise' }}</span>
-          </div>
-          <div class="clock-mini-item">
-            <app-cube-move-visual variant="clock-ccw" size="sm" />
-            <span class="clock-code is-prime">X' (Prime)</span>
-            <span class="clock-caption">{{ isBg() ? '↺ 90° обратно' : '↺ 90° Counter-CW' }}</span>
-          </div>
-          <div class="clock-mini-item">
-            <app-cube-move-visual variant="clock-double" size="sm" />
-            <span class="clock-code is-double">X2</span>
-            <span class="clock-caption">{{ isBg() ? '⟳ 180° (двоен ход)' : '⟳ 180° Half-Turn' }}</span>
+      <article class="hold-visual-card clock-card">
+        <div class="hold-visual-stage">
+          <div class="clock-trio-row">
+            <div class="clock-mini-item">
+              <app-cube-move-visual variant="clock-cw" size="lg" />
+              <span class="clock-code">X (напр. F, R)</span>
+              <span class="clock-caption">{{
+                isBg() ? '↻ 90° по часовника' : '↻ 90° Clockwise'
+              }}</span>
+            </div>
+            <div class="clock-mini-item">
+              <app-cube-move-visual variant="clock-ccw" size="lg" />
+              <span class="clock-code is-prime">X' (Prime)</span>
+              <span class="clock-caption">{{ isBg() ? '↺ 90° обратно' : '↺ 90° Counter-CW' }}</span>
+            </div>
           </div>
         </div>
         <div class="hold-card-text">
-          <h4 class="hold-card-title">
-            {{ isBg() ? '3. Как се определя посоката (По часовника спрямо стената)' : '3. Clockwise Rule (Looking Directly at Each Face)' }}
-          </h4>
+          <h3 class="hold-card-title">
+            {{
+              isBg()
+                ? '3. Посока на въртене (спрямо стената)'
+                : '3. Clockwise Rule (Looking Directly at Each Face)'
+            }}
+          </h3>
           <p class="hold-card-desc">
             {{
               isBg()
-                ? 'Правило на часовника: представете си, че гледате ПРАВО срещу конкретната стена (дори за L, D или B!). Без апостроф = 90° по часовника; с апостроф (\') = 90° обратно; с 2 = 180°.'
-                : 'Imagine looking straight AT that specific face (yes, even for L, D, or B!). Bare letter = 90° clockwise; Prime (\') = 90° counter-clockwise; 2 = 180° double turn.'
+                ? "Представи си, че гледаш право срещу стената, която въртиш (вкл. L, D и B). Само буква е 90° по часовника,
+            с апостроф (') – 90° обратно, а с 2 – 180°."
+                : "Imagine looking straight AT that specific face (yes, even for L, D, or B!). Bare letter = 90° clockwise;
+            Prime (') = 90° counter-clockwise; 2 = 180° double turn."
             }}
           </p>
         </div>
-      </div>
+      </article>
     </div>
   </section>
 
   <!-- Section 2: Visual Preview of Every Move -->
-  <section class="guide-section">
+  <section class="guide-section" [attr.aria-labelledby]="movesHeadingId">
     <div class="moves-header-bar">
       <div class="section-label-row">
-        <span class="section-icon">🎬</span>
-        <h3 class="section-title">{{ t().guideMovesSectionTitle }}</h3>
+        <span class="section-icon" aria-hidden="true">🎬</span>
+        <h2 [id]="movesHeadingId" class="section-title">{{ t().guideMovesSectionTitle }}</h2>
       </div>
 
-      <div class="cat-pills">
+      <div class="cat-pills" role="group" [attr.aria-label]="t().guideMovesSectionTitle">
         <button
           type="button"
           class="cat-pill"
           [class.active]="activeCategory() === 'all'"
+          [attr.aria-pressed]="activeCategory() === 'all'"
           (click)="setCategory('all')"
         >
           {{ isBg() ? 'Всички (24)' : 'All (24)' }}
@@ -124,6 +121,7 @@
           type="button"
           class="cat-pill"
           [class.active]="activeCategory() === 'basic'"
+          [attr.aria-pressed]="activeCategory() === 'basic'"
           (click)="setCategory('basic')"
         >
           {{ isBg() ? 'Основни 90° (12)' : 'Main 90° (12)' }}
@@ -132,6 +130,7 @@
           type="button"
           class="cat-pill"
           [class.active]="activeCategory() === 'double'"
+          [attr.aria-pressed]="activeCategory() === 'double'"
           (click)="setCategory('double')"
         >
           {{ isBg() ? 'Двойни 180° (6)' : 'Double 180° (6)' }}
@@ -140,6 +139,7 @@
           type="button"
           class="cat-pill"
           [class.active]="activeCategory() === 'slice'"
+          [attr.aria-pressed]="activeCategory() === 'slice'"
           (click)="setCategory('slice')"
         >
           {{ isBg() ? 'Средни слоеве M/E/S (6)' : 'Middle Slices (6)' }}
@@ -149,7 +149,7 @@
 
     <div class="moves-preview-grid">
       @for (item of filteredMoves(); track item.code) {
-        <div
+        <article
           class="move-preview-card"
           tabindex="0"
           [class.is-hovered]="hoveredMove() === item.code"
@@ -160,8 +160,8 @@
           (click)="toggleTouchPreview(item.code)"
         >
           <div class="move-card-top">
+            <h3 class="move-card-name">{{ isBg() ? item.nameBg : item.nameEn }}</h3>
             <span class="move-code-badge" [attr.data-color]="item.badgeColor">{{ item.code }}</span>
-            <span class="move-dir-chip">{{ item.dirIcon }} {{ isBg() ? item.dirBg : item.dirEn }}</span>
           </div>
 
           <div class="move-card-visual">
@@ -172,20 +172,7 @@
               [previewActive]="hoveredMove() === item.code"
             />
           </div>
-
-          <div class="move-card-name">{{ isBg() ? item.nameBg : item.nameEn }}</div>
-          <p class="move-card-desc">{{ isBg() ? item.descBg : item.descEn }}</p>
-
-          <div class="move-hover-status" [class.active]="hoveredMove() === item.code">
-            @if (hoveredMove() === item.code) {
-              <span>⟳</span>
-              <span>{{ isBg() ? 'Анимирано превю' : 'Live 3D preview' }}</span>
-            } @else {
-              <span>🖱️</span>
-              <span>{{ isBg() ? 'Посочи за превю' : 'Hover to preview' }}</span>
-            }
-          </div>
-        </div>
+        </article>
       }
     </div>
   </section>

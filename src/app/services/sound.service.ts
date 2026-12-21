@@ -7,14 +7,16 @@ export class SoundService {
   readonly isMuted = signal<boolean>(
     typeof localStorage !== 'undefined'
       ? localStorage.getItem('rubik_sound_muted') === 'true'
-      : false
+      : false,
   );
 
   private audioCtx: AudioContext | null = null;
 
   private getAudioContext(): AudioContext | null {
     if (typeof window === 'undefined') return null;
-    const AudioContextClass = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const AudioContextClass =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (!AudioContextClass) return null;
 
     if (!this.audioCtx) {
@@ -141,4 +143,3 @@ export class SoundService {
     }
   }
 }
-

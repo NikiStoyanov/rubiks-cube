@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LanguageService } from '../../services/language.service';
 import { CubeMovesGuideComponent } from '../shared/cube-moves-guide/cube-moves-guide.component';
@@ -15,5 +15,4 @@ import { CubeMoveVisualComponent } from '../shared/cube-move-visual/cube-move-vi
 export class HomeComponent {
   private readonly languageService = inject(LanguageService);
   readonly t = this.languageService.t;
-  readonly isHeroPreviewActive = signal<boolean>(false);
 }

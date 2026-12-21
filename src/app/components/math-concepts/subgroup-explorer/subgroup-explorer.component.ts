@@ -1,9 +1,6 @@
 import { Component, ChangeDetectionStrategy, inject, input, output } from '@angular/core';
 import { MathViewComponent } from '../../shared/math-view/math-view.component';
-import {
-  SUBGROUP_PRESETS,
-  ALGORITHM_PRESETS,
-} from '../../../math/group-algebra';
+import { SUBGROUP_PRESETS, ALGORITHM_PRESETS } from '../../../math/group-algebra';
 import { LanguageService } from '../../../services/language.service';
 
 @Component({

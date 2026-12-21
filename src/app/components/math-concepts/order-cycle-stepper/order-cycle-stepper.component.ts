@@ -42,11 +42,15 @@ export class OrderCycleStepperComponent {
   readonly presets = computed(() => {
     const lang = this.language();
     return [
-      { name: 'R² U²', alg: "R2 U2", order: 6 },
+      { name: 'R² U²', alg: 'R2 U2', order: 6 },
       { name: lang === 'bg' ? 'Суне' : 'Sune', alg: "R U R' U R U2 R'", order: 6 },
       { name: lang === 'bg' ? 'Слайс M’ U' : "Slice M' U", alg: "M' U", order: 56 },
-      { name: 'R U (ord=105)', alg: "R U", order: 105 },
-      { name: lang === 'bg' ? 'Суперфлип' : 'Superflip', alg: "U R2 F B R B2 R U2 L B2 R U' D' R2 F R' L B2 U2 F2", order: 2 },
+      { name: 'R U (ord=105)', alg: 'R U', order: 105 },
+      {
+        name: lang === 'bg' ? 'Суперфлип' : 'Superflip',
+        alg: "U R2 F B R B2 R U2 L B2 R U' D' R2 F R' L B2 U2 F2",
+        order: 2,
+      },
     ];
   });
 
@@ -80,7 +84,7 @@ export class OrderCycleStepperComponent {
               } else {
                 this.currentStep.set(next);
               }
-            }
+            },
           });
         }, 350);
       }
@@ -115,7 +119,7 @@ export class OrderCycleStepperComponent {
       algo: this.selectedAlgo(),
       onComplete: () => {
         this.currentStep.update((s) => (s + 1) % this.order());
-      }
+      },
     });
   }
 

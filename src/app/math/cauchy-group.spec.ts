@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
 import { RubikGroupAlgebra, FACE_COLORS } from './group-algebra';
-import { CubeState } from '../types/cube';
 
 describe("Group Theory: Rubik's Cube & Cauchy's Theorem Suite", () => {
   const initial = RubikGroupAlgebra.createIdentityState();
@@ -186,7 +185,7 @@ describe("Group Theory: Rubik's Cube & Cauchy's Theorem Suite", () => {
 
     it('verifies slice subgroup <M, E, S> fixes all 8 corners (corner stabilizer)', () => {
       let state = initial;
-      const sliceMoves = ["M", "E", "S", "M'", "E'", "S'"];
+      const sliceMoves = ['M', 'E', 'S', "M'", "E'", "S'"];
 
       for (const m of sliceMoves) {
         state = RubikGroupAlgebra.applyMove(state, m);
@@ -200,7 +199,7 @@ describe("Group Theory: Rubik's Cube & Cauchy's Theorem Suite", () => {
 
     it('proves conjugation preserves element order: ord(A B A^-1) = ord(B)', () => {
       const B = "R U R' U'"; // order 6
-      const setupA = "F";
+      const setupA = 'F';
       const conjugate = RubikGroupAlgebra.makeConjugate(setupA, B); // F (R U R' U') F'
 
       const ordB = RubikGroupAlgebra.computeElementOrder(B);
@@ -308,13 +307,21 @@ describe("Group Theory: Rubik's Cube & Cauchy's Theorem Suite", () => {
       }
 
       // Bottom row of U received the 3 orange stickers from right column of L
-      expect(net.U[2].map(x => x.color)).toEqual([FACE_COLORS.L, FACE_COLORS.L, FACE_COLORS.L]);
+      expect(net.U[2].map((x) => x.color)).toEqual([FACE_COLORS.L, FACE_COLORS.L, FACE_COLORS.L]);
       // Left column of R received the 3 yellow stickers from bottom row of U
-      expect([net.R[0][0].color, net.R[1][0].color, net.R[2][0].color]).toEqual([FACE_COLORS.U, FACE_COLORS.U, FACE_COLORS.U]);
+      expect([net.R[0][0].color, net.R[1][0].color, net.R[2][0].color]).toEqual([
+        FACE_COLORS.U,
+        FACE_COLORS.U,
+        FACE_COLORS.U,
+      ]);
       // Top row of D received the 3 red stickers from left column of R
-      expect(net.D[0].map(x => x.color)).toEqual([FACE_COLORS.R, FACE_COLORS.R, FACE_COLORS.R]);
+      expect(net.D[0].map((x) => x.color)).toEqual([FACE_COLORS.R, FACE_COLORS.R, FACE_COLORS.R]);
       // Right column of L received the 3 white stickers from top row of D
-      expect([net.L[0][2].color, net.L[1][2].color, net.L[2][2].color]).toEqual([FACE_COLORS.D, FACE_COLORS.D, FACE_COLORS.D]);
+      expect([net.L[0][2].color, net.L[1][2].color, net.L[2][2].color]).toEqual([
+        FACE_COLORS.D,
+        FACE_COLORS.D,
+        FACE_COLORS.D,
+      ]);
     });
 
     it('accurately computes 2D Net colors after move R', () => {
@@ -329,13 +336,29 @@ describe("Group Theory: Rubik's Cube & Cauchy's Theorem Suite", () => {
       }
 
       // Right col of U received green from right col of F
-      expect([net.U[0][2].color, net.U[1][2].color, net.U[2][2].color]).toEqual([FACE_COLORS.F, FACE_COLORS.F, FACE_COLORS.F]);
+      expect([net.U[0][2].color, net.U[1][2].color, net.U[2][2].color]).toEqual([
+        FACE_COLORS.F,
+        FACE_COLORS.F,
+        FACE_COLORS.F,
+      ]);
       // Right col of F received white from right col of D
-      expect([net.F[0][2].color, net.F[1][2].color, net.F[2][2].color]).toEqual([FACE_COLORS.D, FACE_COLORS.D, FACE_COLORS.D]);
+      expect([net.F[0][2].color, net.F[1][2].color, net.F[2][2].color]).toEqual([
+        FACE_COLORS.D,
+        FACE_COLORS.D,
+        FACE_COLORS.D,
+      ]);
       // Right col of D received blue from left col of B (inverted row)
-      expect([net.D[0][2].color, net.D[1][2].color, net.D[2][2].color]).toEqual([FACE_COLORS.B, FACE_COLORS.B, FACE_COLORS.B]);
+      expect([net.D[0][2].color, net.D[1][2].color, net.D[2][2].color]).toEqual([
+        FACE_COLORS.B,
+        FACE_COLORS.B,
+        FACE_COLORS.B,
+      ]);
       // Left col of B received yellow from right col of U (inverted row)
-      expect([net.B[0][0].color, net.B[1][0].color, net.B[2][0].color]).toEqual([FACE_COLORS.U, FACE_COLORS.U, FACE_COLORS.U]);
+      expect([net.B[0][0].color, net.B[1][0].color, net.B[2][0].color]).toEqual([
+        FACE_COLORS.U,
+        FACE_COLORS.U,
+        FACE_COLORS.U,
+      ]);
     });
 
     it('accurately reconstructs CubeState from scrambled moves', () => {
@@ -382,10 +405,14 @@ describe("Group Theory: Rubik's Cube & Cauchy's Theorem Suite", () => {
     });
 
     it('computes exact element order directly from CubeState transitions without string parsing', () => {
-      const algos = ['R', 'R2', "R U", "M' U", "R U R' U'", 'M2 E2 S2', "F R U' R' U' R U R' F'"];
+      const algos = ['R', 'R2', 'R U', "M' U", "R U R' U'", 'M2 E2 S2', "F R U' R' U' R U R' F'"];
       for (const alg of algos) {
         const after = RubikGroupAlgebra.applyAlgorithm(initial, alg);
-        const analysis = RubikGroupAlgebra.analyzeTransformation(initial, after, 'Scramble (ignored label)');
+        const analysis = RubikGroupAlgebra.analyzeTransformation(
+          initial,
+          after,
+          'Scramble (ignored label)',
+        );
         expect(analysis.order).toBe(RubikGroupAlgebra.computeElementOrder(alg));
       }
       expect(RubikGroupAlgebra.computeStateOrder(initial, initial)).toBe(1);

@@ -10,8 +10,8 @@ import {
   untracked,
 } from '@angular/core';
 import { LanguageService } from '../../../services/language.service';
-import { FACE_COLORS } from '../../../math/group-algebra';
-import { FaceName } from '../../../types/cube';
+import { FACE_COLORS, RubikGroupAlgebra } from '../../../math/group-algebra';
+import { FaceName, Net2DFaces, StandardMove } from '../../../types/cube';
 
 export type CellToken = FaceName | 'X';
 export type FaceGrid = [
@@ -22,6 +22,7 @@ export type FaceGrid = [
 
 export type MoveVisualVariant =
   | 'move'
+  | 'scrambled'
   | 'hold-home'
   | 'hold-daisy'
   | 'hold-solve'
@@ -54,7 +55,7 @@ interface AxisTurnConfig {
 }
 
 const MUTED_FILL = '#293548';
-const MUTED_STROKE = '#3b4a62';
+const MUTED_STROKE = '#475569';
 const ACTIVE_STROKE = '#090d16';
 const BODY_PLASTIC_FILL = '#090d16';
 const BODY_PLASTIC_STROKE = '#1e293b';
@@ -68,6 +69,81 @@ const TOKEN_COLORS: Record<CellToken, string> = {
   R: FACE_COLORS.R,
   X: MUTED_FILL,
 };
+
+const HEX_TO_TOKEN: Record<string, FaceName> = Object.fromEntries(
+  (Object.entries(FACE_COLORS) as [FaceName, string][]).map(([face, hex]) => [
+    hex.toLowerCase(),
+    face,
+  ]),
+) as Record<string, FaceName>;
+
+interface HeroStep {
+  net: Net2DFaces;
+  move: StandardMove | null;
+  durationMs: number;
+  turnMs: number;
+}
+
+const HERO_SCRAMBLE_MOVES: readonly StandardMove[] = ['R', 'U', "F'", "L'", 'D', 'B2', "R'", 'U'];
+const HERO_SOLVE_MOVES: readonly StandardMove[] = RubikGroupAlgebra.parseAlgorithm(
+  RubikGroupAlgebra.invertAlgorithm([...HERO_SCRAMBLE_MOVES]),
+);
+
+function netFaceToGrid(netFace: Net2DFaces[FaceName]): FaceGrid {
+  return netFace.map((row) =>
+    row.map((cell) => HEX_TO_TOKEN[cell.color.toLowerCase()] ?? 'X'),
+  ) as FaceGrid;
+}
+
+const HERO_TIMELINE: readonly HeroStep[] = (() => {
+  const steps: HeroStep[] = [];
+  let state = RubikGroupAlgebra.applyAlgorithm(
+    RubikGroupAlgebra.createIdentityState(),
+    HERO_SCRAMBLE_MOVES,
+  );
+
+  // Brief hold on initial scrambled state before starting to solve
+  steps.push({
+    net: RubikGroupAlgebra.compute2DNet(state),
+    move: null,
+    durationMs: 480,
+    turnMs: 0,
+  });
+
+  // Solve phase: execute exact inverse moves one by one back to solved identity
+  for (const move of HERO_SOLVE_MOVES) {
+    steps.push({
+      net: RubikGroupAlgebra.compute2DNet(state),
+      move,
+      durationMs: 520,
+      turnMs: 410,
+    });
+    state = RubikGroupAlgebra.applyMove(state, move);
+  }
+
+  // Showcase solved cube before smoothly scrambling again
+  steps.push({
+    net: RubikGroupAlgebra.compute2DNet(state),
+    move: null,
+    durationMs: 1400,
+    turnMs: 0,
+  });
+
+  // Smoothly re-scramble back to starting scrambled state for a seamless loop
+  for (const move of HERO_SCRAMBLE_MOVES) {
+    steps.push({
+      net: RubikGroupAlgebra.compute2DNet(state),
+      move,
+      durationMs: 310,
+      turnMs: 240,
+    });
+    state = RubikGroupAlgebra.applyMove(state, move);
+  }
+
+  return steps;
+})();
+
+const HERO_TOTAL_DURATION_MS = HERO_TIMELINE.reduce((acc, s) => acc + s.durationMs, 0);
 
 const AXIS_TURN_CONFIGS: Record<string, AxisTurnConfig> = {
   R: { axis: 'x', sliceCoord: 1, targetAngleRad: -Math.PI / 2 },
@@ -303,6 +379,24 @@ const MOVE_DEFS: Record<string, MoveVisualDef> = {
 };
 
 const VARIANT_DEFS: Record<Exclude<MoveVisualVariant, 'move'>, MoveVisualDef> = {
+  scrambled: {
+    u: [
+      ['L', 'D', 'R'],
+      ['F', 'U', 'L'],
+      ['D', 'R', 'B'],
+    ],
+    f: [
+      ['B', 'D', 'L'],
+      ['B', 'F', 'U'],
+      ['R', 'L', 'U'],
+    ],
+    r: [
+      ['D', 'B', 'U'],
+      ['L', 'R', 'D'],
+      ['F', 'D', 'B'],
+    ],
+    accent: '#38bdf8',
+  },
   'hold-home': {
     u: makeFullGrid('U'),
     f: makeFullGrid('F'),
@@ -498,7 +592,13 @@ function easeInOutCubic(t: number): number {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="move-visual-box" [class.size-md]="size() === 'md'" [class.is-previewing]="previewActive()">
+    <div
+      class="move-visual-box"
+      [class.size-md]="size() === 'md'"
+      [class.size-lg]="size() === 'lg'"
+      [class.is-previewing]="previewActive()"
+      [class.bare]="bare()"
+    >
       <svg
         viewBox="0 0 176 156"
         class="move-svg"
@@ -562,8 +662,8 @@ function easeInOutCubic(t: number): number {
           <polygon
             [attr.points]="outerHexPoints"
             fill="#090d16"
-            stroke="#334155"
-            stroke-width="1.3"
+            stroke="#475569"
+            stroke-width="1.35"
             stroke-linejoin="round"
           />
 
@@ -597,8 +697,16 @@ function easeInOutCubic(t: number): number {
             />
           }
 
-          <polygon [attr.points]="fFaceOverlayPoints" fill="rgba(15, 23, 42, 0.08)" pointer-events="none" />
-          <polygon [attr.points]="rFaceOverlayPoints" fill="rgba(15, 23, 42, 0.18)" pointer-events="none" />
+          <polygon
+            [attr.points]="fFaceOverlayPoints"
+            fill="rgba(15, 23, 42, 0.08)"
+            pointer-events="none"
+          />
+          <polygon
+            [attr.points]="rFaceOverlayPoints"
+            fill="rgba(15, 23, 42, 0.18)"
+            pointer-events="none"
+          />
           <path
             [attr.d]="innerRidgePath"
             fill="none"
@@ -611,217 +719,544 @@ function easeInOutCubic(t: number): number {
 
         <!-- Orientation / Hold Labels for Grip Cards -->
         @if (def().faceLabels) {
-          <g pointer-events="none" font-family="system-ui, sans-serif" font-weight="900" text-anchor="middle">
-            <rect x="78" y="39" width="20" height="16" rx="4" fill="rgba(15,23,42,0.85)" stroke="#facc15" stroke-width="1" />
-            <text x="88" y="50.5" fill="#facc15" font-size="10">U</text>
+          <g
+            pointer-events="none"
+            font-family="system-ui, sans-serif"
+            font-weight="900"
+            text-anchor="middle"
+          >
+            <rect
+              x="75"
+              y="37"
+              width="26"
+              height="22"
+              rx="5"
+              fill="#020617"
+              stroke="#facc15"
+              stroke-width="1.6"
+            />
+            <text x="88" y="53.5" fill="#fde047" font-size="15.5">U</text>
 
-            <rect x="52" y="84" width="20" height="16" rx="4" fill="rgba(15,23,42,0.85)" stroke="#4ade80" stroke-width="1" />
-            <text x="62" y="95.5" fill="#4ade80" font-size="10">F</text>
+            <rect
+              x="49"
+              y="82"
+              width="26"
+              height="22"
+              rx="5"
+              fill="#020617"
+              stroke="#4ade80"
+              stroke-width="1.6"
+            />
+            <text x="62" y="98.5" fill="#4ade80" font-size="15.5">F</text>
 
-            <rect x="104" y="84" width="20" height="16" rx="4" fill="rgba(15,23,42,0.85)" stroke="#f87171" stroke-width="1" />
-            <text x="114" y="95.5" fill="#f87171" font-size="10">R</text>
+            <rect
+              x="101"
+              y="82"
+              width="26"
+              height="22"
+              rx="5"
+              fill="#020617"
+              stroke="#f87171"
+              stroke-width="1.6"
+            />
+            <text x="114" y="98.5" fill="#fca5a5" font-size="15.5">R</text>
 
-            <text x="20" y="79" fill="#fb923c" font-size="9">← L</text>
-            <text x="152" y="42" fill="#60a5fa" font-size="9">B ↗</text>
-            <text x="88" y="150" fill="#e2e8f0" font-size="9">D ↓ ({{ isBg() ? 'Долу' : 'Bottom' }})</text>
+            <text x="17" y="83" fill="#fdba74" font-size="14.5">←L</text>
+            <text x="159" y="42" fill="#93c5fd" font-size="14.5">B↗</text>
+            <text x="88" y="152" fill="#f8fafc" font-size="14.5">↓ D</text>
           </g>
         }
 
         @if (variant() === 'hold-daisy' || variant() === 'hold-solve') {
-          <text
-            transform="translate(56, 132) rotate(30)"
-            text-anchor="middle"
-            fill="#cbd5e1"
-            font-size="6.8"
-            font-weight="800"
-            font-family="system-ui, sans-serif"
+          <g
             pointer-events="none"
+            font-family="system-ui, sans-serif"
+            font-weight="900"
+            text-anchor="middle"
           >
-            FRONT FACE
-          </text>
-          <text x="88" y="150" text-anchor="middle" fill="#cbd5e1" font-size="8.2" font-weight="700" font-family="system-ui, sans-serif">
-            {{ variant() === 'hold-daisy' ? (isBg() ? 'U = Жълт · D = Бял' : 'U = Yellow · D = White') : (isBg() ? 'Дъно D = Бяло' : 'Bottom D = White') }}
-          </text>
+            <rect
+              x="76"
+              y="38"
+              width="24"
+              height="20"
+              rx="5"
+              fill="#020617"
+              stroke="#facc15"
+              stroke-width="1.5"
+            />
+            <text x="88" y="53" fill="#fde047" font-size="14.5">U</text>
+
+            <rect
+              x="49"
+              y="82"
+              width="26"
+              height="22"
+              rx="5"
+              fill="#020617"
+              stroke="#4ade80"
+              stroke-width="1.6"
+            />
+            <text x="62" y="98.5" fill="#4ade80" font-size="15.5">F</text>
+
+            <text x="88" y="152" fill="#f8fafc" font-size="14.5">↓ D</text>
+          </g>
         }
 
         <!-- Crisp 3D Directional Rotation Arrows per Move -->
         <g [attr.opacity]="animatedSlicePolygons() ? 0.65 : 1" pointer-events="none">
           @switch (def().arrowKind) {
-          @case ('R') {
-            <g pointer-events="none">
-              <path d="M 80 113 Q 78 78 106 52" fill="none" stroke="#ffffff" stroke-width="4.4" stroke-linecap="round" opacity="0.22" />
-              <path d="M 80 113 Q 78 78 106 52" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round" />
-              <polygon points="110,48 100,51 106,58" fill="#38bdf8" />
-            </g>
-          }
-          @case ("R'") {
-            <g pointer-events="none">
-              <path d="M 106 52 Q 78 78 80 113" fill="none" stroke="#ffffff" stroke-width="4.4" stroke-linecap="round" opacity="0.22" />
-              <path d="M 106 52 Q 78 78 80 113" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round" />
-              <polygon points="80,119 75,110 84,110" fill="#38bdf8" />
-            </g>
-          }
-          @case ('R2') {
-            <g pointer-events="none">
-              <path d="M 105 55 Q 78 78 80 109" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round" />
-              <polygon points="109,50 100,53 105,59" fill="#38bdf8" />
-              <polygon points="80,116 75,107 84,107" fill="#38bdf8" />
-            </g>
-          }
+            @case ('R') {
+              <g pointer-events="none">
+                <path
+                  d="M 80 113 Q 78 78 106 52"
+                  fill="none"
+                  stroke="#ffffff"
+                  stroke-width="4.4"
+                  stroke-linecap="round"
+                  opacity="0.22"
+                />
+                <path
+                  d="M 80 113 Q 78 78 106 52"
+                  fill="none"
+                  stroke="#38bdf8"
+                  stroke-width="2.6"
+                  stroke-linecap="round"
+                />
+                <polygon points="110,48 100,51 106,58" fill="#38bdf8" />
+              </g>
+            }
+            @case ("R'") {
+              <g pointer-events="none">
+                <path
+                  d="M 106 52 Q 78 78 80 113"
+                  fill="none"
+                  stroke="#ffffff"
+                  stroke-width="4.4"
+                  stroke-linecap="round"
+                  opacity="0.22"
+                />
+                <path
+                  d="M 106 52 Q 78 78 80 113"
+                  fill="none"
+                  stroke="#38bdf8"
+                  stroke-width="2.6"
+                  stroke-linecap="round"
+                />
+                <polygon points="80,119 75,110 84,110" fill="#38bdf8" />
+              </g>
+            }
+            @case ('R2') {
+              <g pointer-events="none">
+                <path
+                  d="M 105 55 Q 78 78 80 109"
+                  fill="none"
+                  stroke="#38bdf8"
+                  stroke-width="2.6"
+                  stroke-linecap="round"
+                />
+                <polygon points="109,50 100,53 105,59" fill="#38bdf8" />
+                <polygon points="80,116 75,107 84,107" fill="#38bdf8" />
+              </g>
+            }
 
-          @case ('L') {
-            <g pointer-events="none">
-              <path d="M 70 37 Q 45 62 45 97" fill="none" stroke="#ffffff" stroke-width="4.4" stroke-linecap="round" opacity="0.22" />
-              <path d="M 70 37 Q 45 62 45 97" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round" />
-              <polygon points="45,103 40,94 50,94" fill="#38bdf8" />
-            </g>
-          }
-          @case ("L'") {
-            <g pointer-events="none">
-              <path d="M 45 97 Q 45 62 70 37" fill="none" stroke="#ffffff" stroke-width="4.4" stroke-linecap="round" opacity="0.22" />
-              <path d="M 45 97 Q 45 62 70 37" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round" />
-              <polygon points="74,34 65,36 70,42" fill="#38bdf8" />
-            </g>
-          }
-          @case ('L2') {
-            <g pointer-events="none">
-              <path d="M 69 40 Q 45 62 45 93" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round" />
-              <polygon points="73,35 64,38 69,44" fill="#38bdf8" />
-              <polygon points="45,100 40,91 50,91" fill="#38bdf8" />
-            </g>
-          }
+            @case ('L') {
+              <g pointer-events="none">
+                <path
+                  d="M 70 37 Q 45 62 45 97"
+                  fill="none"
+                  stroke="#ffffff"
+                  stroke-width="4.4"
+                  stroke-linecap="round"
+                  opacity="0.22"
+                />
+                <path
+                  d="M 70 37 Q 45 62 45 97"
+                  fill="none"
+                  stroke="#38bdf8"
+                  stroke-width="2.6"
+                  stroke-linecap="round"
+                />
+                <polygon points="45,103 40,94 50,94" fill="#38bdf8" />
+              </g>
+            }
+            @case ("L'") {
+              <g pointer-events="none">
+                <path
+                  d="M 45 97 Q 45 62 70 37"
+                  fill="none"
+                  stroke="#ffffff"
+                  stroke-width="4.4"
+                  stroke-linecap="round"
+                  opacity="0.22"
+                />
+                <path
+                  d="M 45 97 Q 45 62 70 37"
+                  fill="none"
+                  stroke="#38bdf8"
+                  stroke-width="2.6"
+                  stroke-linecap="round"
+                />
+                <polygon points="74,34 65,36 70,42" fill="#38bdf8" />
+              </g>
+            }
+            @case ('L2') {
+              <g pointer-events="none">
+                <path
+                  d="M 69 40 Q 45 62 45 93"
+                  fill="none"
+                  stroke="#38bdf8"
+                  stroke-width="2.6"
+                  stroke-linecap="round"
+                />
+                <polygon points="73,35 64,38 69,44" fill="#38bdf8" />
+                <polygon points="45,100 40,91 50,91" fill="#38bdf8" />
+              </g>
+            }
 
-          @case ('U') {
-            <g pointer-events="none">
-              <path d="M 122 65 Q 88 86 54 65" fill="none" stroke="#090d16" stroke-width="4.8" stroke-linecap="round" opacity="0.55" />
-              <path d="M 122 65 Q 88 86 54 65" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round" />
-              <polygon points="49,62 54,70 59,63" fill="#38bdf8" />
-            </g>
-          }
-          @case ("U'") {
-            <g pointer-events="none">
-              <path d="M 54 65 Q 88 86 122 65" fill="none" stroke="#090d16" stroke-width="4.8" stroke-linecap="round" opacity="0.55" />
-              <path d="M 54 65 Q 88 86 122 65" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round" />
-              <polygon points="127,62 117,63 122,70" fill="#38bdf8" />
-            </g>
-          }
-          @case ('U2') {
-            <g pointer-events="none">
-              <path d="M 118 65 Q 88 85 58 65" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round" />
-              <polygon points="52,61 57,69 62,62" fill="#38bdf8" />
-              <polygon points="124,61 114,62 119,69" fill="#38bdf8" />
-            </g>
-          }
+            @case ('U') {
+              <g pointer-events="none">
+                <path
+                  d="M 122 65 Q 88 86 54 65"
+                  fill="none"
+                  stroke="#090d16"
+                  stroke-width="4.8"
+                  stroke-linecap="round"
+                  opacity="0.55"
+                />
+                <path
+                  d="M 122 65 Q 88 86 54 65"
+                  fill="none"
+                  stroke="#38bdf8"
+                  stroke-width="2.6"
+                  stroke-linecap="round"
+                />
+                <polygon points="49,62 54,70 59,63" fill="#38bdf8" />
+              </g>
+            }
+            @case ("U'") {
+              <g pointer-events="none">
+                <path
+                  d="M 54 65 Q 88 86 122 65"
+                  fill="none"
+                  stroke="#090d16"
+                  stroke-width="4.8"
+                  stroke-linecap="round"
+                  opacity="0.55"
+                />
+                <path
+                  d="M 54 65 Q 88 86 122 65"
+                  fill="none"
+                  stroke="#38bdf8"
+                  stroke-width="2.6"
+                  stroke-linecap="round"
+                />
+                <polygon points="127,62 117,63 122,70" fill="#38bdf8" />
+              </g>
+            }
+            @case ('U2') {
+              <g pointer-events="none">
+                <path
+                  d="M 118 65 Q 88 85 58 65"
+                  fill="none"
+                  stroke="#38bdf8"
+                  stroke-width="2.6"
+                  stroke-linecap="round"
+                />
+                <polygon points="52,61 57,69 62,62" fill="#38bdf8" />
+                <polygon points="124,61 114,62 119,69" fill="#38bdf8" />
+              </g>
+            }
 
-          @case ('D') {
-            <g pointer-events="none">
-              <path d="M 54 114 Q 88 134 122 114" fill="none" stroke="#090d16" stroke-width="4.8" stroke-linecap="round" opacity="0.6" />
-              <path d="M 54 114 Q 88 134 122 114" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round" />
-              <polygon points="127,111 117,112 122,119" fill="#38bdf8" />
-            </g>
-          }
-          @case ("D'") {
-            <g pointer-events="none">
-              <path d="M 122 114 Q 88 134 54 114" fill="none" stroke="#090d16" stroke-width="4.8" stroke-linecap="round" opacity="0.6" />
-              <path d="M 122 114 Q 88 134 54 114" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round" />
-              <polygon points="49,111 54,119 59,112" fill="#38bdf8" />
-            </g>
-          }
-          @case ('D2') {
-            <g pointer-events="none">
-              <path d="M 58 115 Q 88 133 118 115" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round" />
-              <polygon points="52,112 57,119 62,113" fill="#38bdf8" />
-              <polygon points="124,112 114,113 119,119" fill="#38bdf8" />
-            </g>
-          }
+            @case ('D') {
+              <g pointer-events="none">
+                <path
+                  d="M 54 114 Q 88 134 122 114"
+                  fill="none"
+                  stroke="#090d16"
+                  stroke-width="4.8"
+                  stroke-linecap="round"
+                  opacity="0.6"
+                />
+                <path
+                  d="M 54 114 Q 88 134 122 114"
+                  fill="none"
+                  stroke="#38bdf8"
+                  stroke-width="2.6"
+                  stroke-linecap="round"
+                />
+                <polygon points="127,111 117,112 122,119" fill="#38bdf8" />
+              </g>
+            }
+            @case ("D'") {
+              <g pointer-events="none">
+                <path
+                  d="M 122 114 Q 88 134 54 114"
+                  fill="none"
+                  stroke="#090d16"
+                  stroke-width="4.8"
+                  stroke-linecap="round"
+                  opacity="0.6"
+                />
+                <path
+                  d="M 122 114 Q 88 134 54 114"
+                  fill="none"
+                  stroke="#38bdf8"
+                  stroke-width="2.6"
+                  stroke-linecap="round"
+                />
+                <polygon points="49,111 54,119 59,112" fill="#38bdf8" />
+              </g>
+            }
+            @case ('D2') {
+              <g pointer-events="none">
+                <path
+                  d="M 58 115 Q 88 133 118 115"
+                  fill="none"
+                  stroke="#38bdf8"
+                  stroke-width="2.6"
+                  stroke-linecap="round"
+                />
+                <polygon points="52,112 57,119 62,113" fill="#38bdf8" />
+                <polygon points="124,112 114,113 119,119" fill="#38bdf8" />
+              </g>
+            }
 
-          @case ('F') {
-            <g pointer-events="none">
-              <path d="M 50 75 A 15 17 0 1 1 56 105" fill="none" stroke="#090d16" stroke-width="4.8" stroke-linecap="round" opacity="0.55" />
-              <path d="M 50 75 A 15 17 0 1 1 56 105" fill="none" [attr.stroke]="def().accent" stroke-width="2.6" stroke-linecap="round" />
-              <polygon points="51,107 55,99 61,105" [attr.fill]="def().accent" />
-            </g>
-          }
-          @case ("F'") {
-            <g pointer-events="none">
-              <path d="M 56 105 A 15 17 0 1 0 50 75" fill="none" stroke="#090d16" stroke-width="4.8" stroke-linecap="round" opacity="0.55" />
-              <path d="M 56 105 A 15 17 0 1 0 50 75" fill="none" [attr.stroke]="def().accent" stroke-width="2.6" stroke-linecap="round" />
-              <polygon points="46,74 54,71 53,79" [attr.fill]="def().accent" />
-            </g>
-          }
-          @case ('F2') {
-            <g pointer-events="none">
-              <path d="M 48 80 A 15 17 0 1 1 70 101" fill="none" stroke="#090d16" stroke-width="4.8" stroke-linecap="round" opacity="0.55" />
-              <path d="M 48 80 A 15 17 0 1 1 70 101" fill="none" [attr.stroke]="def().accent" stroke-width="2.6" stroke-linecap="round" />
-              <polygon points="67,106 69,97 75,102" [attr.fill]="def().accent" />
-              <polygon points="45,76 53,77 48,84" [attr.fill]="def().accent" />
-            </g>
-          }
+            @case ('F') {
+              <g pointer-events="none">
+                <path
+                  d="M 50 75 A 15 17 0 1 1 56 105"
+                  fill="none"
+                  stroke="#090d16"
+                  stroke-width="4.8"
+                  stroke-linecap="round"
+                  opacity="0.55"
+                />
+                <path
+                  d="M 50 75 A 15 17 0 1 1 56 105"
+                  fill="none"
+                  [attr.stroke]="def().accent"
+                  stroke-width="2.6"
+                  stroke-linecap="round"
+                />
+                <polygon points="51,107 55,99 61,105" [attr.fill]="def().accent" />
+              </g>
+            }
+            @case ("F'") {
+              <g pointer-events="none">
+                <path
+                  d="M 56 105 A 15 17 0 1 0 50 75"
+                  fill="none"
+                  stroke="#090d16"
+                  stroke-width="4.8"
+                  stroke-linecap="round"
+                  opacity="0.55"
+                />
+                <path
+                  d="M 56 105 A 15 17 0 1 0 50 75"
+                  fill="none"
+                  [attr.stroke]="def().accent"
+                  stroke-width="2.6"
+                  stroke-linecap="round"
+                />
+                <polygon points="46,74 54,71 53,79" [attr.fill]="def().accent" />
+              </g>
+            }
+            @case ('F2') {
+              <g pointer-events="none">
+                <path
+                  d="M 48 80 A 15 17 0 1 1 70 101"
+                  fill="none"
+                  stroke="#090d16"
+                  stroke-width="4.8"
+                  stroke-linecap="round"
+                  opacity="0.55"
+                />
+                <path
+                  d="M 48 80 A 15 17 0 1 1 70 101"
+                  fill="none"
+                  [attr.stroke]="def().accent"
+                  stroke-width="2.6"
+                  stroke-linecap="round"
+                />
+                <polygon points="67,106 69,97 75,102" [attr.fill]="def().accent" />
+                <polygon points="45,76 53,77 48,84" [attr.fill]="def().accent" />
+              </g>
+            }
 
-          @case ('B') {
-            <g pointer-events="none">
-              <path d="M 129 97 Q 130 52 94 27" fill="none" stroke="#090d16" stroke-width="4.6" stroke-linecap="round" opacity="0.6" />
-              <path d="M 129 97 Q 130 52 94 27" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round" />
-              <polygon points="89,24 93,32 98,25" fill="#38bdf8" />
-            </g>
-          }
-          @case ("B'") {
-            <g pointer-events="none">
-              <path d="M 94 27 Q 130 52 129 97" fill="none" stroke="#090d16" stroke-width="4.6" stroke-linecap="round" opacity="0.6" />
-              <path d="M 94 27 Q 130 52 129 97" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round" />
-              <polygon points="129,103 124,94 134,94" fill="#38bdf8" />
-            </g>
-          }
-          @case ('B2') {
-            <g pointer-events="none">
-              <path d="M 129 92 Q 130 52 98 29" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round" />
-              <polygon points="93,26 97,34 102,27" fill="#38bdf8" />
-              <polygon points="129,99 124,90 134,90" fill="#38bdf8" />
-            </g>
-          }
+            @case ('B') {
+              <g pointer-events="none">
+                <path
+                  d="M 129 97 Q 130 52 94 27"
+                  fill="none"
+                  stroke="#090d16"
+                  stroke-width="4.6"
+                  stroke-linecap="round"
+                  opacity="0.6"
+                />
+                <path
+                  d="M 129 97 Q 130 52 94 27"
+                  fill="none"
+                  stroke="#38bdf8"
+                  stroke-width="2.6"
+                  stroke-linecap="round"
+                />
+                <polygon points="89,24 93,32 98,25" fill="#38bdf8" />
+              </g>
+            }
+            @case ("B'") {
+              <g pointer-events="none">
+                <path
+                  d="M 94 27 Q 130 52 129 97"
+                  fill="none"
+                  stroke="#090d16"
+                  stroke-width="4.6"
+                  stroke-linecap="round"
+                  opacity="0.6"
+                />
+                <path
+                  d="M 94 27 Q 130 52 129 97"
+                  fill="none"
+                  stroke="#38bdf8"
+                  stroke-width="2.6"
+                  stroke-linecap="round"
+                />
+                <polygon points="129,103 124,94 134,94" fill="#38bdf8" />
+              </g>
+            }
+            @case ('B2') {
+              <g pointer-events="none">
+                <path
+                  d="M 129 92 Q 130 52 98 29"
+                  fill="none"
+                  stroke="#38bdf8"
+                  stroke-width="2.6"
+                  stroke-linecap="round"
+                />
+                <polygon points="93,26 97,34 102,27" fill="#38bdf8" />
+                <polygon points="129,99 124,90 134,90" fill="#38bdf8" />
+              </g>
+            }
 
-          @case ('M') {
-            <g pointer-events="none">
-              <path d="M 88 46 Q 63 70 62 106" fill="none" stroke="#090d16" stroke-width="4.6" stroke-linecap="round" opacity="0.55" />
-              <path d="M 88 46 Q 63 70 62 106" fill="none" stroke="#e9d5ff" stroke-width="2.6" stroke-linecap="round" />
-              <polygon points="62,113 57,104 67,104" fill="#e9d5ff" />
-            </g>
-          }
-          @case ("M'") {
-            <g pointer-events="none">
-              <path d="M 62 106 Q 63 70 88 46" fill="none" stroke="#090d16" stroke-width="4.6" stroke-linecap="round" opacity="0.55" />
-              <path d="M 62 106 Q 63 70 88 46" fill="none" stroke="#e9d5ff" stroke-width="2.6" stroke-linecap="round" />
-              <polygon points="92,42 83,45 89,51" fill="#e9d5ff" />
-            </g>
-          }
-          @case ('E') {
-            <g pointer-events="none">
-              <path d="M 52 93 Q 88 113 124 93" fill="none" stroke="#090d16" stroke-width="4.6" stroke-linecap="round" opacity="0.55" />
-              <path d="M 52 93 Q 88 113 124 93" fill="none" stroke="#e9d5ff" stroke-width="2.6" stroke-linecap="round" />
-              <polygon points="129,90 119,91 124,98" fill="#e9d5ff" />
-            </g>
-          }
-          @case ("E'") {
-            <g pointer-events="none">
-              <path d="M 124 93 Q 88 113 52 93" fill="none" stroke="#090d16" stroke-width="4.6" stroke-linecap="round" opacity="0.55" />
-              <path d="M 124 93 Q 88 113 52 93" fill="none" stroke="#e9d5ff" stroke-width="2.6" stroke-linecap="round" />
-              <polygon points="47,90 52,98 57,91" fill="#e9d5ff" />
-            </g>
-          }
-          @case ('S') {
-            <g pointer-events="none">
-              <path d="M 73 41 Q 104 54 106 94" fill="none" stroke="#090d16" stroke-width="4.6" stroke-linecap="round" opacity="0.55" />
-              <path d="M 73 41 Q 104 54 106 94" fill="none" stroke="#e9d5ff" stroke-width="2.6" stroke-linecap="round" />
-              <polygon points="106,100 101,91 111,91" fill="#e9d5ff" />
-            </g>
-          }
-          @case ("S'") {
-            <g pointer-events="none">
-              <path d="M 106 94 Q 104 54 73 41" fill="none" stroke="#090d16" stroke-width="4.6" stroke-linecap="round" opacity="0.55" />
-              <path d="M 106 94 Q 104 54 73 41" fill="none" stroke="#e9d5ff" stroke-width="2.6" stroke-linecap="round" />
-              <polygon points="68,39 74,47 78,39" fill="#e9d5ff" />
-            </g>
-          }
+            @case ('M') {
+              <g pointer-events="none">
+                <path
+                  d="M 88 46 Q 63 70 62 106"
+                  fill="none"
+                  stroke="#090d16"
+                  stroke-width="4.6"
+                  stroke-linecap="round"
+                  opacity="0.55"
+                />
+                <path
+                  d="M 88 46 Q 63 70 62 106"
+                  fill="none"
+                  stroke="#e9d5ff"
+                  stroke-width="2.6"
+                  stroke-linecap="round"
+                />
+                <polygon points="62,113 57,104 67,104" fill="#e9d5ff" />
+              </g>
+            }
+            @case ("M'") {
+              <g pointer-events="none">
+                <path
+                  d="M 62 106 Q 63 70 88 46"
+                  fill="none"
+                  stroke="#090d16"
+                  stroke-width="4.6"
+                  stroke-linecap="round"
+                  opacity="0.55"
+                />
+                <path
+                  d="M 62 106 Q 63 70 88 46"
+                  fill="none"
+                  stroke="#e9d5ff"
+                  stroke-width="2.6"
+                  stroke-linecap="round"
+                />
+                <polygon points="92,42 83,45 89,51" fill="#e9d5ff" />
+              </g>
+            }
+            @case ('E') {
+              <g pointer-events="none">
+                <path
+                  d="M 52 93 Q 88 113 124 93"
+                  fill="none"
+                  stroke="#090d16"
+                  stroke-width="4.6"
+                  stroke-linecap="round"
+                  opacity="0.55"
+                />
+                <path
+                  d="M 52 93 Q 88 113 124 93"
+                  fill="none"
+                  stroke="#e9d5ff"
+                  stroke-width="2.6"
+                  stroke-linecap="round"
+                />
+                <polygon points="129,90 119,91 124,98" fill="#e9d5ff" />
+              </g>
+            }
+            @case ("E'") {
+              <g pointer-events="none">
+                <path
+                  d="M 124 93 Q 88 113 52 93"
+                  fill="none"
+                  stroke="#090d16"
+                  stroke-width="4.6"
+                  stroke-linecap="round"
+                  opacity="0.55"
+                />
+                <path
+                  d="M 124 93 Q 88 113 52 93"
+                  fill="none"
+                  stroke="#e9d5ff"
+                  stroke-width="2.6"
+                  stroke-linecap="round"
+                />
+                <polygon points="47,90 52,98 57,91" fill="#e9d5ff" />
+              </g>
+            }
+            @case ('S') {
+              <g pointer-events="none">
+                <path
+                  d="M 73 41 Q 104 54 106 94"
+                  fill="none"
+                  stroke="#090d16"
+                  stroke-width="4.6"
+                  stroke-linecap="round"
+                  opacity="0.55"
+                />
+                <path
+                  d="M 73 41 Q 104 54 106 94"
+                  fill="none"
+                  stroke="#e9d5ff"
+                  stroke-width="2.6"
+                  stroke-linecap="round"
+                />
+                <polygon points="106,100 101,91 111,91" fill="#e9d5ff" />
+              </g>
+            }
+            @case ("S'") {
+              <g pointer-events="none">
+                <path
+                  d="M 106 94 Q 104 54 73 41"
+                  fill="none"
+                  stroke="#090d16"
+                  stroke-width="4.6"
+                  stroke-linecap="round"
+                  opacity="0.55"
+                />
+                <path
+                  d="M 106 94 Q 104 54 73 41"
+                  fill="none"
+                  stroke="#e9d5ff"
+                  stroke-width="2.6"
+                  stroke-linecap="round"
+                />
+                <polygon points="68,39 74,47 78,39" fill="#e9d5ff" />
+              </g>
+            }
           }
         </g>
       </svg>
@@ -836,11 +1271,13 @@ function easeInOutCubic(t: number): number {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      background: rgba(2, 6, 23, 0.72);
-      border: 1px solid rgba(51, 65, 85, 0.7);
+      background: rgba(2, 6, 23, 0.9);
+      border: 1px solid rgba(100, 116, 139, 0.65);
       border-radius: 0.75rem;
       padding: 0.25rem 0.35rem;
-      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+      transition:
+        border-color 0.18s ease,
+        box-shadow 0.18s ease;
     }
 
     .move-visual-box.is-previewing {
@@ -855,7 +1292,39 @@ function easeInOutCubic(t: number): number {
     }
 
     .move-visual-box.size-md .move-svg {
-      height: 112px;
+      height: 102px;
+    }
+
+    .move-visual-box.size-lg .move-svg {
+      height: clamp(106px, 10.5vw, 168px);
+    }
+
+    .move-visual-box.bare {
+      background: transparent;
+      border: none;
+      padding: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    .move-visual-box.bare.size-md .move-svg {
+      height: 152px;
+    }
+
+    .move-visual-box.bare.size-lg .move-svg {
+      height: 210px;
+    }
+
+    @media (min-width: 768px) {
+      .move-visual-box.bare.size-lg .move-svg {
+        height: 250px;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .move-visual-box.bare.size-lg .move-svg {
+        height: 280px;
+      }
     }
   `,
 })
@@ -865,12 +1334,18 @@ export class CubeMoveVisualComponent {
 
   readonly move = input<string>('R');
   readonly variant = input<MoveVisualVariant>('move');
-  readonly size = input<'sm' | 'md'>('sm');
+  readonly size = input<'sm' | 'md' | 'lg'>('sm');
   readonly previewActive = input<boolean>(false);
+  readonly bare = input<boolean>(false);
 
   readonly isBg = computed(() => this.languageService.language() === 'bg');
   readonly shadowId = `mvShadow-${Math.random().toString(36).slice(2, 8)}`;
   readonly currentAngleRad = signal<number>(0);
+  readonly heroFrame = signal<{ net: Net2DFaces; move: StandardMove | null; angle: number }>({
+    net: HERO_TIMELINE[0].net,
+    move: null,
+    angle: 0,
+  });
 
   private readonly cx = 88;
   private readonly cy = 78;
@@ -882,7 +1357,9 @@ export class CubeMoveVisualComponent {
   private readonly eDown = { x: 0, y: this.L };
 
   private rafId: number | null = null;
+  private heroRafId: number | null = null;
   private animStartMs = 0;
+  private heroAnimStartMs = 0;
 
   constructor() {
     effect(() => {
@@ -909,7 +1386,7 @@ export class CubeMoveVisualComponent {
       const tick = (now: number) => {
         const elapsed = (now - this.animStartMs) % loopDurationMs;
         // 0..760ms immediate smooth rotate 0->target, 760..1300ms hold turned result, 1300..1500ms ease back
-        let progress = 0;
+        let progress: number;
         if (elapsed < 760) {
           progress = easeInOutCubic(elapsed / 760);
         } else if (elapsed < 1300) {
@@ -925,7 +1402,29 @@ export class CubeMoveVisualComponent {
       this.rafId = requestAnimationFrame(tick);
     });
 
-    this.destroyRef.onDestroy(() => this.stopHoverLoop());
+    effect(() => {
+      const v = this.variant();
+      untracked(() => this.stopHeroLoop());
+
+      if (v !== 'scrambled' || typeof requestAnimationFrame === 'undefined') {
+        return;
+      }
+
+      this.heroAnimStartMs = performance.now();
+
+      const tickHero = (now: number) => {
+        const cycleElapsed = (now - this.heroAnimStartMs) % HERO_TOTAL_DURATION_MS;
+        this.heroFrame.set(this.evaluateHeroFrame(cycleElapsed));
+        this.heroRafId = requestAnimationFrame(tickHero);
+      };
+
+      this.heroRafId = requestAnimationFrame(tickHero);
+    });
+
+    this.destroyRef.onDestroy(() => {
+      this.stopHoverLoop();
+      this.stopHeroLoop();
+    });
   }
 
   private stopHoverLoop(): void {
@@ -935,10 +1434,55 @@ export class CubeMoveVisualComponent {
     }
   }
 
+  private stopHeroLoop(): void {
+    if (this.heroRafId !== null && typeof cancelAnimationFrame !== 'undefined') {
+      cancelAnimationFrame(this.heroRafId);
+      this.heroRafId = null;
+    }
+  }
+
+  evaluateHeroFrame(elapsedMs: number): {
+    net: Net2DFaces;
+    move: StandardMove | null;
+    angle: number;
+  } {
+    let t =
+      ((elapsedMs % HERO_TOTAL_DURATION_MS) + HERO_TOTAL_DURATION_MS) % HERO_TOTAL_DURATION_MS;
+    for (const step of HERO_TIMELINE) {
+      if (t < step.durationMs) {
+        if (!step.move || step.turnMs <= 0) {
+          return { net: step.net, move: null, angle: 0 };
+        }
+        const turnCfg = AXIS_TURN_CONFIGS[step.move];
+        if (!turnCfg) {
+          return { net: step.net, move: null, angle: 0 };
+        }
+        const progress = t >= step.turnMs ? 1 : easeInOutCubic(t / step.turnMs);
+        return {
+          net: step.net,
+          move: step.move,
+          angle: turnCfg.targetAngleRad * progress,
+        };
+      }
+      t -= step.durationMs;
+    }
+    return { net: HERO_TIMELINE[0].net, move: null, angle: 0 };
+  }
+
   private pt(leftSteps: number, rightSteps: number, downSteps: number): { x: number; y: number } {
     return {
-      x: +(this.cx + leftSteps * this.eLeft.x + rightSteps * this.eRight.x + downSteps * this.eDown.x).toFixed(2),
-      y: +(this.cy + leftSteps * this.eLeft.y + rightSteps * this.eRight.y + downSteps * this.eDown.y).toFixed(2),
+      x: +(
+        this.cx +
+        leftSteps * this.eLeft.x +
+        rightSteps * this.eRight.x +
+        downSteps * this.eDown.x
+      ).toFixed(2),
+      y: +(
+        this.cy +
+        leftSteps * this.eLeft.y +
+        rightSteps * this.eRight.y +
+        downSteps * this.eDown.y
+      ).toFixed(2),
     };
   }
 
@@ -957,11 +1501,21 @@ export class CubeMoveVisualComponent {
     .map((p) => this.fmt(p))
     .join(' ');
 
-  readonly fFaceOverlayPoints = [this.pt(3, 0, 0), this.pt(0, 0, 0), this.pt(0, 0, 3), this.pt(3, 0, 3)]
+  readonly fFaceOverlayPoints = [
+    this.pt(3, 0, 0),
+    this.pt(0, 0, 0),
+    this.pt(0, 0, 3),
+    this.pt(3, 0, 3),
+  ]
     .map((p) => this.fmt(p))
     .join(' ');
 
-  readonly rFaceOverlayPoints = [this.pt(0, 0, 0), this.pt(0, 3, 0), this.pt(0, 3, 3), this.pt(0, 0, 3)]
+  readonly rFaceOverlayPoints = [
+    this.pt(0, 0, 0),
+    this.pt(0, 3, 0),
+    this.pt(0, 3, 3),
+    this.pt(0, 0, 3),
+  ]
     .map((p) => this.fmt(p))
     .join(' ');
 
@@ -975,6 +1529,15 @@ export class CubeMoveVisualComponent {
 
   readonly def = computed<MoveVisualDef>(() => {
     const v = this.variant();
+    if (v === 'scrambled') {
+      const net = this.heroFrame().net;
+      return {
+        u: netFaceToGrid(net.U),
+        f: netFaceToGrid(net.F),
+        r: netFaceToGrid(net.R),
+        accent: '#38bdf8',
+      };
+    }
     if (v !== 'move') {
       return VARIANT_DEFS[v];
     }
@@ -982,6 +1545,16 @@ export class CubeMoveVisualComponent {
   });
 
   readonly animatedSlicePolygons = computed<SvgPoly[] | null>(() => {
+    if (this.variant() === 'scrambled') {
+      const frame = this.heroFrame();
+      if (!frame.move || Math.abs(frame.angle) < 0.005) {
+        return null;
+      }
+      const turnCfg = AXIS_TURN_CONFIGS[frame.move];
+      if (!turnCfg) return null;
+      return this.buildAnimated3DSlicePolys(turnCfg, frame.angle, frame.net);
+    }
+
     const angle = this.currentAngleRad();
     if (this.variant() !== 'move' || Math.abs(angle) < 0.005) {
       return null;
@@ -998,22 +1571,48 @@ export class CubeMoveVisualComponent {
       this.def().u,
       this.pt(3, 3, 0),
       { x: -this.eRight.x, y: -this.eRight.y },
-      { x: -this.eLeft.x, y: -this.eLeft.y }
-    )
+      { x: -this.eLeft.x, y: -this.eLeft.y },
+    ),
   );
 
   readonly fPolygons = computed<SvgPoly[]>(() =>
-    this.buildFacePolygons(this.def().f, this.pt(3, 0, 0), this.eDown, { x: -this.eLeft.x, y: -this.eLeft.y })
+    this.buildFacePolygons(this.def().f, this.pt(3, 0, 0), this.eDown, {
+      x: -this.eLeft.x,
+      y: -this.eLeft.y,
+    }),
   );
 
   readonly rPolygons = computed<SvgPoly[]>(() =>
-    this.buildFacePolygons(this.def().r, this.pt(0, 0, 0), this.eDown, this.eRight)
+    this.buildFacePolygons(this.def().r, this.pt(0, 0, 0), this.eDown, this.eRight),
   );
+
+  private getExteriorStickerHex(
+    net: Net2DFaces,
+    face: FaceName,
+    ix: number,
+    iy: number,
+    iz: number,
+  ): string {
+    switch (face) {
+      case 'U':
+        return net.U[iz + 1][ix + 1].color;
+      case 'D':
+        return net.D[1 - iz][ix + 1].color;
+      case 'F':
+        return net.F[1 - iy][ix + 1].color;
+      case 'B':
+        return net.B[1 - iy][1 - ix].color;
+      case 'L':
+        return net.L[1 - iy][iz + 1].color;
+      case 'R':
+        return net.R[1 - iy][1 - iz].color;
+    }
+  }
 
   /**
    * Builds exact back-to-front slab-sorted 3D isometric polygons for all 27 cubies with the active slice rotated by `angle`.
    */
-  buildAnimated3DSlicePolys(cfg: AxisTurnConfig, angle: number): SvgPoly[] {
+  buildAnimated3DSlicePolys(cfg: AxisTurnConfig, angle: number, net?: Net2DFaces): SvgPoly[] {
     interface DepthPoly extends SvgPoly {
       slab: number;
       cubieDepth: number;
@@ -1025,14 +1624,24 @@ export class CubeMoveVisualComponent {
     const hx = this.L * this.cos30;
     const hy = this.L * this.sin30;
 
-    const projectVerts = (verts: readonly Vec3[], ix: number, iy: number, iz: number, theta: number) => {
+    const projectVerts = (
+      verts: readonly Vec3[],
+      ix: number,
+      iy: number,
+      iz: number,
+      theta: number,
+    ) => {
       let cx = 0;
       let cy = 0;
       let cz = 0;
       const pts: string[] = [];
 
       for (const localV of verts) {
-        const wp = rotatePoint({ x: ix + localV.x, y: iy + localV.y, z: iz + localV.z }, cfg.axis, theta);
+        const wp = rotatePoint(
+          { x: ix + localV.x, y: iy + localV.y, z: iz + localV.z },
+          cfg.axis,
+          theta,
+        );
         cx += wp.x;
         cy += wp.y;
         cz += wp.z;
@@ -1077,9 +1686,13 @@ export class CubeMoveVisualComponent {
               const sticker = projectVerts(fd.stickerVerts, ix, iy, iz, theta);
               polys.push({
                 points: sticker.points,
-                fill: inSlice ? FACE_COLORS[fd.face] : MUTED_FILL,
-                stroke: inSlice ? ACTIVE_STROKE : MUTED_STROKE,
-                strokeWidth: inSlice ? 0.75 : 0.55,
+                fill: net
+                  ? this.getExteriorStickerHex(net, fd.face, ix, iy, iz)
+                  : inSlice
+                    ? FACE_COLORS[fd.face]
+                    : MUTED_FILL,
+                stroke: net || inSlice ? ACTIVE_STROKE : MUTED_STROKE,
+                strokeWidth: net || inSlice ? 0.75 : 0.55,
                 slab,
                 cubieDepth,
                 faceDepth: sticker.depth,
@@ -1096,7 +1709,7 @@ export class CubeMoveVisualComponent {
         a.slab - b.slab ||
         a.cubieDepth - b.cubieDepth ||
         a.faceDepth - b.faceDepth ||
-        a.isSticker - b.isSticker
+        a.isSticker - b.isSticker,
     );
     return polys;
   }
@@ -1105,7 +1718,7 @@ export class CubeMoveVisualComponent {
     grid: FaceGrid,
     origin: { x: number; y: number },
     vRow: { x: number; y: number },
-    vCol: { x: number; y: number }
+    vCol: { x: number; y: number },
   ): SvgPoly[] {
     const pad = 0.085;
     const polys: SvgPoly[] = [];

@@ -23,7 +23,13 @@ import { RubikGroupAlgebra } from '../../../math/group-algebra';
         <div class="share-header">
           <div class="share-header-left">
             <div class="share-header-icon">
-              <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <svg
+                class="icon-md"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
                 <circle cx="18" cy="5" r="3" />
                 <circle cx="6" cy="12" r="3" />
                 <circle cx="18" cy="19" r="3" />
@@ -36,9 +42,7 @@ import { RubikGroupAlgebra } from '../../../math/group-algebra';
               <p class="share-subtitle">{{ t().shareModalDesc }}</p>
             </div>
           </div>
-          <button type="button" (click)="close.emit()" class="share-close-btn">
-            &times;
-          </button>
+          <button type="button" (click)="close.emit()" class="share-close-btn">&times;</button>
         </div>
 
         <!-- State Status Pill -->
@@ -60,7 +64,7 @@ import { RubikGroupAlgebra } from '../../../math/group-algebra';
 
         <!-- Section 1: Direct URL Link -->
         <div class="share-field">
-          <label class="share-field-label">
+          <label for="share-url-input" class="share-field-label">
             <span>{{ t().shareDirectLink }}</span>
             @if (isLinkCopied()) {
               <span class="copied-badge animate-fade-in">✓ {{ t().shareLinkCopied }}</span>
@@ -68,24 +72,33 @@ import { RubikGroupAlgebra } from '../../../math/group-algebra';
           </label>
           <div class="share-input-row">
             <input
+              id="share-url-input"
               type="text"
               readonly
               [value]="shareUrl()"
               (click)="selectInput($event)"
               class="share-input share-input--cyan"
             />
-            <button
-              type="button"
-              (click)="copyShareLink()"
-              class="copy-primary-btn"
-            >
+            <button type="button" (click)="copyShareLink()" class="copy-primary-btn">
               @if (isLinkCopied()) {
-                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <svg
+                  class="icon-sm"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
                   <polyline points="20 6 9 17 4 12" />
                 </svg>
                 <span>✓</span>
               } @else {
-                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <svg
+                  class="icon-sm"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
                   <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
                   <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
                 </svg>
@@ -98,7 +111,7 @@ import { RubikGroupAlgebra } from '../../../math/group-algebra';
         <!-- Section 2: Scramble / Move notation (if moves were made) -->
         @if (shareMoves()) {
           <div class="share-field">
-            <label class="share-field-label">
+            <label for="share-moves-input" class="share-field-label">
               <span>{{ t().shareScrambleTitle }}</span>
               @if (isMovesCopied()) {
                 <span class="copied-badge animate-fade-in">✓ {{ t().shareLinkCopied }}</span>
@@ -106,17 +119,14 @@ import { RubikGroupAlgebra } from '../../../math/group-algebra';
             </label>
             <div class="share-input-row">
               <input
+                id="share-moves-input"
                 type="text"
                 readonly
                 [value]="shareMoves()"
                 (click)="selectInput($event)"
                 class="share-input share-input--amber"
               />
-              <button
-                type="button"
-                (click)="copyMoves()"
-                class="copy-secondary-btn"
-              >
+              <button type="button" (click)="copyMoves()" class="copy-secondary-btn">
                 {{ t().shareCopyScramble }}
               </button>
             </div>
@@ -125,7 +135,7 @@ import { RubikGroupAlgebra } from '../../../math/group-algebra';
 
         <!-- Section 3: 54-facelet code (Facelets) -->
         <div class="share-field">
-          <label class="share-field-label">
+          <label for="share-facelets-input" class="share-field-label">
             <span>{{ t().shareFaceletsTitle }}</span>
             @if (isFaceletsCopied()) {
               <span class="copied-badge animate-fade-in">✓ {{ t().shareLinkCopied }}</span>
@@ -133,17 +143,14 @@ import { RubikGroupAlgebra } from '../../../math/group-algebra';
           </label>
           <div class="share-input-row">
             <input
+              id="share-facelets-input"
               type="text"
               readonly
               [value]="shareFaceletStr()"
               (click)="selectInput($event)"
               class="share-input share-input--muted"
             />
-            <button
-              type="button"
-              (click)="copyFacelets()"
-              class="copy-secondary-btn"
-            >
+            <button type="button" (click)="copyFacelets()" class="copy-secondary-btn">
               {{ t().shareCopyFacelets }}
             </button>
           </div>
@@ -184,12 +191,14 @@ import { RubikGroupAlgebra } from '../../../math/group-algebra';
           </div>
 
           @if (canNativeShare()) {
-            <button
-              type="button"
-              (click)="shareViaNative()"
-              class="native-share-btn"
-            >
-              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <button type="button" (click)="shareViaNative()" class="native-share-btn">
+              <svg
+                class="icon-sm"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
                 <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
                 <polyline points="16 6 12 2 8 6" />
                 <line x1="12" y1="2" x2="12" y2="15" />
@@ -288,18 +297,30 @@ import { RubikGroupAlgebra } from '../../../math/group-algebra';
       border-radius: 9999px;
     }
 
-    .status-dot--solved { background: #34d399; }
-    .status-dot--solvable { background: #22d3ee; }
-    .status-dot--invalid { background: #fbbf24; }
+    .status-dot--solved {
+      background: #34d399;
+    }
+    .status-dot--solvable {
+      background: #22d3ee;
+    }
+    .status-dot--invalid {
+      background: #fbbf24;
+    }
 
     .status-text {
       font-size: 0.75rem;
       font-weight: 600;
     }
 
-    .status-text--solved { color: #34d399; }
-    .status-text--solvable { color: #67e8f9; }
-    .status-text--invalid { color: #fcd34d; }
+    .status-text--solved {
+      color: #34d399;
+    }
+    .status-text--solvable {
+      color: #67e8f9;
+    }
+    .status-text--invalid {
+      color: #fcd34d;
+    }
 
     .status-last-move {
       font-size: 0.75rem;
@@ -528,15 +549,15 @@ export class ShareModalComponent {
   });
 
   readonly whatsAppShareUrl = computed<string>(() =>
-    this.shareService.getWhatsAppShareUrl(this.shareUrl(), this.language())
+    this.shareService.getWhatsAppShareUrl(this.shareUrl(), this.language()),
   );
 
   readonly telegramShareUrl = computed<string>(() =>
-    this.shareService.getTelegramShareUrl(this.shareUrl(), this.language())
+    this.shareService.getTelegramShareUrl(this.shareUrl(), this.language()),
   );
 
   readonly xShareUrl = computed<string>(() =>
-    this.shareService.getXShareUrl(this.shareUrl(), this.language())
+    this.shareService.getXShareUrl(this.shareUrl(), this.language()),
   );
 
   selectInput(event: Event): void {
@@ -575,4 +596,3 @@ export class ShareModalComponent {
     await this.shareService.shareViaNative(this.shareUrl(), this.language());
   }
 }
-

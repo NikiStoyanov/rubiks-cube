@@ -10,11 +10,23 @@
   flex-direction: column;
 }
 
+.app-wrapper.is-home {
+  overflow-x: clip;
+}
+
 @media (min-width: 1024px) {
   .app-wrapper {
     height: 100vh;
     height: 100dvh;
     overflow: hidden;
+  }
+
+  .app-wrapper.is-home {
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-y: visible;
+    overflow-x: clip;
   }
 }
 
@@ -63,6 +75,11 @@
     padding: 0.75rem 1.25rem;
   }
 
+  .app-wrapper.is-home .app-main.home-full-main {
+    flex: 1 0 auto;
+    overflow: visible;
+  }
+
   .canvas-column {
     position: static;
     flex: 0 0 460px;
@@ -91,6 +108,10 @@
     flex: 1 1 100%;
     max-width: 100%;
     width: 100%;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+    padding-right: 0;
   }
 }
 

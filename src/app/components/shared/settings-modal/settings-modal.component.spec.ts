@@ -71,4 +71,3 @@ describe('SettingsModalComponent', () => {
     expect(soundService.isMuted()).toBe(false);
   });
 });
-

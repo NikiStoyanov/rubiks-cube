@@ -49,7 +49,7 @@ export class OrbitVisualizerComponent {
     return RubikGroupAlgebra.computeOrbit(
       this.selectedPieceType(),
       this.selectedPieceId(),
-      this.activeSubgroup().generators
+      this.activeSubgroup().generators,
     );
   });
 

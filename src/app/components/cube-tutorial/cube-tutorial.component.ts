@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { LanguageService } from '../../services/language.service';
 import { CubeStateService } from '../../services/cube-state.service';
+import { SolverWorkerService, type SolveHandle } from '../../services/solver-worker.service';
 import {
   TUTORIAL_STEPS,
   TutorialStep,
@@ -30,24 +31,150 @@ export interface MoveGuideDetail {
 }
 
 export const MOVE_DETAILS: Record<string, MoveGuideDetail> = {
-  'R': { code: 'R', arrow: '⬆️', nameBg: 'Дясна нагоре', nameEn: 'Right Up', actionBg: 'Завъртете дясната страна на 90° нагоре (по часовника)', actionEn: 'Rotate right face 90° upwards (clockwise)' },
-  "R'": { code: "R'", arrow: '⬇️', nameBg: 'Дясна надолу', nameEn: 'Right Down', actionBg: 'Завъртете дясната страна на 90° надолу (обратно)', actionEn: 'Rotate right face 90° downwards (counter-clockwise)' },
-  'U': { code: 'U', arrow: '⬅️', nameBg: 'Горна наляво', nameEn: 'Up Left', actionBg: 'Завъртете горната страна на 90° наляво (по часовника)', actionEn: 'Rotate top face 90° to the left (clockwise)' },
-  "U'": { code: "U'", arrow: '➡️', nameBg: 'Горна надясно', nameEn: 'Up Right', actionBg: 'Завъртете горната страна на 90° надясно (обратно)', actionEn: 'Rotate top face 90° to the right (counter-clockwise)' },
-  'F': { code: 'F', arrow: '↻', nameBg: 'Лице по часовника', nameEn: 'Front Clockwise', actionBg: 'Завъртете предната страна на 90° по часовника', actionEn: 'Rotate front face 90° clockwise' },
-  "F'": { code: "F'", arrow: '↺', nameBg: 'Лице обратно', nameEn: 'Front Counter', actionBg: 'Завъртете предната страна на 90° обратно на часовника', actionEn: 'Rotate front face 90° counter-clockwise' },
-  'L': { code: 'L', arrow: '⬇️', nameBg: 'Лява надолу', nameEn: 'Left Down', actionBg: 'Завъртете лявата страна на 90° надолу (по часовника)', actionEn: 'Rotate left face 90° downwards (clockwise)' },
-  "L'": { code: "L'", arrow: '⬆️', nameBg: 'Лява нагоре', nameEn: 'Left Up', actionBg: 'Завъртете лявата страна на 90° нагоре (обратно)', actionEn: 'Rotate left face 90° upwards (counter-clockwise)' },
-  'D': { code: 'D', arrow: '➡️', nameBg: 'Долна надясно', nameEn: 'Down Right', actionBg: 'Завъртете долната страна на 90° надясно (по часовника)', actionEn: 'Rotate bottom face 90° to the right (clockwise)' },
-  "D'": { code: "D'", arrow: '⬅️', nameBg: 'Долна наляво', nameEn: 'Down Left', actionBg: 'Завъртете долната страна на 90° наляво (обратно)', actionEn: 'Rotate bottom face 90° to the left (counter-clockwise)' },
-  'B': { code: 'B', arrow: '↺', nameBg: 'Задна страна', nameEn: 'Back Clockwise', actionBg: 'Завъртете задната страна на 90° по часовника', actionEn: 'Rotate back face 90° clockwise' },
-  "B'": { code: "B'", arrow: '↻', nameBg: 'Задна обратно', nameEn: 'Back Counter', actionBg: 'Завъртете задната страна на 90° обратно на часовника', actionEn: 'Rotate back face 90° counter-clockwise' },
-  'R2': { code: 'R2', arrow: '🔄', nameBg: 'Дясна 180°', nameEn: 'Right Double (180°)', actionBg: 'Завъртете десния слой на 180° (два пъти)', actionEn: 'Rotate right face 180° (two quarter turns)' },
-  'U2': { code: 'U2', arrow: '🔄', nameBg: 'Горна 180°', nameEn: 'Up Double (180°)', actionBg: 'Завъртете горния слой на 180° (два пъти)', actionEn: 'Rotate top face 180° (two quarter turns)' },
-  'F2': { code: 'F2', arrow: '🔄', nameBg: 'Лице 180°', nameEn: 'Front Double (180°)', actionBg: 'Завъртете предния слой на 180° (два пъти)', actionEn: 'Rotate front face 180° (two quarter turns)' },
-  'D2': { code: 'D2', arrow: '🔄', nameBg: 'Долна 180°', nameEn: 'Down Double (180°)', actionBg: 'Завъртете долния слой на 180° (два пъти)', actionEn: 'Rotate bottom face 180° (two quarter turns)' },
-  'L2': { code: 'L2', arrow: '🔄', nameBg: 'Лява 180°', nameEn: 'Left Double (180°)', actionBg: 'Завъртете левия слой на 180° (два пъти)', actionEn: 'Rotate left face 180° (two quarter turns)' },
-  'B2': { code: 'B2', arrow: '🔄', nameBg: 'Задна 180°', nameEn: 'Back Double (180°)', actionBg: 'Завъртете задния слой на 180° (два пъти)', actionEn: 'Rotate back face 180° (two quarter turns)' },
+  R: {
+    code: 'R',
+    arrow: '⬆️',
+    nameBg: 'Дясна нагоре',
+    nameEn: 'Right Up',
+    actionBg: 'Завъртете дясната страна на 90° нагоре (по часовника)',
+    actionEn: 'Rotate right face 90° upwards (clockwise)',
+  },
+  "R'": {
+    code: "R'",
+    arrow: '⬇️',
+    nameBg: 'Дясна надолу',
+    nameEn: 'Right Down',
+    actionBg: 'Завъртете дясната страна на 90° надолу (обратно)',
+    actionEn: 'Rotate right face 90° downwards (counter-clockwise)',
+  },
+  U: {
+    code: 'U',
+    arrow: '⬅️',
+    nameBg: 'Горна наляво',
+    nameEn: 'Up Left',
+    actionBg: 'Завъртете горната страна на 90° наляво (по часовника)',
+    actionEn: 'Rotate top face 90° to the left (clockwise)',
+  },
+  "U'": {
+    code: "U'",
+    arrow: '➡️',
+    nameBg: 'Горна надясно',
+    nameEn: 'Up Right',
+    actionBg: 'Завъртете горната страна на 90° надясно (обратно)',
+    actionEn: 'Rotate top face 90° to the right (counter-clockwise)',
+  },
+  F: {
+    code: 'F',
+    arrow: '↻',
+    nameBg: 'Лице по часовника',
+    nameEn: 'Front Clockwise',
+    actionBg: 'Завъртете предната страна на 90° по часовника',
+    actionEn: 'Rotate front face 90° clockwise',
+  },
+  "F'": {
+    code: "F'",
+    arrow: '↺',
+    nameBg: 'Лице обратно',
+    nameEn: 'Front Counter',
+    actionBg: 'Завъртете предната страна на 90° обратно на часовника',
+    actionEn: 'Rotate front face 90° counter-clockwise',
+  },
+  L: {
+    code: 'L',
+    arrow: '⬇️',
+    nameBg: 'Лява надолу',
+    nameEn: 'Left Down',
+    actionBg: 'Завъртете лявата страна на 90° надолу (по часовника)',
+    actionEn: 'Rotate left face 90° downwards (clockwise)',
+  },
+  "L'": {
+    code: "L'",
+    arrow: '⬆️',
+    nameBg: 'Лява нагоре',
+    nameEn: 'Left Up',
+    actionBg: 'Завъртете лявата страна на 90° нагоре (обратно)',
+    actionEn: 'Rotate left face 90° upwards (counter-clockwise)',
+  },
+  D: {
+    code: 'D',
+    arrow: '➡️',
+    nameBg: 'Долна надясно',
+    nameEn: 'Down Right',
+    actionBg: 'Завъртете долната страна на 90° надясно (по часовника)',
+    actionEn: 'Rotate bottom face 90° to the right (clockwise)',
+  },
+  "D'": {
+    code: "D'",
+    arrow: '⬅️',
+    nameBg: 'Долна наляво',
+    nameEn: 'Down Left',
+    actionBg: 'Завъртете долната страна на 90° наляво (обратно)',
+    actionEn: 'Rotate bottom face 90° to the left (counter-clockwise)',
+  },
+  B: {
+    code: 'B',
+    arrow: '↺',
+    nameBg: 'Задна страна',
+    nameEn: 'Back Clockwise',
+    actionBg: 'Завъртете задната страна на 90° по часовника',
+    actionEn: 'Rotate back face 90° clockwise',
+  },
+  "B'": {
+    code: "B'",
+    arrow: '↻',
+    nameBg: 'Задна обратно',
+    nameEn: 'Back Counter',
+    actionBg: 'Завъртете задната страна на 90° обратно на часовника',
+    actionEn: 'Rotate back face 90° counter-clockwise',
+  },
+  R2: {
+    code: 'R2',
+    arrow: '🔄',
+    nameBg: 'Дясна 180°',
+    nameEn: 'Right Double (180°)',
+    actionBg: 'Завъртете десния слой на 180° (два пъти)',
+    actionEn: 'Rotate right face 180° (two quarter turns)',
+  },
+  U2: {
+    code: 'U2',
+    arrow: '🔄',
+    nameBg: 'Горна 180°',
+    nameEn: 'Up Double (180°)',
+    actionBg: 'Завъртете горния слой на 180° (два пъти)',
+    actionEn: 'Rotate top face 180° (two quarter turns)',
+  },
+  F2: {
+    code: 'F2',
+    arrow: '🔄',
+    nameBg: 'Лице 180°',
+    nameEn: 'Front Double (180°)',
+    actionBg: 'Завъртете предния слой на 180° (два пъти)',
+    actionEn: 'Rotate front face 180° (two quarter turns)',
+  },
+  D2: {
+    code: 'D2',
+    arrow: '🔄',
+    nameBg: 'Долна 180°',
+    nameEn: 'Down Double (180°)',
+    actionBg: 'Завъртете долния слой на 180° (два пъти)',
+    actionEn: 'Rotate bottom face 180° (two quarter turns)',
+  },
+  L2: {
+    code: 'L2',
+    arrow: '🔄',
+    nameBg: 'Лява 180°',
+    nameEn: 'Left Double (180°)',
+    actionBg: 'Завъртете левия слой на 180° (два пъти)',
+    actionEn: 'Rotate left face 180° (two quarter turns)',
+  },
+  B2: {
+    code: 'B2',
+    arrow: '🔄',
+    nameBg: 'Задна 180°',
+    nameEn: 'Back Double (180°)',
+    actionBg: 'Завъртете задния слой на 180° (два пъти)',
+    actionEn: 'Rotate back face 180° (two quarter turns)',
+  },
 };
 
 export type TutorialFrontFace = 'F' | 'R' | 'B' | 'L';
@@ -70,6 +197,7 @@ const FRONT_FACE_MOVE_MAP: Record<TutorialFrontFace, Record<FaceName, FaceName>>
 export class CubeTutorialComponent {
   private readonly languageService = inject(LanguageService);
   private readonly cubeStateService = inject(CubeStateService);
+  private readonly solverWorker = inject(SolverWorkerService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly language = this.languageService.language;
@@ -88,14 +216,14 @@ export class CubeTutorialComponent {
     labelBg: string;
     labelEn: string;
   }[] = [
-      { face: 'F', color: FACE_COLORS.F, labelBg: 'Зелена', labelEn: 'Green' },
-      { face: 'R', color: FACE_COLORS.R, labelBg: 'Червена', labelEn: 'Red' },
-      { face: 'B', color: FACE_COLORS.B, labelBg: 'Синя', labelEn: 'Blue' },
-      { face: 'L', color: FACE_COLORS.L, labelBg: 'Оранжева', labelEn: 'Orange' },
-    ];
+    { face: 'F', color: FACE_COLORS.F, labelBg: 'Зелена', labelEn: 'Green' },
+    { face: 'R', color: FACE_COLORS.R, labelBg: 'Червена', labelEn: 'Red' },
+    { face: 'B', color: FACE_COLORS.B, labelBg: 'Синя', labelEn: 'Blue' },
+    { face: 'L', color: FACE_COLORS.L, labelBg: 'Оранжева', labelEn: 'Orange' },
+  ];
 
   readonly isStepExecuting = signal<boolean>(false);
-  readonly isStepExpanded = signal<boolean>(true);
+  readonly isStepExpanded = signal<boolean>(false);
   readonly completedSteps = signal<Set<number>>(new Set());
   readonly showMathNote = signal<boolean>(false);
 
@@ -112,25 +240,41 @@ export class CubeTutorialComponent {
   readonly manualCompleted = signal<boolean>(false);
 
   private autoPlayTimer: ReturnType<typeof setTimeout> | null = null;
-  private solveComputationTimer: ReturnType<typeof setTimeout> | null = null;
+  private solveHandle: SolveHandle | null = null;
 
   constructor() {
     this.destroyRef.onDestroy(() => {
-      this.clearSolveComputationTimer();
+      this.clearPendingSolve();
       this.stopAutoPlay();
     });
   }
 
-  private clearSolveComputationTimer(): void {
-    if (this.solveComputationTimer !== null) {
-      clearTimeout(this.solveComputationTimer);
-      this.solveComputationTimer = null;
+  private clearPendingSolve(): void {
+    if (this.solveHandle !== null) {
+      this.solveHandle.cancel();
+      this.solveHandle = null;
     }
   }
 
   // Quick move buttons for interactive manual practice
   readonly manualMoveKeys: StandardMove[] = [
-    'R', "R'", 'U', "U'", 'F', "F'", 'L', "L'", 'D', "D'", 'B', "B'", 'R2', 'U2', 'F2', 'L2', 'B2',
+    'R',
+    "R'",
+    'U',
+    "U'",
+    'F',
+    "F'",
+    'L',
+    "L'",
+    'D',
+    "D'",
+    'B',
+    "B'",
+    'R2',
+    'U2',
+    'F2',
+    'L2',
+    'B2',
   ];
 
   get isBg(): boolean {
@@ -209,9 +353,7 @@ export class CubeTutorialComponent {
   }
 
   readonly currentStepMoves = computed<StandardMove[]>(() => {
-    return this.activeAlgorithm()
-      .split(' ')
-      .filter(Boolean) as StandardMove[];
+    return this.activeAlgorithm().split(' ').filter(Boolean) as StandardMove[];
   });
 
   readonly progressPercent = computed<number>(() => {
@@ -219,7 +361,10 @@ export class CubeTutorialComponent {
   });
 
   readonly isStepCompleted = computed<boolean>(() => {
-    return this.currentMoveIndex() >= this.currentStepMoves().length && this.currentStepMoves().length > 0;
+    return (
+      this.currentMoveIndex() >= this.currentStepMoves().length &&
+      this.currentStepMoves().length > 0
+    );
   });
 
   toggleHint(): void {
@@ -259,7 +404,11 @@ export class CubeTutorialComponent {
     return this.showHint() && this.nextExpectedMove() === key;
   }
 
-  readonly currentOrientationGuide = computed<{ icon: string; textBg: string; textEn: string } | null>(() => {
+  readonly currentOrientationGuide = computed<{
+    icon: string;
+    textBg: string;
+    textEn: string;
+  } | null>(() => {
     const step = this.currentStep();
     const c = this.currentCase();
     const cId = c?.id;
@@ -271,16 +420,20 @@ export class CubeTutorialComponent {
     if (step.id === 'first_layer_corners') {
       return {
         icon: '⚪',
-        textBg: 'БЯЛАТА стена е отдолу (D). Завъртете горния слой така, че бялото ъгълче да застане горе-вдясно точно над целевия си слот.',
-        textEn: 'WHITE face on bottom (D). Turn top layer so white corner is top-right directly above target slot.',
+        textBg:
+          'БЯЛАТА стена е отдолу (D). Завъртете горния слой така, че бялото ъгълче да застане горе-вдясно точно над целевия си слот.',
+        textEn:
+          'WHITE face on bottom (D). Turn top layer so white corner is top-right directly above target slot.',
       };
     }
 
     if (step.id === 'second_layer_edges') {
       return {
         icon: '🟧',
-        textBg: 'БЯЛОТО е отдолу (D), ЖЪЛТОТО е отгоре (U). Напаснете цвета на предния ръб с предния център (прави буква „Т“).',
-        textEn: 'WHITE on bottom (D), YELLOW on top (U). Match front edge color with front center (forms a "T").',
+        textBg:
+          'БЯЛОТО е отдолу (D), ЖЪЛТОТО е отгоре (U). Напаснете цвета на предния ръб с предния център (прави буква „Т“).',
+        textEn:
+          'WHITE on bottom (D), YELLOW on top (U). Match front edge color with front center (forms a "T").',
       };
     }
 
@@ -288,8 +441,9 @@ export class CubeTutorialComponent {
       if (cId === 'l_shape') {
         return {
           icon: '↖️',
-          textBg: 'ЖЪЛТОТО е отгоре (U). Дръжте малката жълта стрелка горе-вляво (на 9 и 12 часа ↖️), сочеща нагоре и наляво.',
-          textEn: 'YELLOW on top (U). Hold yellow L-shape in top-left (9 and 12 o\'clock ↖️).',
+          textBg:
+            'ЖЪЛТОТО е отгоре (U). Дръжте малката жълта стрелка горе-вляво (на 9 и 12 часа ↖️), сочеща нагоре и наляво.',
+          textEn: "YELLOW on top (U). Hold yellow L-shape in top-left (9 and 12 o'clock ↖️).",
         };
       }
       if (cId === 'horizontal_line') {
@@ -301,7 +455,8 @@ export class CubeTutorialComponent {
       }
       return {
         icon: '🟡',
-        textBg: 'ЖЪЛТОТО е отгоре (U). При единична точка изпълнете формулата веднъж от произволна страна.',
+        textBg:
+          'ЖЪЛТОТО е отгоре (U). При единична точка изпълнете формулата веднъж от произволна страна.',
         textEn: 'YELLOW on top (U). For a single dot, execute the formula from any angle.',
       };
     }
@@ -310,20 +465,25 @@ export class CubeTutorialComponent {
       if (cId === 'adjacent_swap') {
         return {
           icon: '🔄',
-          textBg: 'ЖЪЛТОТО е отгоре (U). Дръжте двата съвпадащи ръба отзад (B) и отдясно (R). Алгоритъмът ще размени предния и левия!',
-          textEn: 'YELLOW on top (U). Hold two matching edges at Back (B) and Right (R). Algorithm swaps Front and Left!',
+          textBg:
+            'ЖЪЛТОТО е отгоре (U). Дръжте двата съвпадащи ръба отзад (B) и отдясно (R). Алгоритъмът ще размени предния и левия!',
+          textEn:
+            'YELLOW on top (U). Hold two matching edges at Back (B) and Right (R). Algorithm swaps Front and Left!',
         };
       }
       if (cId === 'opposite_swap') {
         return {
           icon: '↔️',
-          textBg: 'ЖЪЛТОТО е отгоре (U). При срещуположни съвпадащи ръбове изпълнете алгоритъма веднъж, за да станат съседни.',
-          textEn: 'YELLOW on top (U). For opposite matching edges, execute algorithm once to get adjacent matching edges.',
+          textBg:
+            'ЖЪЛТОТО е отгоре (U). При срещуположни съвпадащи ръбове изпълнете алгоритъма веднъж, за да станат съседни.',
+          textEn:
+            'YELLOW on top (U). For opposite matching edges, execute algorithm once to get adjacent matching edges.',
         };
       }
       return {
         icon: '✓',
-        textBg: 'ЖЪЛТОТО е отгоре (U). Всички 4 ръба съвпадат със страничните центрове — преминете към Стъпка 6!',
+        textBg:
+          'ЖЪЛТОТО е отгоре (U). Всички 4 ръба съвпадат със страничните центрове — преминете към Стъпка 6!',
         textEn: 'YELLOW on top (U). All 4 edges match their centers — proceed to Step 6!',
       };
     }
@@ -332,14 +492,18 @@ export class CubeTutorialComponent {
       if (cId === 'one_corner_correct') {
         return {
           icon: '🎯',
-          textBg: 'ЖЪЛТОТО е отгоре (U). Дръжте правилния връх отпред-вдясно (UFR). Алгоритъмът циклира останалите 3 върха.',
-          textEn: 'YELLOW on top (U). Hold the correct corner at Front-Right (UFR). Algorithm cycles the other 3 corners.',
+          textBg:
+            'ЖЪЛТОТО е отгоре (U). Дръжте правилния връх отпред-вдясно (UFR). Алгоритъмът циклира останалите 3 върха.',
+          textEn:
+            'YELLOW on top (U). Hold the correct corner at Front-Right (UFR). Algorithm cycles the other 3 corners.',
         };
       }
       return {
         icon: '🔍',
-        textBg: 'ЖЪЛТОТО е отгоре (U). Ако няма нито един верен връх, изпълнете от произволна страна; след това ще има 1 верен връх.',
-        textEn: 'YELLOW on top (U). If no corners in place, execute from any side; then 1 corner will be in place.',
+        textBg:
+          'ЖЪЛТОТО е отгоре (U). Ако няма нито един верен връх, изпълнете от произволна страна; след това ще има 1 верен връх.',
+        textEn:
+          'YELLOW on top (U). If no corners in place, execute from any side; then 1 corner will be in place.',
       };
     }
 
@@ -347,14 +511,18 @@ export class CubeTutorialComponent {
       if (cId === 'next_corner') {
         return {
           icon: '👆',
-          textBg: 'Не въртете целия куб! Завъртете САМО горния слой (U\' / U), за да вкарате следващия обърнат ъгъл отпред-вдясно (UFR).',
-          textEn: 'Do NOT rotate the whole cube! Turn ONLY the top face (U\' / U) to bring the next twisted corner into UFR.',
+          textBg:
+            "Не въртете целия куб! Завъртете САМО горния слой (U' / U), за да вкарате следващия обърнат ъгъл отпред-вдясно (UFR).",
+          textEn:
+            "Do NOT rotate the whole cube! Turn ONLY the top face (U' / U) to bring the next twisted corner into UFR.",
         };
       }
       return {
         icon: '🏆',
-        textBg: 'ЖЪЛТОТО е отгоре (U). Дръжте ненареден връх отпред-вдясно (UFR) и повтаряйте R\' D\' R D, докато жълтото отиде отгоре. Въртете САМО горната страна (U) за следващия връх!',
-        textEn: 'YELLOW on top (U). Hold unsolved corner at Front-Right (UFR) and repeat R\' D\' R D until yellow faces Up. Turn ONLY the U face to bring next corner!',
+        textBg:
+          "ЖЪЛТОТО е отгоре (U). Дръжте ненареден връх отпред-вдясно (UFR) и повтаряйте R' D' R D, докато жълтото отиде отгоре. Въртете САМО горната страна (U) за следващия връх!",
+        textEn:
+          "YELLOW on top (U). Hold unsolved corner at Front-Right (UFR) and repeat R' D' R D until yellow faces Up. Turn ONLY the U face to bring next corner!",
       };
     }
 
@@ -365,14 +533,21 @@ export class CubeTutorialComponent {
     };
   });
 
-  readonly currentMnemonic = computed<{ titleBg: string; titleEn: string; descBg: string; descEn: string } | null>(() => {
+  readonly currentMnemonic = computed<{
+    titleBg: string;
+    titleEn: string;
+    descBg: string;
+    descEn: string;
+  } | null>(() => {
     const step = this.currentStep();
     if (step.id === 'first_layer_corners') {
       return {
-        titleBg: 'Десен тригер (Sexy Move) [R U R\' U\']',
-        titleEn: 'Right Trigger (Sexy Move) [R U R\' U\']',
-        descBg: '⬆️ Вдигаш дясното → ⬅️ Горната бяга наляво → ⬇️ Връщаш дясното → ➡️ Горната се връща. Повтори 1 до 5 пъти, докато бялото слезе долу!',
-        descEn: '⬆️ Right up → ⬅️ Top left → ⬇️ Right down → ➡️ Top right. Repeat 1 to 5 times until white faces down!',
+        titleBg: "Десен тригер (Sexy Move) [R U R' U']",
+        titleEn: "Right Trigger (Sexy Move) [R U R' U']",
+        descBg:
+          '⬆️ Вдигаш дясното → ⬅️ Горната бяга наляво → ⬇️ Връщаш дясното → ➡️ Горната се връща. Повтори 1 до 5 пъти, докато бялото слезе долу!',
+        descEn:
+          '⬆️ Right up → ⬅️ Top left → ⬇️ Right down → ➡️ Top right. Repeat 1 to 5 times until white faces down!',
       };
     }
     if (step.id === 'second_layer_edges') {
@@ -415,14 +590,19 @@ export class CubeTutorialComponent {
     }
     if (step.id === 'align_yellow_edges') {
       return {
-        titleBg: 'Размяна на съседни ръбове [R U R\' U R U2 R\' U]',
-        titleEn: 'Edge Alignment Algorithm [R U R\' U R U2 R\' U]',
-        descBg: '⬆️ Вдигаш десния → ⬅️ Горният бяга наляво → ⬇️ Сваляш десния → ⬅️ Горният продължава → ⬆️ Вдигаш десния → 🔄 Двойно завъртане 180° → ⬇️ Сваляш → ⬅️ Довършваш с U!',
-        descEn: '⬆️ Right up → ⬅️ Top left → ⬇️ Right down → ⬅️ Top left again → ⬆️ Right up → 🔄 Double turn 180° → ⬇️ Down → ⬅️ Align with U!',
+        titleBg: "Размяна на съседни ръбове [R U R' U R U2 R' U]",
+        titleEn: "Edge Alignment Algorithm [R U R' U R U2 R' U]",
+        descBg:
+          '⬆️ Вдигаш десния → ⬅️ Горният бяга наляво → ⬇️ Сваляш десния → ⬅️ Горният продължава → ⬆️ Вдигаш десния → 🔄 Двойно завъртане 180° → ⬇️ Сваляш → ⬅️ Довършваш с U!',
+        descEn:
+          '⬆️ Right up → ⬅️ Top left → ⬇️ Right down → ⬅️ Top left again → ⬆️ Right up → 🔄 Double turn 180° → ⬇️ Down → ⬅️ Align with U!',
       };
     }
     if (step.id === 'position_yellow_corners') {
-      const seq = this.remapAlgorithmForFrontFace("L' U R U' L U R' R U R' U R U2 R'", this.selectedFrontFace());
+      const seq = this.remapAlgorithmForFrontFace(
+        "L' U R U' L U R' R U R' U R U2 R'",
+        this.selectedFrontFace(),
+      );
       const part1 = seq.split(' ').slice(0, 7).join(' ');
       const part2 = seq.split(' ').slice(7).join(' ');
       return {
@@ -433,15 +613,20 @@ export class CubeTutorialComponent {
       };
     }
     if (step.id === 'orient_yellow_corners_solved') {
-      const seq = this.remapAlgorithmForFrontFace("F2 U L R' F2 L' R U F2", this.selectedFrontFace());
+      const seq = this.remapAlgorithmForFrontFace(
+        "F2 U L R' F2 L' R U F2",
+        this.selectedFrontFace(),
+      );
       const tokens = seq.split(' ');
       const part1 = tokens.slice(0, 4).join(' ');
       const part2 = tokens.slice(4).join(' ');
       return {
         titleBg: `[${part1}] → [${part2}]`,
         titleEn: `[${part1}] → [${part2}]`,
-        descBg: 'Дръжте готовата стена ОТЗАД (или коя да е стена отзад, ако няма готова) и изпълнете последователността до пълно нареждане.',
-        descEn: 'Keep the solved face at the BACK (or any face if none solved yet) and run the sequence until solved.',
+        descBg:
+          'Дръжте готовата стена ОТЗАД (или коя да е стена отзад, ако няма готова) и изпълнете последователността до пълно нареждане.',
+        descEn:
+          'Keep the solved face at the BACK (or any face if none solved yet) and run the sequence until solved.',
       };
     }
     return null;
@@ -503,27 +688,33 @@ export class CubeTutorialComponent {
 
   toggleSolver(): void {
     if (this.showSolver()) {
-      this.clearSolveComputationTimer();
+      this.clearPendingSolve();
       this.isSolving.set(false);
       this.showSolver.set(false);
       return;
     }
 
-    this.clearSolveComputationTimer();
+    this.clearPendingSolve();
     this.solveResult.set(null);
     this.isSolving.set(true);
     this.showSolver.set(true);
 
-    this.solveComputationTimer = setTimeout(() => {
-      this.solveComputationTimer = null;
-      if (!this.showSolver()) {
+    this.solveHandle = this.solverWorker.solveAsync(
+      this.cubeStateService.cubeState(),
+      (res) => {
+        this.solveHandle = null;
+        if (!this.showSolver()) {
+          this.isSolving.set(false);
+          return;
+        }
+        this.solveResult.set(res);
         this.isSolving.set(false);
-        return;
-      }
-      const res = this.cubeStateService.solveCurrentCube();
-      this.solveResult.set(res);
-      this.isSolving.set(false);
-    }, 140);
+      },
+      () => {
+        this.solveHandle = null;
+        this.isSolving.set(false);
+      },
+    );
   }
 
   jumpToStage(stageIdOrNumber: string | number): void {

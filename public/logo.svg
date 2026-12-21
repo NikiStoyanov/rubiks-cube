@@ -1,110 +1,33 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
-  <defs>
-    <!-- Background & Glow Filters -->
-    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="16" result="blur" />
-      <feComposite in="SourceGraphic" in2="blur" operator="over" />
-    </filter>
-
-    <!-- Linear Gradients for 3D Faces -->
-    <!-- Top Face (Indigo to Sky Blue) -->
-    <linearGradient id="topGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#818cf8" />
-      <stop offset="100%" stop-color="#38bdf8" />
-    </linearGradient>
-
-    <!-- Left Face (Emerald to Teal) -->
-    <linearGradient id="leftGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#34d399" />
-      <stop offset="100%" stop-color="#059669" />
-    </linearGradient>
-
-    <!-- Right Face (Amber to Orange) -->
-    <linearGradient id="rightGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#fbbf24" />
-      <stop offset="100%" stop-color="#f97316" />
-    </linearGradient>
-
-    <!-- Center Highlights -->
-    <linearGradient id="coreHighlight" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#6366f1" />
-      <stop offset="100%" stop-color="#4f46e5" />
-    </linearGradient>
-
-    <!-- Orbit Ring Gradient -->
-    <linearGradient id="orbitGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.1" />
-      <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.9" />
-      <stop offset="100%" stop-color="#fbbf24" stop-opacity="1" />
-    </linearGradient>
-  </defs>
-
-  <!-- Ambient Backdrop Glow -->
-  <circle cx="256" cy="256" r="210" fill="#6366f1" opacity="0.12" filter="url(#glow)" />
-  <circle cx="256" cy="256" r="170" fill="#06b6d4" opacity="0.08" filter="url(#glow)" />
-
-  <!-- Outer Mathematical Orbit Action Ring (G ↷ X) -->
-  <g transform="rotate(-25 256 256)">
-    <ellipse cx="256" cy="256" rx="220" ry="75" fill="none" stroke="url(#orbitGrad)" stroke-width="4.5" stroke-dasharray="14 10" />
-    <!-- Orbiting particle/arrow -->
-    <circle cx="476" cy="256" r="8" fill="#fbbf24" filter="url(#glow)" />
-    <polygon points="480,250 495,256 480,262" fill="#fbbf24" />
-  </g>
-
-  <!-- Main Isometric Cube Body (Dark Base Matrix) -->
-  <g id="cube-body">
-    <!-- TOP FACE TILES (Isometric Y-projection) -->
-    <!-- Row 0 (Back to Center) -->
-    <polygon points="256,76 298,100 256,124 214,100" fill="url(#topGrad)" opacity="0.9" rx="3" />
-    <polygon points="304,104 346,128 304,152 262,128" fill="url(#topGrad)" opacity="0.95" />
-    <polygon points="352,132 394,156 352,180 310,156" fill="url(#topGrad)" />
-
-    <!-- Row 1 (Mid) -->
-    <polygon points="208,104 250,128 208,152 166,128" fill="url(#topGrad)" opacity="0.95" />
-    <polygon points="256,132 298,156 256,180 214,156" fill="url(#coreHighlight)" filter="url(#glow)" />
-    <polygon points="304,160 346,184 304,208 262,184" fill="url(#topGrad)" />
-
-    <!-- Row 2 (Front) -->
-    <polygon points="160,132 202,156 160,180 118,156" fill="url(#topGrad)" />
-    <polygon points="208,160 250,184 208,208 166,184" fill="url(#topGrad)" />
-    <polygon points="256,188 298,212 256,236 214,212" fill="#a5b4fc" />
-
-    <!-- LEFT FACE TILES (Emerald/Teal) -->
-    <!-- Column 0 (Back left) -->
-    <polygon points="112,164 154,188 154,238 112,214" fill="url(#leftGrad)" opacity="0.85" />
-    <polygon points="112,222 154,246 154,296 112,272" fill="url(#leftGrad)" opacity="0.85" />
-    <polygon points="112,280 154,304 154,354 112,330" fill="url(#leftGrad)" opacity="0.8" />
-
-    <!-- Column 1 (Mid left) -->
-    <polygon points="160,192 202,216 202,266 160,242" fill="url(#leftGrad)" opacity="0.95" />
-    <polygon points="160,250 202,274 202,324 160,300" fill="#10b981" />
-    <polygon points="160,308 202,332 202,382 160,358" fill="url(#leftGrad)" opacity="0.9" />
-
-    <!-- Column 2 (Front left edge) -->
-    <polygon points="208,220 250,244 250,294 208,270" fill="url(#leftGrad)" />
-    <polygon points="208,278 250,302 250,352 208,328" fill="url(#leftGrad)" />
-    <polygon points="208,336 250,360 250,410 208,386" fill="url(#leftGrad)" />
-
-    <!-- RIGHT FACE TILES (Amber/Orange) -->
-    <!-- Column 0 (Front right edge) -->
-    <polygon points="262,244 304,220 304,270 262,294" fill="url(#rightGrad)" />
-    <polygon points="262,302 304,278 304,328 262,352" fill="url(#rightGrad)" />
-    <polygon points="262,360 304,336 304,386 262,410" fill="url(#rightGrad)" />
-
-    <!-- Column 1 (Mid right) -->
-    <polygon points="310,216 352,192 352,242 310,266" fill="url(#rightGrad)" opacity="0.95" />
-    <polygon points="310,274 352,250 352,300 310,324" fill="#f59e0b" />
-    <polygon points="310,332 352,308 352,358 310,382" fill="url(#rightGrad)" opacity="0.9" />
-
-    <!-- Column 2 (Back right) -->
-    <polygon points="358,188 400,164 400,214 358,238" fill="url(#rightGrad)" opacity="0.85" />
-    <polygon points="358,246 400,222 400,272 358,296" fill="url(#rightGrad)" opacity="0.85" />
-    <polygon points="358,304 400,280 400,330 358,354" fill="url(#rightGrad)" opacity="0.8" />
-  </g>
-
-  <!-- Foreground Group Theory Math Emblem Overlay (G ↷ X) -->
-  <g transform="translate(256, 436)" filter="url(#glow)">
-    <rect x="-42" y="-14" width="84" height="28" rx="14" fill="#090d16" stroke="#6366f1" stroke-width="2" />
-    <text x="0" y="5" font-family="'Fira Code', monospace" font-size="14" font-weight="700" fill="#38bdf8" text-anchor="middle">G ↷ X</text>
-  </g>
+  <polygon points="256,11.31 467.91,133.65 467.91,378.35 256,500.69 44.09,378.35 44.09,133.65" fill="#090d16" stroke="#334155" stroke-width="6" stroke-linejoin="round" />
+  <polygon points="256,30.64 311.57,62.72 256,94.8 200.43,62.72" fill="#f97316" stroke="#090d16" stroke-width="2.5" stroke-linejoin="round" />
+  <polygon points="60.83,149.89 116.4,181.97 116.4,246.14 60.83,214.06" fill="#3b82f6" stroke="#090d16" stroke-width="2.5" stroke-linejoin="round" />
+  <polygon points="261.69,259.29 317.26,227.2 317.26,291.37 261.69,323.45" fill="#f8fafc" stroke="#090d16" stroke-width="2.5" stroke-linejoin="round" />
+  <polygon points="322.95,69.29 378.53,101.38 322.95,133.46 267.38,101.38" fill="#f8fafc" stroke="#090d16" stroke-width="2.5" stroke-linejoin="round" />
+  <polygon points="127.78,188.55 183.35,220.63 183.35,284.8 127.78,252.71" fill="#f8fafc" stroke="#090d16" stroke-width="2.5" stroke-linejoin="round" />
+  <polygon points="328.65,220.63 384.22,188.55 384.22,252.71 328.65,284.8" fill="#3b82f6" stroke="#090d16" stroke-width="2.5" stroke-linejoin="round" />
+  <polygon points="389.91,107.95 445.48,140.03 389.91,172.12 334.34,140.03" fill="#ef4444" stroke="#090d16" stroke-width="2.5" stroke-linejoin="round" />
+  <polygon points="194.74,227.2 250.31,259.29 250.31,323.45 194.74,291.37" fill="#f97316" stroke="#090d16" stroke-width="2.5" stroke-linejoin="round" />
+  <polygon points="395.6,181.97 451.17,149.89 451.17,214.06 395.6,246.14" fill="#eab308" stroke="#090d16" stroke-width="2.5" stroke-linejoin="round" />
+  <polygon points="189.05,69.29 244.62,101.38 189.05,133.46 133.47,101.38" fill="#22c55e" stroke="#090d16" stroke-width="2.5" stroke-linejoin="round" />
+  <polygon points="60.83,227.2 116.4,259.29 116.4,323.45 60.83,291.37" fill="#3b82f6" stroke="#090d16" stroke-width="2.5" stroke-linejoin="round" />
+  <polygon points="261.69,336.6 317.26,304.51 317.26,368.68 261.69,400.77" fill="#f97316" stroke="#090d16" stroke-width="2.5" stroke-linejoin="round" />
+  <polygon points="256,107.95 311.57,140.03 256,172.12 200.43,140.03" fill="#eab308" stroke="#090d16" stroke-width="2.5" stroke-linejoin="round" />
+  <polygon points="127.78,265.86 183.35,297.94 183.35,362.11 127.78,330.03" fill="#22c55e" stroke="#090d16" stroke-width="2.5" stroke-linejoin="round" />
+  <polygon points="328.65,297.94 384.22,265.86 384.22,330.03 328.65,362.11" fill="#ef4444" stroke="#090d16" stroke-width="2.5" stroke-linejoin="round" />
+  <polygon points="322.95,146.6 378.53,178.69 322.95,210.77 267.38,178.69" fill="#f97316" stroke="#090d16" stroke-width="2.5" stroke-linejoin="round" />
+  <polygon points="194.74,304.51 250.31,336.6 250.31,400.77 194.74,368.68" fill="#eab308" stroke="#090d16" stroke-width="2.5" stroke-linejoin="round" />
+  <polygon points="395.6,259.29 451.17,227.2 451.17,291.37 395.6,323.45" fill="#f8fafc" stroke="#090d16" stroke-width="2.5" stroke-linejoin="round" />
+  <polygon points="122.09,107.95 177.66,140.03 122.09,172.12 66.52,140.03" fill="#f8fafc" stroke="#090d16" stroke-width="2.5" stroke-linejoin="round" />
+  <polygon points="60.83,304.51 116.4,336.6 116.4,400.77 60.83,368.68" fill="#ef4444" stroke="#090d16" stroke-width="2.5" stroke-linejoin="round" />
+  <polygon points="261.69,413.91 317.26,381.83 317.26,445.99 261.69,478.08" fill="#22c55e" stroke="#090d16" stroke-width="2.5" stroke-linejoin="round" />
+  <polygon points="189.05,146.6 244.62,178.69 189.05,210.77 133.47,178.69" fill="#ef4444" stroke="#090d16" stroke-width="2.5" stroke-linejoin="round" />
+  <polygon points="127.78,343.17 183.35,375.25 183.35,439.42 127.78,407.34" fill="#f97316" stroke="#090d16" stroke-width="2.5" stroke-linejoin="round" />
+  <polygon points="328.65,375.25 384.22,343.17 384.22,407.34 328.65,439.42" fill="#f8fafc" stroke="#090d16" stroke-width="2.5" stroke-linejoin="round" />
+  <polygon points="256,185.26 311.57,217.34 256,249.43 200.43,217.34" fill="#3b82f6" stroke="#090d16" stroke-width="2.5" stroke-linejoin="round" />
+  <polygon points="194.74,381.83 250.31,413.91 250.31,478.08 194.74,445.99" fill="#eab308" stroke="#090d16" stroke-width="2.5" stroke-linejoin="round" />
+  <polygon points="395.6,336.6 451.17,304.51 451.17,368.68 395.6,400.77" fill="#3b82f6" stroke="#090d16" stroke-width="2.5" stroke-linejoin="round" />
+  <polygon points="55.14,140.03 256,256 256,487.94 55.14,371.97" fill="rgba(15, 23, 42, 0.07)" pointer-events="none" />
+  <polygon points="256,256 456.86,140.03 456.86,371.97 256,487.94" fill="rgba(15, 23, 42, 0.15)" pointer-events="none" />
+  <path d="M 256 256 L 55.14 140.03 M 256 256 L 456.86 140.03 M 256 256 L 256 487.94" fill="none" stroke="rgba(255, 255, 255, 0.14)" stroke-width="2.2" stroke-linecap="round" />
 </svg>

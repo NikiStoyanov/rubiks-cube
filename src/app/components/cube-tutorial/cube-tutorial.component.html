@@ -1,23 +1,23 @@
 <div class="tutorial-container">
   <!-- Inline Visual Grip & Move Preview Guide (Non-modal, keeps 3D cube visible) -->
   @if (showNotationGuide()) {
-  <div style="margin-bottom: 1rem;">
+  <div style="margin-bottom: 1rem">
     <app-cube-moves-guide (close)="toggleNotationGuide()" />
   </div>
   }
 
   <!-- Interactive Solver Overview Panel -->
   @if (showSolver()) {
-    @if (isSolving()) {
-    <div class="tutorial-solver-card tutorial-solver-loading animate-fade-in" role="status" aria-live="polite">
-      <span class="spinner" aria-hidden="true"></span>
-      <div class="tutorial-solver-loading-copy">
-        <strong>{{ t().solveModalComputingTitle }}</strong>
-        <span>{{ t().solveModalComputingSub }}</span>
-      </div>
+  @if (isSolving()) {
+  <div class="tutorial-solver-card tutorial-solver-loading animate-fade-in" role="status" aria-live="polite">
+    <span class="spinner" aria-hidden="true"></span>
+    <div class="tutorial-solver-loading-copy">
+      <strong>{{ t().solveModalComputingTitle }}</strong>
+      <span>{{ t().solveModalComputingSub }}</span>
     </div>
-    } @else if (solveResult(); as sol) {
-    <div class="tutorial-solver-card animate-fade-in">
+  </div>
+  } @else if (solveResult(); as sol) {
+  <div class="tutorial-solver-card animate-fade-in">
     <div class="solver-card-header">
       <div class="solver-card-titles">
         <span class="solver-badge">🧩 {{ t().tutorialAnalysisBadge }}</span>
@@ -28,16 +28,26 @@
           @if (sol.totalMoves === 0) {
           {{ t().tutorialAlreadySolved }}
           } @else {
-          {{ language() === 'bg'
-          ? 'Необходими са още ' + sol.totalMoves + ' хода в ' + sol.stages.length + ' етапа за пълно нареждане от тази
+          {{
+          language() === 'bg'
+          ? 'Необходими са още ' +
+          sol.totalMoves +
+          ' хода в ' +
+          sol.stages.length +
+          ' етапа за пълно нареждане от тази
           позиция.'
-          : 'Requires ' + sol.totalMoves + ' moves across ' + sol.stages.length + ' stages to solve from this position.'
+          : 'Requires ' +
+          sol.totalMoves +
+          ' moves across ' +
+          sol.stages.length +
+          ' stages to solve from this position.'
           }}
           }
         </p>
       </div>
-      <button type="button" (click)="toggleSolver()" class="btn-close-solver"
-        [title]="t().modalCloseBtn">&times;</button>
+      <button type="button" (click)="toggleSolver()" class="btn-close-solver" [title]="t().modalCloseBtn">
+        &times;
+      </button>
     </div>
 
     @if (sol.totalMoves > 0) {
@@ -47,21 +57,27 @@
         <div class="stage-row-left">
           <span class="stage-row-num">#{{ stage.stageNumber }}</span>
           <div class="stage-row-text">
-            <div class="stage-row-title">{{ language() === 'bg' ? stage.nameBg : stage.nameEn }}</div>
-            <div class="stage-row-goal">{{ language() === 'bg' ? stage.goalBg : stage.goalEn }}</div>
+            <div class="stage-row-title">
+              {{ language() === 'bg' ? stage.nameBg : stage.nameEn }}
+            </div>
+            <div class="stage-row-goal">
+              {{ language() === 'bg' ? stage.goalBg : stage.goalEn }}
+            </div>
             @if (stage.moves.length > 0) {
             <div class="stage-row-moves">
               <span class="stage-algo-text">{{ stage.algoString }}</span>
               <span class="stage-count">({{ stage.moves.length }}h)</span>
             </div>
             } @else {
-            <div class="stage-row-done-badge">✓ {{ t().solveModalStageAlreadySolved }}</div>
+            <div class="stage-row-done-badge">
+              ✓ {{ t().solveModalStageAlreadySolved }}
+            </div>
             }
           </div>
         </div>
 
         <div class="stage-row-right">
-          <app-cube-step-visual [stepId]="stage.stageId" mode="goal" size="sm" />
+          <app-cube-step-visual [stepId]="stage.stageId" mode="goal" size="lg" />
           <button type="button" (click)="jumpToStage(stage.stageId)" class="btn-jump-stage">
             {{ t().tutorialGoToStep }} #{{ stage.stageNumber }} →
           </button>
@@ -70,8 +86,8 @@
       }
     </div>
     }
-    </div>
-    }
+  </div>
+  }
   }
 
   <!-- Accordion Lessons Menu -->
@@ -92,7 +108,6 @@
           <div class="acc-titles">
             <div class="acc-title-row">
               <span class="acc-title">{{ language() === 'bg' ? s.titleBg : s.title }}</span>
-              <span class="method-tag">{{ t().tutorialMethodTag }}</span>
             </div>
             <span class="acc-sub">{{ language() === 'bg' ? s.subtitleBg : s.subtitle }}</span>
           </div>
@@ -102,27 +117,31 @@
           <span class="acc-cases-pill">
             {{ s.cases.length }} {{ isBg ? 'случая' : 'cases' }}
           </span>
-          <app-cube-step-visual class="acc-goal-thumb" [stepId]="s.id" mode="goal" size="xs" [showCaption]="false" />
+          <app-cube-step-visual class="acc-goal-thumb" [stepId]="s.id" mode="goal" size="md" [showCaption]="false" />
           <span class="acc-chevron" [class.open]="currentStepIndex() === i && isStepExpanded()">▾</span>
         </div>
       </button>
 
       @if (currentStepIndex() === i && isStepExpanded()) {
       <div class="accordion-body animate-fade-in">
-
         <!-- How to Hold the Cube (Clear Orientation Instruction) -->
         @if (currentOrientationGuide(); as orientation) {
         <div class="orientation-card">
           <span class="orientation-icon">{{ orientation.icon }}</span>
           <div class="orientation-content">
             <span class="orientation-label">{{ t().tutorialOrientationTitle }}</span>
-            <span class="orientation-text">{{ isBg ? orientation.textBg : orientation.textEn }}</span>
+            <span class="orientation-text">{{
+              isBg ? orientation.textBg : orientation.textEn
+              }}</span>
           </div>
         </div>
         }
 
         <!-- Step-by-Step Detailed Explanation -->
-        @if ((isBg ? currentStep().detailedGuideBg : currentStep().detailedGuide); as guideItems) {
+        @if (
+        isBg ? currentStep().detailedGuideBg : currentStep().detailedGuide;
+        as guideItems
+        ) {
         @if (guideItems.length > 0) {
         <div class="detailed-guide-card">
           <div class="detailed-guide-header">
@@ -152,7 +171,7 @@
               {{ language() === 'bg' ? currentStep().goalBg : currentStep().goal }}
             </p>
           </div>
-          <app-cube-step-visual [stepId]="currentStep().id" mode="goal" size="sm"
+          <app-cube-step-visual class="goal-box-visual" [stepId]="currentStep().id" mode="goal" size="lg"
             [frontFace]="supportsFrontFaceSelector() ? selectedFrontFace() : 'F'" [showCaption]="false" />
         </div>
 
@@ -184,12 +203,12 @@
             </div>
 
             @if (
-              currentStep().id === 'white_cross' ||
-              currentStep().id === 'first_layer_corners' ||
-              currentStep().id === 'second_layer_edges' ||
-              currentStep().id === 'yellow_cross' ||
-              currentStep().id === 'yellow_face' ||
-              currentStep().id === 'position_yellow_corners'
+            currentStep().id === 'white_cross' ||
+            currentStep().id === 'first_layer_corners' ||
+            currentStep().id === 'second_layer_edges' ||
+            currentStep().id === 'yellow_cross' ||
+            currentStep().id === 'yellow_face' ||
+            currentStep().id === 'position_yellow_corners'
             ) {
             <div class="front-face-group">
               <span class="front-face-label">
@@ -203,7 +222,7 @@
                 </button>
                 <button type="button" class="front-face-btn top-turn-btn" [disabled]="isAnimating()"
                   (click)="alignTopLayerMove('U\'')">
-                  <span>➡️ {{ isBg ? 'U\'' : 'U\'' }}</span>
+                  <span>➡️ {{ isBg ? "U'" : "U'" }}</span>
                 </button>
               </div>
             </div>
@@ -212,16 +231,18 @@
           }
 
           <div class="cases-compare-grid" [class.compact]="supportsFrontFaceSelector()"
-            [class.one-case]="currentStep().cases.length === 1"
-            [class.three-cases]="currentStep().cases.length === 3"
-            [class.four-cases]="currentStep().cases.length === 4"
-            [class.five-cases]="currentStep().cases.length === 5">
+            [class.one-case]="currentStep().cases.length === 1" [class.three-cases]="currentStep().cases.length === 3"
+            [class.four-cases]="currentStep().cases.length === 4" [class.five-cases]="currentStep().cases.length === 5">
             @for (c of currentStep().cases; track c.id; let cIdx = $index) {
             <button type="button" class="case-compare-card" [class.active]="selectedCaseIndex() === cIdx"
               (click)="selectCase(cIdx)">
               <div class="case-card-top">
                 <span class="case-badge-pill">
-                  {{ isBg ? (c.badgeBg || ('Случай ' + (cIdx + 1))) : (c.badge || ('Case ' + (cIdx + 1))) }}
+                  {{
+                  isBg
+                  ? c.badgeBg || 'Случай ' + (cIdx + 1)
+                  : c.badge || 'Case ' + (cIdx + 1)
+                  }}
                 </span>
                 @if (selectedCaseIndex() === cIdx) {
                 <span class="case-active-tag">✓ {{ t().tutorialSelectedCaseBadge }}</span>
@@ -252,7 +273,9 @@
                 <span class="case-algo-pill is-done">✓ {{ t().tutorialNoMovesBadge }}</span>
                 }
                 @if (c.actionSummaryBg || c.actionSummary) {
-                <span class="case-action-note">{{ isBg ? c.actionSummaryBg : c.actionSummary }}</span>
+                <span class="case-action-note">{{
+                  isBg ? c.actionSummaryBg : c.actionSummary
+                  }}</span>
                 }
               </div>
             </button>
@@ -276,10 +299,15 @@
         <div class="algorithm-card">
           <div class="algo-header-row">
             <span class="algo-name-tag">
-              {{ language() === 'bg' ? currentStep().algorithmNameBg : currentStep().algorithmName }}
+              {{
+              language() === 'bg'
+              ? currentStep().algorithmNameBg
+              : currentStep().algorithmName
+              }}
             </span>
             <span class="algo-step-count">
-              {{ currentMoveIndex() }} / {{ currentStepMoves().length }} {{ t().solveModalTotalMoves }}
+              {{ currentMoveIndex() }} / {{ currentStepMoves().length }}
+              {{ t().solveModalTotalMoves }}
             </span>
           </div>
 
@@ -298,16 +326,24 @@
           <div class="active-move-main">
             <div class="move-pill-large">
               <span class="move-code">{{ currentStepMoves()[currentMoveIndex()] }}</span>
-              <span class="move-arrow">{{ getMoveDetail(currentStepMoves()[currentMoveIndex()]).arrow }}</span>
+              <span class="move-arrow">{{
+                getMoveDetail(currentStepMoves()[currentMoveIndex()]).arrow
+                }}</span>
             </div>
             <div class="move-instruction">
               <div class="move-name">
-                {{ isBg ? getMoveDetail(currentStepMoves()[currentMoveIndex()]).nameBg :
-                getMoveDetail(currentStepMoves()[currentMoveIndex()]).nameEn }}
+                {{
+                isBg
+                ? getMoveDetail(currentStepMoves()[currentMoveIndex()]).nameBg
+                : getMoveDetail(currentStepMoves()[currentMoveIndex()]).nameEn
+                }}
               </div>
               <div class="move-action">
-                {{ isBg ? getMoveDetail(currentStepMoves()[currentMoveIndex()]).actionBg :
-                getMoveDetail(currentStepMoves()[currentMoveIndex()]).actionEn }}
+                {{
+                isBg
+                ? getMoveDetail(currentStepMoves()[currentMoveIndex()]).actionBg
+                : getMoveDetail(currentStepMoves()[currentMoveIndex()]).actionEn
+                }}
               </div>
             </div>
           </div>
@@ -315,8 +351,8 @@
           @if (currentMoveIndex() + 1 < currentStepMoves().length) { <div class="active-move-upcoming">
             <span class="upcoming-label">{{ isBg ? 'Следващ:' : 'Next:' }}</span>
             <span class="upcoming-badge">
-              {{ currentStepMoves()[currentMoveIndex() + 1] }} {{ getMoveDetail(currentStepMoves()[currentMoveIndex() +
-              1]).arrow }}
+              {{ currentStepMoves()[currentMoveIndex() + 1] }}
+              {{ getMoveDetail(currentStepMoves()[currentMoveIndex() + 1]).arrow }}
             </span>
       </div>
       }
@@ -325,10 +361,22 @@
     <div class="step-solved-card animate-fade-in">
       <span class="solved-icon">🎉</span>
       <div class="solved-content">
-        <h4 class="solved-heading">{{ isBg ? 'Браво! Всички ходове за тази ситуация са изпълнени!' : 'Great job! All
-          moves for this case are completed!' }}</h4>
-        <p class="solved-sub">{{ isBg ? 'Кубчето премина в правилната форма за следващата стъпка.' : 'The cube advanced
-          to the correct form for the next step.' }}</p>
+        <h4 class="solved-heading">
+          {{
+          isBg
+          ? 'Браво! Всички ходове за тази ситуация са изпълнени!'
+          : 'Great job! All
+          moves for this case are completed!'
+          }}
+        </h4>
+        <p class="solved-sub">
+          {{
+          isBg
+          ? 'Кубчето премина в правилната форма за следващата стъпка.'
+          : 'The cube advanced
+          to the correct form for the next step.'
+          }}
+        </p>
       </div>
       @if (currentStepIndex() < steps.length - 1) { <button type="button" class="btn-proceed-next" (click)="nextStep()">
         <span>{{ t().tutorialNextBtn }}</span>
@@ -345,8 +393,13 @@
           {{ t().tutorialPracticeTitle }}
         </span>
         <button type="button" class="mode-switch-btn" (click)="togglePracticeMode()">
-          {{ isPracticeMode() ? (language() === 'bg' ? '👁️ Премини в Плейър' : '👁️ Switch to Player') : ('🎮 ' +
-          t().tutorialPracticeBtn) }}
+          {{
+          isPracticeMode()
+          ? language() === 'bg'
+          ? '👁️ Премини в Плейър'
+          : '👁️ Switch to Player'
+          : '🎮 ' + t().tutorialPracticeBtn
+          }}
         </button>
       </div>
 
@@ -362,7 +415,9 @@
         <button type="button" class="player-action-btn play-btn" (click)="toggleAutoPlay()"
           [disabled]="isAnimating() || currentStepMoves().length === 0">
           <span>{{ isAutoPlaying() ? '⏸️' : '▶️' }}</span>
-          <span>{{ isAutoPlaying() ? t().solveModalPause : t().solveModalAutoPlay }}</span>
+          <span>{{
+            isAutoPlaying() ? t().solveModalPause : t().solveModalAutoPlay
+            }}</span>
         </button>
 
         <button type="button" class="player-action-btn next-btn" (click)="executeNextMove()"
@@ -392,11 +447,19 @@
       <div class="manual-pad">
         <div class="manual-target-row">
           <div class="target-left">
-            <span>{{ language() === 'bg' ? 'Следващ ход:' : 'Expected next move:' }}</span>
+            <span>{{
+              language() === 'bg' ? 'Следващ ход:' : 'Expected next move:'
+              }}</span>
             <span class="expected-pill">
-              {{ currentStepMoves()[currentMoveIndex()] ? (currentStepMoves()[currentMoveIndex()] + ' ' +
-              getMoveDetail(currentStepMoves()[currentMoveIndex()]).arrow) : (language() === 'bg' ? 'Завършено! 🎉' :
-              'Done! 🎉') }}
+              {{
+              currentStepMoves()[currentMoveIndex()]
+              ? currentStepMoves()[currentMoveIndex()] +
+              ' ' +
+              getMoveDetail(currentStepMoves()[currentMoveIndex()]).arrow
+              : language() === 'bg'
+              ? 'Завършено! 🎉'
+              : 'Done! 🎉'
+              }}
             </span>
           </div>
           <button type="button" class="btn-hint-toggle" [class.active]="showHint()" (click)="toggleHint()">
@@ -406,8 +469,9 @@
 
         <div class="manual-keys-grid">
           @for (key of manualMoveKeys; track key) {
-          <button type="button" class="move-key-btn" [class.highlight-next-btn]="isNextExpectedMove(key)"
-            [disabled]="isAnimating() || currentMoveIndex() >= currentStepMoves().length" (click)="onManualMove(key)"
+          <button type="button" class="move-key-btn" [class.highlight-next-btn]="isNextExpectedMove(key)" [disabled]="
+                          isAnimating() || currentMoveIndex() >= currentStepMoves().length
+                        " (click)="onManualMove(key)"
             [title]="isBg ? getMoveDetail(key).actionBg : getMoveDetail(key).actionEn">
             <span class="key-code">{{ key }}</span>
             <span class="key-arrow">{{ getMoveDetail(key).arrow }}</span>
@@ -434,12 +498,18 @@
         [disabled]="isAnimating() || isStepExecuting() || currentStepMoves().length === 0" class="full-execute-btn">
         @if (isStepExecuting() || (isAnimating() && !isAutoPlaying())) {
         <div class="spinner"></div>
-        <span>{{ language() === 'bg' ? 'Въртене на 3D куба...' : 'Executing on 3D Cube...' }}</span>
+        <span>{{
+          language() === 'bg' ? 'Въртене на 3D куба...' : 'Executing on 3D Cube...'
+          }}</span>
         } @else {
         <svg class="icon-md" viewBox="0 0 24 24" fill="currentColor">
           <polygon points="5 3 19 12 5 21 5 3" />
         </svg>
-        <span>{{ language() === 'bg' ? 'Изпълни целия алгоритъм наведнъж' : 'Execute Full Algorithm at Once' }}</span>
+        <span>{{
+          language() === 'bg'
+          ? 'Изпълни целия алгоритъм наведнъж'
+          : 'Execute Full Algorithm at Once'
+          }}</span>
         }
       </button>
     </div>
@@ -470,8 +540,12 @@
 
       @if (showMathNote()) {
       <div class="math-content-box">
-        <p style="margin: 0; line-height: 1.55;">
-          {{ language() === 'bg' ? currentStep().mathExplanationBg : currentStep().mathExplanation }}
+        <p style="margin: 0; line-height: 1.55">
+          {{
+          language() === 'bg'
+          ? currentStep().mathExplanationBg
+          : currentStep().mathExplanation
+          }}
         </p>
       </div>
       }

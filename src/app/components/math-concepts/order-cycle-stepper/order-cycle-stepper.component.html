@@ -4,7 +4,15 @@
     <div>
       <div class="mc-title-row">
         <!-- RotateCw Icon -->
-        <svg class="icon-lg order-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg
+          class="icon-lg order-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
           <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
           <path d="M21 3v5h-5" />
         </svg>
@@ -19,7 +27,15 @@
 
     <div class="order-badge">
       <!-- CircleDot Icon -->
-      <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <svg
+        class="icon-sm"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
         <circle cx="12" cy="12" r="10" />
         <circle cx="12" cy="12" r="1" />
       </svg>
@@ -42,10 +58,11 @@
 
   <!-- Custom Algorithm Input -->
   <div>
-    <label class="mc-section-label order-label">
+    <label for="order-algo-input" class="mc-section-label order-label">
       {{ t().activeElementLabel }}
     </label>
     <input
+      id="order-algo-input"
       type="text"
       [ngModel]="selectedAlgo()"
       (ngModelChange)="onAlgoInputChange($event)"
@@ -66,7 +83,15 @@
       @if (currentStep() === 0) {
         <span class="identity-badge">
           <!-- Award Icon -->
-          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg
+            class="icon-sm"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
             <circle cx="12" cy="8" r="6" />
             <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
           </svg>
@@ -91,7 +116,15 @@
         class="step-btn"
       >
         <!-- RotateCw Icon -->
-        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg
+          class="icon-sm"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
           <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
           <path d="M21 3v5h-5" />
         </svg>
@@ -106,7 +139,15 @@
       >
         @if (isAutoPlaying()) {
           <!-- Pause Icon -->
-          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg
+            class="icon-sm"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
             <rect width="4" height="16" x="6" y="4" />
             <rect width="4" height="16" x="14" y="4" />
           </svg>
@@ -120,13 +161,17 @@
         }
       </button>
 
-      <button
-        (click)="handleResetCounter()"
-        class="reset-btn"
-        [title]="t().resetCounterTitle"
-      >
+      <button (click)="handleResetCounter()" class="reset-btn" [title]="t().resetCounterTitle">
         <!-- RotateCcw Icon -->
-        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg
+          class="icon-sm"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
           <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
           <path d="M3 3v5h5" />
         </svg>

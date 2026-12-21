@@ -21,7 +21,7 @@ export class KeyboardShortcutsService {
   handleGlobalKeyDown(
     event: KeyboardEvent,
     activePanel: WorkspacePanel | null,
-    handlers: ShortcutHandlers
+    handlers: ShortcutHandlers,
   ): void {
     const target = event.target as HTMLElement | null;
     if (

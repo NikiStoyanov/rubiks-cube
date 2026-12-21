@@ -1,4 +1,4 @@
-<div class="app-wrapper">
+<div class="app-wrapper" [class.is-home]="activePage() === 'home'">
   <app-header
     [activePage]="activePage()"
     [activePanel]="activePanel()"
@@ -22,13 +22,21 @@
     />
   </main>
 
+  <app-footer [compact]="activePage() !== 'home'" (panelToggle)="togglePanel($event)" />
+
   @if (toastMessage(); as msg) {
-  <div class="toast-banner animate-fade-in">
-    <svg class="icon-md toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <circle cx="12" cy="12" r="10" />
-      <polyline points="12 6 12 12 14 14" />
-    </svg>
-    <span class="toast-text">{{ msg }}</span>
-  </div>
+    <div class="toast-banner animate-fade-in">
+      <svg
+        class="icon-md toast-icon"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <circle cx="12" cy="12" r="10" />
+        <polyline points="12 6 12 12 14 14" />
+      </svg>
+      <span class="toast-text">{{ msg }}</span>
+    </div>
   }
 </div>

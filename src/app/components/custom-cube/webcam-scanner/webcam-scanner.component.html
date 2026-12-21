@@ -13,15 +13,34 @@
       <div class="scanner-actions">
         @if (!isCameraActive()) {
           <button type="button" (click)="startCamera()" class="btn-cam-start">
-            <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+            <svg
+              class="icon-md"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"
+              />
               <circle cx="12" cy="13" r="4" />
             </svg>
             <span>{{ t().camStartBtn }}</span>
           </button>
         } @else {
-          <button type="button" (click)="toggleMirror()" class="btn-cam-tool" [class.active]="isMirrored()">
-            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <button
+            type="button"
+            (click)="toggleMirror()"
+            class="btn-cam-tool"
+            [class.active]="isMirrored()"
+          >
+            <svg
+              class="icon-sm"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
               <path d="M8 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h3" />
               <path d="M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3" />
               <path d="M12 20v2" />
@@ -33,7 +52,13 @@
           </button>
 
           <button type="button" (click)="switchCameraFacing()" class="btn-cam-tool">
-            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg
+              class="icon-sm"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
               <path d="M20 11A8.1 8.1 0 0 0 4.5 9M4 5v4h4" />
               <path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" />
             </svg>
@@ -41,7 +66,13 @@
           </button>
 
           <button type="button" (click)="stopCamera()" class="btn-cam-stop">
-            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg
+              class="icon-sm"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
               <rect x="6" y="6" width="12" height="12" rx="2" />
             </svg>
             <span>{{ t().camStopBtn }}</span>
@@ -49,7 +80,13 @@
         }
 
         <button type="button" (click)="simulateDemoScan()" class="btn-cam-demo">
-          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg
+            class="icon-sm"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
             <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
           </svg>
           <span>{{ t().camDemoScanBtn }}</span>
@@ -104,7 +141,13 @@
 
   @if (cameraError()) {
     <div class="cam-error-banner">
-      <svg class="icon-lg icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <svg
+        class="icon-lg icon-amber"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
         <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
         <line x1="12" y1="9" x2="12" y2="13" />
         <line x1="12" y1="17" x2="12.01" y2="17" />
@@ -130,13 +173,14 @@
     <!-- Left Column: Live Video Feed & 3x3 Alignment Reticle -->
     <div class="video-card">
       <div class="target-instruction-bar">
-        <span
-          class="target-color-dot"
-          [style.background-color]="currentStep().colorHex"
-        ></span>
+        <span class="target-color-dot" [style.background-color]="currentStep().colorHex"></span>
         <div class="target-instruction-text">
           <span class="target-face-label">
-            {{ t().camCurrentFaceLabel }} <strong>{{ currentStep().face }} — {{ isBg() ? currentStep().nameBg : currentStep().nameEn }}</strong>
+            {{ t().camCurrentFaceLabel }}
+            <strong
+              >{{ currentStep().face }} —
+              {{ isBg() ? currentStep().nameBg : currentStep().nameEn }}</strong
+            >
           </span>
           <span class="target-hold-guide">{{ holdInstruction() }}</span>
         </div>
@@ -155,8 +199,16 @@
         @if (!isCameraActive()) {
           <div class="video-idle-overlay">
             <div class="idle-camera-icon">
-              <svg class="icon-2xl icon-purple" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
-                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+              <svg
+                class="icon-2xl icon-purple"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+              >
+                <path
+                  d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"
+                />
                 <circle cx="12" cy="13" r="4" />
               </svg>
             </div>
@@ -200,7 +252,9 @@
           [class.ok]="isCenterMatching()"
           [class.warn]="!isCenterMatching()"
         >
-          <span>{{ isCenterMatching() ? '✓ ' + t().camCenterMatchOk : '⚠ ' + t().camCenterMatchWarn }}</span>
+          <span>{{
+            isCenterMatching() ? '✓ ' + t().camCenterMatchOk : '⚠ ' + t().camCenterMatchWarn
+          }}</span>
         </div>
 
         <div class="scanner-actions">
@@ -216,21 +270,19 @@
           }
 
           @if (hasCalibration()) {
-            <button
-              type="button"
-              (click)="resetCalibration()"
-              class="btn-cam-tool"
-            >
+            <button type="button" (click)="resetCalibration()" class="btn-cam-tool">
               <span>↺ {{ t().camResetCalibrationBtn }}</span>
             </button>
           }
 
-          <button
-            type="button"
-            (click)="captureCurrentFace()"
-            class="btn-capture-face"
-          >
-            <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <button type="button" (click)="captureCurrentFace()" class="btn-capture-face">
+            <svg
+              class="icon-md"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+            >
               <circle cx="12" cy="12" r="10" />
               <circle cx="12" cy="12" r="4" fill="currentColor" />
             </svg>
@@ -257,7 +309,9 @@
                 (click)="cyclePreviewCell(r, c)"
                 class="preview-cell-btn"
                 [class.is-center]="r === 1 && c === 1"
-                [style.background-color]="r === 1 && c === 1 ? faceColors[currentFace()] : faceColors[detectedGrid()[r][c]]"
+                [style.background-color]="
+                  r === 1 && c === 1 ? faceColors[currentFace()] : faceColors[detectedGrid()[r][c]]
+                "
               >
                 @if (r === 1 && c === 1) {
                   <span class="preview-center-tag">🔒 {{ currentFace() }}</span>
@@ -292,4 +346,3 @@
     </div>
   </div>
 </div>
-

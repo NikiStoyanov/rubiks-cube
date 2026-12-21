@@ -1,10 +1,6 @@
 import { Component, ChangeDetectionStrategy, inject, input, output, computed } from '@angular/core';
 import { MathViewComponent } from '../../shared/math-view/math-view.component';
-import {
-  INITIAL_CORNERS,
-  INITIAL_EDGES,
-  RubikGroupAlgebra,
-} from '../../../math/group-algebra';
+import { INITIAL_CORNERS, INITIAL_EDGES, RubikGroupAlgebra } from '../../../math/group-algebra';
 import { StandardMove } from '../../../types/cube';
 import { LanguageService } from '../../../services/language.service';
 
@@ -33,7 +29,7 @@ export class StabilizerInspectorComponent {
       : INITIAL_EDGES[this.selectedPieceId()]?.name || 'UF';
   });
 
-  readonly orbitSize = computed(() => this.selectedPieceType() === 'corner' ? 8 : 12);
+  readonly orbitSize = computed(() => (this.selectedPieceType() === 'corner' ? 8 : 12));
   readonly orientedOrbitSize = computed(() => 24);
 
   readonly posStabilizerFormula = computed(() => {
@@ -46,13 +42,27 @@ export class StabilizerInspectorComponent {
   });
 
   readonly candidateMoves: StandardMove[] = [
-    'U', "U'", 'U2',
-    'D', "D'", 'D2',
-    'L', "L'", 'L2',
-    'R', "R'", 'R2',
-    'F', "F'", 'F2',
-    'B', "B'", 'B2',
-    'M', 'E', 'S',
+    'U',
+    "U'",
+    'U2',
+    'D',
+    "D'",
+    'D2',
+    'L',
+    "L'",
+    'L2',
+    'R',
+    "R'",
+    'R2',
+    'F',
+    "F'",
+    'F2',
+    'B',
+    "B'",
+    'B2',
+    'M',
+    'E',
+    'S',
   ];
 
   readonly generatorCheck = computed(() => {
@@ -63,9 +73,7 @@ export class StabilizerInspectorComponent {
     return this.candidateMoves.map((m) => {
       const next = RubikGroupAlgebra.applyMove(initialState, m);
       const fixesPos =
-        pType === 'corner'
-          ? next.corners[pId].pos === pId
-          : next.edges[pId].pos === pId;
+        pType === 'corner' ? next.corners[pId].pos === pId : next.edges[pId].pos === pId;
       const fixesOrientation =
         pType === 'corner'
           ? fixesPos && next.corners[pId].orientation === 0

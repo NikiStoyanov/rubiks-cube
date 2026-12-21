@@ -1,10 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  inject,
-  input,
-  output,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
 import { LanguageService } from '../../../services/language.service';
 import { CubeStateService } from '../../../services/cube-state.service';
 import { SoundService } from '../../../services/sound.service';
@@ -22,15 +16,24 @@ import { ViewMode } from '../../../types/cube';
         <div class="settings-header">
           <div class="settings-header-left">
             <div class="settings-header-icon">
-              <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
-                <circle cx="12" cy="12" r="3"/>
+              <svg
+                class="icon-lg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"
+                />
+                <circle cx="12" cy="12" r="3" />
               </svg>
             </div>
             <div>
               <h2 class="settings-title">
                 <span>{{ t().settingsTitle }}</span>
-                <span class="settings-pref-badge">Preferences</span>
               </h2>
               <p class="settings-subtitle">{{ t().settingsSubtitle }}</p>
             </div>
@@ -47,13 +50,20 @@ import { ViewMode } from '../../../types/cube';
 
         <!-- Modal Scrollable Content -->
         <div class="settings-body custom-scrollbar">
-
           <!-- 1. Rotation & Animation Speed (Бързина на въртене) -->
           <section class="settings-section">
             <div class="section-head">
               <div class="section-head-left">
                 <div class="section-icon section-icon--amber">
-                  <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <svg
+                    class="icon-md"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
                     <path d="m12 14 4-4" />
                     <path d="M3.34 19a10 10 0 1 1 17.32 0" />
                   </svg>
@@ -115,20 +125,6 @@ import { ViewMode } from '../../../types/cube';
                 class="range-input range-input--amber"
               />
               <span class="slider-bound">0.45</span>
-
-              <!-- Quick Test Turn Button -->
-              <button
-                type="button"
-                (click)="triggerTestMove()"
-                class="test-turn-btn"
-                [title]="t().settingsTestMoveBtn"
-              >
-                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <polyline points="23 4 23 10 17 10" />
-                  <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
-                </svg>
-                <span>{{ t().settingsTestMoveBtn }}</span>
-              </button>
             </div>
           </section>
 
@@ -136,7 +132,15 @@ import { ViewMode } from '../../../types/cube';
           <section class="settings-section">
             <div class="section-head-left">
               <div class="section-icon section-icon--cyan">
-                <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg
+                  class="icon-md"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
                   <path d="m5 8 6 6" />
                   <path d="m4 14 6-6 2-3" />
                   <path d="M2 5h12" />
@@ -147,7 +151,9 @@ import { ViewMode } from '../../../types/cube';
               </div>
               <div>
                 <h3 class="section-title">{{ t().settingsLanguageSection }}</h3>
-                <p class="section-desc">{{ language() === 'bg' ? 'Текущ език: Български' : 'Current Language: English' }}</p>
+                <p class="section-desc">
+                  {{ language() === 'bg' ? 'Текущ език: Български' : 'Current Language: English' }}
+                </p>
               </div>
             </div>
 
@@ -161,10 +167,15 @@ import { ViewMode } from '../../../types/cube';
                 [class.is-active]="language() === 'bg'"
               >
                 <div class="lang-card-left">
-                  <span class="lang-flag">🇧🇬</span>
+                  <span class="lang-flag">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360" width="60" height="36" aria-label="Българско знаме">
+                      <rect width="600" height="120" fill="#ffffff"/>
+                      <rect y="120" width="600" height="120" fill="#00966e"/>
+                      <rect y="240" width="600" height="120" fill="#d62612"/>
+                    </svg>
+                  </span>
                   <div>
-                    <div class="lang-name">Български</div>
-                    <div class="lang-code">BG (Роден език)</div>
+                    <div class="lang-name">Български (BG)</div>
                   </div>
                 </div>
                 @if (language() === 'bg') {
@@ -180,10 +191,25 @@ import { ViewMode } from '../../../types/cube';
                 [class.is-active]="language() === 'en'"
               >
                 <div class="lang-card-left">
-                  <span class="lang-flag">🇬🇧</span>
+                  <span class="lang-flag">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 30" width="60" height="30" aria-label="Знаме на Великобритания">
+                      <clipPath id="gb-s">
+                        <path d="M0,0 v30 h60 v-30 z"/>
+                      </clipPath>
+                      <clipPath id="gb-t">
+                        <path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/>
+                      </clipPath>
+                      <g clip-path="url(#gb-s)">
+                        <path d="M0,0 v30 h60 v-30 z" fill="#012169"/>
+                        <path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/>
+                        <path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#gb-t)" stroke="#C8102E" stroke-width="4"/>
+                        <path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/>
+                        <path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/>
+                      </g>
+                    </svg>
+                  </span>
                   <div>
-                    <div class="lang-name">English</div>
-                    <div class="lang-code">EN (International)</div>
+                    <div class="lang-name">English (EN)</div>
                   </div>
                 </div>
                 @if (language() === 'en') {
@@ -203,13 +229,29 @@ import { ViewMode } from '../../../types/cube';
                   [class.section-icon--muted]="soundService.isMuted()"
                 >
                   @if (!soundService.isMuted()) {
-                    <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg
+                      class="icon-md"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
                       <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
                       <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
                       <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
                     </svg>
                   } @else {
-                    <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg
+                      class="icon-md"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
                       <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
                       <line x1="22" x2="16" y1="9" y2="15" />
                       <line x1="16" x2="22" y1="9" y2="15" />
@@ -247,7 +289,13 @@ import { ViewMode } from '../../../types/cube';
                 class="sound-test-btn"
                 [title]="t().settingsAudioTestLabel"
               >
-                <svg class="icon-sm sound-test-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <svg
+                  class="icon-sm sound-test-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
                   <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
                   <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
                 </svg>
@@ -260,15 +308,27 @@ import { ViewMode } from '../../../types/cube';
           <section class="settings-section settings-section--spacious">
             <div class="section-head-left">
               <div class="section-icon section-icon--indigo">
-                <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                <svg
+                  class="icon-md"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path
+                    d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"
+                  />
                   <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
                   <line x1="12" y1="22.08" x2="12" y2="12" />
                 </svg>
               </div>
               <div>
                 <h3 class="section-title">{{ t().settingsViewSection }}</h3>
-                <p class="section-desc">{{ t().cycleVectorsToggle }}, {{ t().explodedView }} & {{ t().viewModeSetting }}</p>
+                <p class="section-desc">
+                  {{ t().cycleVectorsToggle }}, {{ t().explodedView }} & {{ t().viewModeSetting }}
+                </p>
               </div>
             </div>
 
@@ -311,9 +371,7 @@ import { ViewMode } from '../../../types/cube';
                   <span class="setting-row-title">{{ t().explodedView }}</span>
                   <span class="setting-row-desc">{{ t().settingsExplodedDesc }}</span>
                 </div>
-                <span class="explode-val">
-                  {{ Math.round(explodeFactor() * 100) }}%
-                </span>
+                <span class="explode-val"> {{ Math.round(explodeFactor() * 100) }}% </span>
               </div>
               <div class="slider-row">
                 <span class="slider-bound--dim">0%</span>
@@ -329,76 +387,26 @@ import { ViewMode } from '../../../types/cube';
                 <span class="slider-bound--dim">100%</span>
               </div>
             </div>
-
-            <!-- View Mode Preference (3D vs 2D Net) -->
-            <div class="setting-row">
-              <div>
-                <div class="setting-row-title">{{ t().viewModeSetting }}</div>
-                <div class="setting-row-desc">3D WebGL vs 2D Net</div>
-              </div>
-              <div class="view-switch-group">
-                <button
-                  type="button"
-                  (click)="setViewMode('3d')"
-                  class="view-switch-btn"
-                  [class.is-active]="viewMode() === '3d'"
-                >
-                  3D
-                </button>
-                <button
-                  type="button"
-                  (click)="setViewMode('2d')"
-                  class="view-switch-btn"
-                  [class.is-active]="viewMode() === '2d'"
-                >
-                  2D
-                </button>
-              </div>
-            </div>
           </section>
-
-          <!-- 5. Keyboard Shortcuts Quick Link -->
-          <div class="shortcuts-link-card">
-            <div class="section-head-left">
-              <div class="shortcuts-kbd">
-                <kbd>?</kbd>
-              </div>
-              <div>
-                <div class="setting-row-title">{{ t().shortcutsHelpBtn }}</div>
-                <div class="setting-row-desc">{{ t().shortcutsModalDesc }}</div>
-              </div>
-            </div>
-            <button
-              type="button"
-              (click)="openShortcuts.emit()"
-              class="shortcuts-open-btn"
-            >
-              <span>{{ t().shortcutsModalTitle }}</span>
-              <span>&rarr;</span>
-            </button>
-          </div>
-
         </div>
 
         <!-- Modal Footer -->
         <div class="settings-footer">
-          <button
-            type="button"
-            (click)="resetDefaults()"
-            class="reset-defaults-btn"
-          >
-            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <button type="button" (click)="resetDefaults()" class="reset-defaults-btn">
+            <svg
+              class="icon-sm"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
               <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
               <path d="M3 3v5h5" />
             </svg>
             <span>{{ t().settingsResetDefaults }}</span>
           </button>
 
-          <button
-            type="button"
-            (click)="close.emit()"
-            class="close-footer-btn"
-          >
+          <button type="button" (click)="close.emit()" class="close-footer-btn">
             {{ t().settingsCloseBtn }}
           </button>
         </div>
@@ -494,7 +502,9 @@ import { ViewMode } from '../../../types/cube';
       color: #94a3b8;
       font-size: 1.25rem;
       line-height: 1;
-      transition: color 0.15s ease, background-color 0.15s ease;
+      transition:
+        color 0.15s ease,
+        background-color 0.15s ease;
     }
 
     .settings-close-btn:hover {
@@ -724,7 +734,9 @@ import { ViewMode } from '../../../types/cube';
       background: rgba(8, 51, 68, 0.4);
       border-color: #06b6d4;
       color: #ffffff;
-      box-shadow: 0 4px 6px rgba(22, 78, 99, 0.3), 0 0 0 1px rgba(6, 182, 212, 0.5);
+      box-shadow:
+        0 4px 6px rgba(22, 78, 99, 0.3),
+        0 0 0 1px rgba(6, 182, 212, 0.5);
     }
 
     .lang-card-left {
@@ -1125,4 +1137,3 @@ export class SettingsModalComponent {
     this.toastService.show(this.t().settingsResetSuccess);
   }
 }
-

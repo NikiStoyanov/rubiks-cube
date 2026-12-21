@@ -1,15 +1,9 @@
 import {
-  CornerPiece,
-  EdgePiece,
-  CenterPiece,
   CubeState,
   DisjointCycle,
   FaceName,
   MoveAnalysis,
   StandardMove,
-  SubgroupPreset,
-  AlgorithmPreset,
-  Facelet2D,
   Net2DFaces,
 } from '../types/cube';
 import { Permutation } from './permutation';
@@ -118,7 +112,7 @@ export function computeElementOrder(algo: string): number {
 
 export function isStateIdentity(
   s1: CubeState,
-  s2: CubeState = RubikGroupAlgebra.createIdentityState()
+  s2: CubeState = RubikGroupAlgebra.createIdentityState(),
 ): boolean {
   return RubikGroupAlgebra.isIdentity(s1, s2);
 }
@@ -126,7 +120,7 @@ export function isStateIdentity(
 export function analyzeTransformation(
   beforeState: CubeState,
   afterState: CubeState,
-  moveName: string
+  moveName: string,
 ): MoveAnalysis {
   return RubikGroupAlgebra.analyzeTransformation(beforeState, afterState, moveName);
 }
@@ -134,7 +128,7 @@ export function analyzeTransformation(
 export function computeOrbit(
   pieceType: 'corner' | 'edge',
   pieceIndex: number,
-  generators: StandardMove[]
+  generators: StandardMove[],
 ): {
   orbitPositions: number[];
   orbitNames: string[];
@@ -162,4 +156,3 @@ export function simulatePieceSwap(state: CubeState): CubeState {
 export function repairToValidOrbit(state: CubeState): CubeState {
   return RubikGroupAlgebra.repairToValidOrbit(state);
 }
-

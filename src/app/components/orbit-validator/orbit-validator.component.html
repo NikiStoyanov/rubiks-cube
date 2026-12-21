@@ -12,12 +12,28 @@
         [class.is-invalid]="!val().isValidOrbit"
       >
         @if (val().isValidOrbit) {
-          <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <svg
+            class="icon-lg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
             <path d="m9 12 2 2 4-4" />
           </svg>
         } @else {
-          <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <svg
+            class="icon-lg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
             <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
             <line x1="12" y1="9" x2="12" y2="13" />
             <line x1="12" y1="17" x2="12.01" y2="17" />
@@ -35,7 +51,9 @@
             {{ val().cosetIndex === 0 ? 'G · Coset #0' : 'Coset #' + val().cosetIndex + ' / 11' }}
           </span>
           <span class="signature-pill">
-            (Σr={{ val().cornerTwistSum }}, Σw={{ val().edgeFlipSum }}, sgn={{ val().isParityValid ? '=' : '≠' }})
+            (Σr={{ val().cornerTwistSum }}, Σw={{ val().edgeFlipSum }}, sgn={{
+              val().isParityValid ? '=' : '≠'
+            }})
           </span>
         </div>
         <h2 class="status-title">
@@ -49,13 +67,16 @@
 
     <div class="status-actions">
       @if (!val().isValidOrbit) {
-        <button
-          type="button"
-          (click)="onRepair()"
-          [disabled]="isAnimating()"
-          class="btn-repair"
-        >
-          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <button type="button" (click)="onRepair()" [disabled]="isAnimating()" class="btn-repair">
+          <svg
+            class="icon-sm"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
             <path d="m9 12 2 2 4-4" />
           </svg>
@@ -70,7 +91,15 @@
           [disabled]="isAnimating()"
           class="btn-reset-solved"
         >
-          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg
+            class="icon-sm"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
             <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
             <path d="M3 3v5h5" />
           </svg>
@@ -101,7 +130,15 @@
       >
         <div class="sim-btn-top">
           <span class="sim-icon sim-icon--amber">
-            <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg
+              class="icon-md"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
               <path d="M21 12a9 9 0 1 1-6.22-8.56" />
               <polyline points="21 3 21 9 15 9" />
             </svg>
@@ -122,7 +159,15 @@
       >
         <div class="sim-btn-top">
           <span class="sim-icon sim-icon--cyan">
-            <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg
+              class="icon-md"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
               <path d="M17 2l4 4-4 4" />
               <path d="M3 11v-1a4 4 0 0 1 4-4h14" />
               <path d="M7 22l-4-4 4-4" />
@@ -145,7 +190,15 @@
       >
         <div class="sim-btn-top">
           <span class="sim-icon sim-icon--rose">
-            <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg
+              class="icon-md"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
               <path d="m16 3 4 4-4 4" />
               <path d="M20 7H4" />
               <path d="m8 21-4-4 4-4" />
@@ -274,7 +327,10 @@
           </span>
         </div>
         <div class="invariant-katex">
-          <app-math-view math="\mathrm{sgn}(\sigma_{\mathrm{corner}}) = \mathrm{sgn}(\tau_{\mathrm{edge}})" [block]="false" />
+          <app-math-view
+            math="\mathrm{sgn}(\sigma_{\mathrm{corner}}) = \mathrm{sgn}(\tau_{\mathrm{edge}})"
+            [block]="false"
+          />
         </div>
       </div>
     </article>
@@ -285,7 +341,11 @@
     <div class="section-head">
       <div>
         <h3 class="section-title">
-          {{ language() === 'bg' ? 'Карта на 12-те класа на съседност (Косети)' : '12-Coset Quotient Map' }}
+          {{
+            language() === 'bg'
+              ? 'Карта на 12-те класа на съседност (Косети)'
+              : '12-Coset Quotient Map'
+          }}
         </h3>
         <p class="section-sub">
           {{

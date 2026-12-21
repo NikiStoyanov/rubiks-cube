@@ -10,7 +10,13 @@ import { LanguageService } from '../../../services/language.service';
         <div class="shortcuts-header">
           <div class="shortcuts-header-left">
             <div class="shortcuts-header-icon">
-              <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <svg
+                class="icon-md"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
                 <rect width="18" height="12" x="3" y="6" rx="2" />
                 <path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10" />
               </svg>
@@ -20,13 +26,7 @@ import { LanguageService } from '../../../services/language.service';
               <p class="shortcuts-subtitle">{{ t().shortcutsModalDesc }}</p>
             </div>
           </div>
-          <button
-            type="button"
-            (click)="close.emit()"
-            class="shortcuts-close-btn"
-          >
-            &times;
-          </button>
+          <button type="button" (click)="close.emit()" class="shortcuts-close-btn">&times;</button>
         </div>
 
         <div class="shortcuts-grid">
@@ -73,9 +73,7 @@ import { LanguageService } from '../../../services/language.service';
         </div>
 
         <div class="shortcuts-footer">
-          <button type="button" (click)="close.emit()" class="ok-btn">
-            OK
-          </button>
+          <button type="button" (click)="close.emit()" class="ok-btn">OK</button>
         </div>
       </div>
     }
@@ -175,10 +173,18 @@ import { LanguageService } from '../../../services/language.service';
       letter-spacing: 0.025em;
     }
 
-    .shortcut-cat--cyan { color: #22d3ee; }
-    .shortcut-cat--emerald { color: #34d399; }
-    .shortcut-cat--purple { color: #c084fc; }
-    .shortcut-cat--rose { color: #fb7185; }
+    .shortcut-cat--cyan {
+      color: #22d3ee;
+    }
+    .shortcut-cat--emerald {
+      color: #34d399;
+    }
+    .shortcut-cat--purple {
+      color: #c084fc;
+    }
+    .shortcut-cat--rose {
+      color: #fb7185;
+    }
 
     .shortcut-keys-wrap {
       display: flex;
@@ -208,11 +214,21 @@ import { LanguageService } from '../../../services/language.service';
       font-weight: 700;
     }
 
-    .kbd-key--amber { color: #fcd34d; }
-    .kbd-key--slate { color: #cbd5e1; }
-    .kbd-key--emerald { color: #6ee7b7; }
-    .kbd-key--purple { color: #d8b4fe; }
-    .kbd-key--rose { color: #fda4af; }
+    .kbd-key--amber {
+      color: #fcd34d;
+    }
+    .kbd-key--slate {
+      color: #cbd5e1;
+    }
+    .kbd-key--emerald {
+      color: #6ee7b7;
+    }
+    .kbd-key--purple {
+      color: #d8b4fe;
+    }
+    .kbd-key--rose {
+      color: #fda4af;
+    }
 
     .shortcut-sep {
       color: #94a3b8;
@@ -258,4 +274,3 @@ export class ShortcutsModalComponent {
   readonly faceKeys = ['R', 'L', 'U', 'D', 'F', 'B'] as const;
   readonly sliceKeys = ['M', 'E', 'S'] as const;
 }
-

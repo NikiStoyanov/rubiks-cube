@@ -211,26 +211,32 @@ describe('CubeTutorialComponent', () => {
     const el = fixture.nativeElement as HTMLElement;
     const headers = el.querySelectorAll('.accordion-header');
     expect(headers.length).toBe(component.steps.length);
-    expect(el.querySelectorAll('.accordion-header .acc-goal-thumb svg').length).toBe(component.steps.length);
-    expect(el.querySelectorAll('.accordion-body').length).toBe(1);
-    expect(component.isStepExpanded()).toBe(true);
+    expect(el.querySelectorAll('.accordion-header .acc-goal-thumb .visual-wrap svg').length).toBe(
+      component.steps.length,
+    );
+    expect(
+      el.querySelectorAll('.accordion-header .acc-goal-thumb .visual-wrap.size-xs').length,
+    ).toBe(0);
+    expect(el.querySelectorAll('.accordion-body').length).toBe(0);
+    expect(component.isStepExpanded()).toBe(false);
 
-    // Custom cube state should stay untouched when toggling current accordion header closed & open
+    // Custom cube state should stay untouched when toggling accordion headers open & closed
     cubeStateService.applyAlgorithm("R U'");
     const stateBefore = RubikGroupAlgebra.cloneState(cubeStateService.cubeState());
     const setupSpy = vi.spyOn(cubeStateService, 'setupPracticePosition');
 
     (headers[0] as HTMLButtonElement).click();
     fixture.detectChanges();
-    expect(component.isStepExpanded()).toBe(false);
-    expect(el.querySelectorAll('.accordion-body').length).toBe(0);
+    expect(component.isStepExpanded()).toBe(true);
+    expect(el.querySelectorAll('.accordion-body').length).toBe(1);
+    expect(el.querySelector('.goal-box-visual .visual-wrap.size-lg svg')).toBeTruthy();
     expect(setupSpy).not.toHaveBeenCalled();
     expect(cubeStateService.cubeState()).toEqual(stateBefore);
 
     (headers[0] as HTMLButtonElement).click();
     fixture.detectChanges();
-    expect(component.isStepExpanded()).toBe(true);
-    expect(el.querySelectorAll('.accordion-body').length).toBe(1);
+    expect(component.isStepExpanded()).toBe(false);
+    expect(el.querySelectorAll('.accordion-body').length).toBe(0);
     expect(setupSpy).not.toHaveBeenCalled();
     expect(cubeStateService.cubeState()).toEqual(stateBefore);
 
@@ -252,6 +258,9 @@ describe('CubeTutorialComponent', () => {
 
     fixture.detectChanges();
     vi.advanceTimersByTime(200);
+
+    component.toggleStepAccordion(0);
+    fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
     const grid = el.querySelector('.cases-compare-grid');
@@ -351,6 +360,9 @@ describe('CubeTutorialComponent', () => {
     fixture.detectChanges();
     vi.advanceTimersByTime(200);
 
+    component.toggleStepAccordion(0);
+    fixture.detectChanges();
+
     const el = fixture.nativeElement as HTMLElement;
     const faceButtons = el.querySelectorAll('.front-face-btn');
     expect(faceButtons.length).toBe(4);
@@ -367,7 +379,9 @@ describe('CubeTutorialComponent', () => {
     expect(cameraSpy).toHaveBeenCalledWith('R');
     expect(cubeStateService.cubeState()).toEqual(stateBefore);
 
-    const algoPillsText = Array.from(el.querySelectorAll('.case-algo-pill')).map((node) => node.textContent?.trim());
+    const algoPillsText = Array.from(el.querySelectorAll('.case-algo-pill')).map((node) =>
+      node.textContent?.trim(),
+    );
     expect(algoPillsText).toEqual(["F'", 'B', 'R B', "R' B", 'R2']);
     expect(component.activeAlgorithm()).toBe("F'");
 
@@ -380,7 +394,7 @@ describe('CubeTutorialComponent', () => {
     component.onExecuteAlgorithm();
     expect(cubeStateService.lastMove()).toBe('R2');
     expect(cubeStateService.cubeState()).toEqual(
-      RubikGroupAlgebra.applyAlgorithm(stateBefore, ['R2'])
+      RubikGroupAlgebra.applyAlgorithm(stateBefore, ['R2']),
     );
 
     // Select Blue (B) -> L', R, F R, F' R, F2 map to R', L, B L, B' L, B2
@@ -413,7 +427,7 @@ describe('CubeTutorialComponent', () => {
 
     // Default F case pill: F2
     expect(
-      Array.from(el.querySelectorAll('.case-algo-pill')).map((n) => n.textContent?.trim())
+      Array.from(el.querySelectorAll('.case-algo-pill')).map((n) => n.textContent?.trim()),
     ).toEqual(['F2']);
 
     // Top-layer quick buttons rotate U / U' directly to align Daisy petals
@@ -421,13 +435,17 @@ describe('CubeTutorialComponent', () => {
     expect(turnButtons.length).toBe(2);
     (turnButtons[0] as HTMLButtonElement).click();
     expect(cubeStateService.lastMove()).toBe('U');
-    expect(cubeStateService.cubeState()).toEqual(RubikGroupAlgebra.applyAlgorithm(RubikGroupAlgebra.createIdentityState(), ['U']));
+    expect(cubeStateService.cubeState()).toEqual(
+      RubikGroupAlgebra.applyAlgorithm(RubikGroupAlgebra.createIdentityState(), ['U']),
+    );
     (turnButtons[1] as HTMLButtonElement).click();
     expect(cubeStateService.lastMove()).toBe('e (Identity)');
     expect(RubikGroupAlgebra.isIdentity(cubeStateService.cubeState())).toBe(true);
     (turnButtons[1] as HTMLButtonElement).click();
     expect(cubeStateService.lastMove()).toBe("U'");
-    expect(cubeStateService.cubeState()).toEqual(RubikGroupAlgebra.applyAlgorithm(RubikGroupAlgebra.createIdentityState(), ["U'"]));
+    expect(cubeStateService.cubeState()).toEqual(
+      RubikGroupAlgebra.applyAlgorithm(RubikGroupAlgebra.createIdentityState(), ["U'"]),
+    );
     (turnButtons[0] as HTMLButtonElement).click();
     expect(RubikGroupAlgebra.isIdentity(cubeStateService.cubeState())).toBe(true);
 
@@ -436,7 +454,7 @@ describe('CubeTutorialComponent', () => {
     fixture.detectChanges();
     expect(cameraSpy).toHaveBeenCalledWith('R');
     expect(
-      Array.from(el.querySelectorAll('.case-algo-pill')).map((n) => n.textContent?.trim())
+      Array.from(el.querySelectorAll('.case-algo-pill')).map((n) => n.textContent?.trim()),
     ).toEqual(['R2']);
     expect(component.activeAlgorithm()).toBe('R2');
 
@@ -468,7 +486,7 @@ describe('CubeTutorialComponent', () => {
 
     const el = fixture.nativeElement as HTMLElement;
     expect(
-      Array.from(el.querySelectorAll('.case-algo-pill')).map((n) => n.textContent?.trim())
+      Array.from(el.querySelectorAll('.case-algo-pill')).map((n) => n.textContent?.trim()),
     ).toEqual(["L' U' L", "R U R'", "R U2 R' U' R U R'", "R U R'"]);
 
     // Cases 1..3 setup + execute return cleanly to solved identity
@@ -484,7 +502,7 @@ describe('CubeTutorialComponent', () => {
     component.selectFrontFace('R');
     fixture.detectChanges();
     expect(
-      Array.from(el.querySelectorAll('.case-algo-pill')).map((n) => n.textContent?.trim())
+      Array.from(el.querySelectorAll('.case-algo-pill')).map((n) => n.textContent?.trim()),
     ).toEqual(["F' U' F", "B U B'", "B U2 B' U' B U B'", "B U B'"]);
 
     // Case 4 (white_bottom) with Red front: lifts bottom-right twisted DBR corner into top layer while keeping D cross edges (8..11) intact
@@ -509,12 +527,18 @@ describe('CubeTutorialComponent', () => {
     fixture.detectChanges();
     vi.advanceTimersByTime(200);
 
+    component.toggleStepAccordion(0);
+    fixture.detectChanges();
+
     const el = fixture.nativeElement as HTMLElement;
     const goalBox = el.querySelector('.goal-box');
     const casesBox = el.querySelector('.cases-box');
     expect(goalBox).toBeTruthy();
+    expect(el.querySelector('.goal-box-visual .visual-wrap.size-lg')).toBeTruthy();
     expect(casesBox).toBeTruthy();
-    expect(goalBox!.compareDocumentPosition(casesBox!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(
+      goalBox!.compareDocumentPosition(casesBox!) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
 
     // Simulate automatic move execution (next move, auto-play, full algorithm)
     const applyMoveSpy = vi
@@ -577,12 +601,10 @@ describe('CubeTutorialComponent', () => {
     expect(el.querySelector('.front-face-bar')).toBeTruthy();
     expect(el.querySelectorAll('.top-turn-btn').length).toBe(2);
 
-    const pills = Array.from(el.querySelectorAll('.case-algo-pill')).map((n) => n.textContent?.trim());
-    expect(pills).toEqual([
-      "U' L' U' L U F U F'",
-      "U R U R' U' F' U' F",
-      "U R U R' U' F' U' F",
-    ]);
+    const pills = Array.from(el.querySelectorAll('.case-algo-pill')).map((n) =>
+      n.textContent?.trim(),
+    );
+    expect(pills).toEqual(["U' L' U' L U F U F'", "U R U R' U' F' U' F", "U R U R' U' F' U' F"]);
 
     // All 3 cases have exact inverses restoring solved state when set up and executed
     for (let idx = 0; idx < 3; idx++) {
@@ -607,12 +629,8 @@ describe('CubeTutorialComponent', () => {
     component.selectFrontFace('R');
     fixture.detectChanges();
     expect(
-      Array.from(el.querySelectorAll('.case-algo-pill')).map((n) => n.textContent?.trim())
-    ).toEqual([
-      "U' F' U' F U R U R'",
-      "U B U B' U' R' U' R",
-      "U B U B' U' R' U' R",
-    ]);
+      Array.from(el.querySelectorAll('.case-algo-pill')).map((n) => n.textContent?.trim()),
+    ).toEqual(["U' F' U' F U R U R'", "U B U B' U' R' U' R", "U B U B' U' R' U' R"]);
 
     // Front-face remapped setup + execute also restores solved state cleanly
     for (let idx = 0; idx < 2; idx++) {
@@ -649,7 +667,9 @@ describe('CubeTutorialComponent', () => {
     expect(el.querySelector('.front-face-bar')).toBeTruthy();
     expect(el.querySelectorAll('.top-turn-btn').length).toBe(2);
 
-    const pills = Array.from(el.querySelectorAll('.case-algo-pill')).map((n) => n.textContent?.trim());
+    const pills = Array.from(el.querySelectorAll('.case-algo-pill')).map((n) =>
+      n.textContent?.trim(),
+    );
     expect(pills).toEqual(["F R U R' U' F'", "F R U R' U' F'", "F R U R' U' F'"]);
 
     const getTopEdgeOriByPos = (pos: number) =>
@@ -710,9 +730,9 @@ describe('CubeTutorialComponent', () => {
     component.selectFrontFace('R');
     fixture.detectChanges();
     expect(
-      Array.from(el.querySelectorAll('.case-algo-pill')).map((n) => n.textContent?.trim())
+      Array.from(el.querySelectorAll('.case-algo-pill')).map((n) => n.textContent?.trim()),
     ).toEqual(["R B U B' U' R'", "R B U B' U' R'", "R B U B' U' R'"]);
-    expect(component.currentMnemonic()?.titleEn).toContain('B U B\'');
+    expect(component.currentMnemonic()?.titleEn).toContain("B U B'");
 
     component.setupPracticeCase();
     expect(RubikGroupAlgebra.isIdentity(cubeStateService.cubeState())).toBe(false);
@@ -745,7 +765,9 @@ describe('CubeTutorialComponent', () => {
     expect(el.querySelector('.front-face-bar')).toBeTruthy();
     expect(el.querySelectorAll('.top-turn-btn').length).toBe(2);
 
-    const pills = Array.from(el.querySelectorAll('.case-algo-pill')).map((n) => n.textContent?.trim());
+    const pills = Array.from(el.querySelectorAll('.case-algo-pill')).map((n) =>
+      n.textContent?.trim(),
+    );
     expect(pills).toEqual(["R U R' U R U2 R'", "R U R' U R U2 R'", "R U R' U R U2 R'"]);
 
     const getTopCornerOriByPos = (pos: number) =>
@@ -807,9 +829,9 @@ describe('CubeTutorialComponent', () => {
     component.selectFrontFace('R');
     fixture.detectChanges();
     expect(
-      Array.from(el.querySelectorAll('.case-algo-pill')).map((n) => n.textContent?.trim())
+      Array.from(el.querySelectorAll('.case-algo-pill')).map((n) => n.textContent?.trim()),
     ).toEqual(["B U B' U B U2 B'", "B U B' U B U2 B'", "B U B' U B U2 B'"]);
-    expect(component.currentMnemonic()?.titleEn).toContain('Right Trigger [B U B\']');
+    expect(component.currentMnemonic()?.titleEn).toContain("Right Trigger [B U B']");
 
     component.selectCase(1);
     component.setupPracticeCase();
@@ -843,7 +865,9 @@ describe('CubeTutorialComponent', () => {
     expect(el.querySelector('.front-face-bar')).toBeTruthy();
     expect(el.querySelectorAll('.top-turn-btn').length).toBe(2);
 
-    const pills = Array.from(el.querySelectorAll('.case-algo-pill')).map((n) => n.textContent?.trim());
+    const pills = Array.from(el.querySelectorAll('.case-algo-pill')).map((n) =>
+      n.textContent?.trim(),
+    );
     expect(pills).toEqual([
       "L' U R U' L U R' R U R' U R U2 R'",
       "L' U R U' L U R' R U R' U R U2 R'",
@@ -880,10 +904,18 @@ describe('CubeTutorialComponent', () => {
     expect(setup2.corners[2].pos).toBe(1);
 
     // First 7 moves temporarily show the 1-yellow-corner Sune shape ([0, 1, 1, 1]) before Sune restores Identity
-    const midState = RubikGroupAlgebra.applyAlgorithm(setup2, ["L'", 'U', 'R', "U'", 'L', 'U', "R'"]);
-    expect([0, 1, 2, 3].map((pos) => midState.corners.find((c) => c.pos === pos)?.orientation)).toEqual([
-      0, 1, 1, 1,
+    const midState = RubikGroupAlgebra.applyAlgorithm(setup2, [
+      "L'",
+      'U',
+      'R',
+      "U'",
+      'L',
+      'U',
+      "R'",
     ]);
+    expect(
+      [0, 1, 2, 3].map((pos) => midState.corners.find((c) => c.pos === pos)?.orientation),
+    ).toEqual([0, 1, 1, 1]);
     component.onExecuteAlgorithm();
     expect(RubikGroupAlgebra.isIdentity(cubeStateService.cubeState())).toBe(true);
 
@@ -915,11 +947,8 @@ describe('CubeTutorialComponent', () => {
     component.selectFrontFace('R');
     fixture.detectChanges();
     expect(
-      Array.from(el.querySelectorAll('.case-algo-pill')).map((n) => n.textContent?.trim())
-    ).toEqual([
-      "F' U B U' F U B' B U B' U B U2 B'",
-      "F' U B U' F U B' B U B' U B U2 B'",
-    ]);
+      Array.from(el.querySelectorAll('.case-algo-pill')).map((n) => n.textContent?.trim()),
+    ).toEqual(["F' U B U' F U B' B U B' U B U2 B'", "F' U B U' F U B' B U B' U B U2 B'"]);
     expect(component.currentMnemonic()?.titleEn).toContain("[F' U B U' F U B']");
 
     component.selectCase(1);
@@ -929,7 +958,7 @@ describe('CubeTutorialComponent', () => {
     expect(RubikGroupAlgebra.isIdentity(cubeStateService.cubeState())).toBe(true);
   });
 
-  it('updates Step 4 (second_layer_edges) mnemonic dynamically for Move Left/Right triggers and updates Step 8 (orient_yellow_corners_solved) to F2 U L R\' F2 L\' R U F2', () => {
+  it("updates Step 4 (second_layer_edges) mnemonic dynamically for Move Left/Right triggers and updates Step 8 (orient_yellow_corners_solved) to F2 U L R' F2 L' R U F2", () => {
     vi.useFakeTimers();
     const fixture = TestBed.createComponent(CubeTutorialComponent);
     const component = fixture.componentInstance;
@@ -940,11 +969,17 @@ describe('CubeTutorialComponent', () => {
 
     // Step 4 mnemonic matches Move Left / Move Right triggers & selected front face
     component.selectStep(3);
-    expect(component.currentMnemonic()?.titleEn).toContain("U' · Left Trigger [L' U' L] → U · Right [F U F']");
+    expect(component.currentMnemonic()?.titleEn).toContain(
+      "U' · Left Trigger [L' U' L] → U · Right [F U F']",
+    );
     component.selectCase(1);
-    expect(component.currentMnemonic()?.titleEn).toContain("U · Right Trigger [R U R'] → U' · Left [F' U' F]");
+    expect(component.currentMnemonic()?.titleEn).toContain(
+      "U · Right Trigger [R U R'] → U' · Left [F' U' F]",
+    );
     component.selectFrontFace('R');
-    expect(component.currentMnemonic()?.titleEn).toContain("U · Right Trigger [B U B'] → U' · Left [R' U' R]");
+    expect(component.currentMnemonic()?.titleEn).toContain(
+      "U · Right Trigger [B U B'] → U' · Left [R' U' R]",
+    );
 
     // Reset front face back to Green (F) and open Step 8 (orient_yellow_corners_solved)
     component.selectFrontFace('F');
@@ -963,7 +998,9 @@ describe('CubeTutorialComponent', () => {
     expect(el.querySelector('.front-face-bar')).toBeTruthy();
     expect(el.querySelectorAll('.top-turn-btn').length).toBe(0);
 
-    const pills = Array.from(el.querySelectorAll('.case-algo-pill')).map((n) => n.textContent?.trim());
+    const pills = Array.from(el.querySelectorAll('.case-algo-pill')).map((n) =>
+      n.textContent?.trim(),
+    );
     expect(pills).toEqual(["F2 U L R' F2 L' R U F2", "F2 U L R' F2 L' R U F2"]);
 
     const assertCornersAndF2LIntact = () => {
@@ -1013,7 +1050,7 @@ describe('CubeTutorialComponent', () => {
     component.selectFrontFace('R');
     fixture.detectChanges();
     expect(
-      Array.from(el.querySelectorAll('.case-algo-pill')).map((n) => n.textContent?.trim())
+      Array.from(el.querySelectorAll('.case-algo-pill')).map((n) => n.textContent?.trim()),
     ).toEqual(["R2 U F B' R2 F' B U R2", "R2 U F B' R2 F' B U R2"]);
     component.selectCase(0);
     component.setupPracticeCase();
@@ -1063,5 +1100,6 @@ describe('CubeTutorialComponent', () => {
     expect(sol?.stages[0].stageId).toBe('white_daisy');
     expect(sol?.stages[7].stageId).toBe('orient_yellow_corners_solved');
     expect(el.querySelector('.tutorial-solver-loading')).toBeNull();
+    expect(el.querySelectorAll('.stage-row-right .visual-wrap.size-lg').length).toBe(8);
   });
 });

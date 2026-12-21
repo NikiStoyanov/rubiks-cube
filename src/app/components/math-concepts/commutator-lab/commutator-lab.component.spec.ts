@@ -15,12 +15,12 @@ describe('CommutatorLabComponent', () => {
 
     const el: HTMLElement = fixture.nativeElement;
     const tokens = Array.from(el.querySelectorAll('.formula-move-chip')).map((n) =>
-      n.textContent?.trim()
+      n.textContent?.trim(),
     );
     expect(tokens).toEqual(['R', 'U', "R'", "U'"]);
 
     const steps = Array.from(el.querySelectorAll('.step-card-val')).map((n) =>
-      n.textContent?.trim()
+      n.textContent?.trim(),
     );
     expect(steps).toEqual(['R', 'U', "R'", "U'"]);
   });
@@ -40,7 +40,7 @@ describe('CommutatorLabComponent', () => {
     expect(el.querySelectorAll('.step-card').length).toBe(3);
 
     const tokens = Array.from(el.querySelectorAll('.formula-move-chip')).map((n) =>
-      n.textContent?.trim()
+      n.textContent?.trim(),
     );
     expect(tokens).toEqual(['R', 'U', "R'"]);
 

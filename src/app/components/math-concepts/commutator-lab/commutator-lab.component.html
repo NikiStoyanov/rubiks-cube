@@ -4,7 +4,15 @@
     <div>
       <div class="mc-title-row">
         <!-- GitMerge Icon -->
-        <svg class="icon-lg comm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg
+          class="icon-lg comm-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
           <circle cx="18" cy="18" r="3" />
           <circle cx="6" cy="6" r="3" />
           <path d="M6 21V9a9 9 0 0 0 9 9" />
@@ -70,9 +78,7 @@
           <span class="op-badge op-badge--a">A</span>
           <span>{{ t().opALabel }}</span>
         </label>
-        <span class="inv-preview" [attr.title]="'A⁻¹'">
-          A⁻¹: {{ invA() || 'e' }}
-        </span>
+        <span class="inv-preview" [attr.title]="'A⁻¹'"> A⁻¹: {{ invA() || 'e' }} </span>
       </div>
       <input
         id="comm-algo-a"
@@ -92,7 +98,15 @@
         [attr.title]="language() === 'bg' ? 'Размени A и B' : 'Swap A and B'"
         [attr.aria-label]="language() === 'bg' ? 'Размени A и B' : 'Swap A and B'"
       >
-        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg
+          class="icon-sm"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
           <path d="m16 3 4 4-4 4" />
           <path d="M20 7H4" />
           <path d="m8 21-4-4 4-4" />
@@ -107,9 +121,7 @@
           <span class="op-badge op-badge--b">B</span>
           <span>{{ t().opBLabel }}</span>
         </label>
-        <span class="inv-preview" [attr.title]="'B⁻¹'">
-          B⁻¹: {{ invB() || 'e' }}
-        </span>
+        <span class="inv-preview" [attr.title]="'B⁻¹'"> B⁻¹: {{ invB() || 'e' }} </span>
       </div>
       <input
         id="comm-algo-b"
@@ -134,7 +146,15 @@
         [disabled]="isAnimating() || activeMoves().length === 0"
         class="apply-btn"
       >
-        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg
+          class="icon-sm"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
           <polygon points="6 3 20 12 6 21 6 3" />
         </svg>
         <span>{{ t().applyToCubeBtn }}</span>
@@ -222,7 +242,15 @@
   <!-- Algebraic Support Intersection Insight -->
   <div class="insight-box">
     <div class="insight-title">
-      <svg class="icon-sm insight-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <svg
+        class="icon-sm insight-icon"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
         <circle cx="12" cy="12" r="10" />
         <path d="M12 16v-4" />
         <path d="M12 8h.01" />

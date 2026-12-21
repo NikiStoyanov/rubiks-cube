@@ -27,11 +27,11 @@ describe('WebcamScannerComponent', () => {
 
   it('accurately classifies standard Rubik RGB colors into U, D, F, B, L, R', () => {
     expect(component.classifyRubikColor(245, 245, 245)).toBe('D'); // White (D)
-    expect(component.classifyRubikColor(235, 200, 15)).toBe('U');  // Yellow (U)
-    expect(component.classifyRubikColor(30, 195, 85)).toBe('F');   // Green
-    expect(component.classifyRubikColor(45, 115, 235)).toBe('B');  // Blue
-    expect(component.classifyRubikColor(248, 120, 20)).toBe('L');  // Orange
-    expect(component.classifyRubikColor(215, 30, 30)).toBe('R');   // Red
+    expect(component.classifyRubikColor(235, 200, 15)).toBe('U'); // Yellow (U)
+    expect(component.classifyRubikColor(30, 195, 85)).toBe('F'); // Green
+    expect(component.classifyRubikColor(45, 115, 235)).toBe('B'); // Blue
+    expect(component.classifyRubikColor(248, 120, 20)).toBe('L'); // Orange
+    expect(component.classifyRubikColor(215, 30, 30)).toBe('R'); // Red
   });
 
   it('distinguishes Yellow (U) and White (D) under warm lighting, glare, and neon shades', () => {
@@ -124,4 +124,3 @@ describe('WebcamScannerComponent', () => {
     expect(component.detectedGrid()[2][2]).toBe('L');
   });
 });
-

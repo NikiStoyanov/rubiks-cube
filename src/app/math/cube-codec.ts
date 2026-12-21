@@ -4,25 +4,39 @@ import { FaceName, StandardMove } from '../types/cube';
  * Standard move alphabet for 5-bit packing (0..26 < 32).
  */
 export const CODEC_MOVES: readonly StandardMove[] = [
-  'U', "U'", 'U2',
-  'D', "D'", 'D2',
-  'F', "F'", 'F2',
-  'B', "B'", 'B2',
-  'L', "L'", 'L2',
-  'R', "R'", 'R2',
-  'M', "M'", 'M2',
-  'E', "E'", 'E2',
-  'S', "S'", 'S2',
+  'U',
+  "U'",
+  'U2',
+  'D',
+  "D'",
+  'D2',
+  'F',
+  "F'",
+  'F2',
+  'B',
+  "B'",
+  'B2',
+  'L',
+  "L'",
+  'L2',
+  'R',
+  "R'",
+  'R2',
+  'M',
+  "M'",
+  'M2',
+  'E',
+  "E'",
+  'E2',
+  'S',
+  "S'",
+  'S2',
 ];
 
-const MOVE_TO_INDEX: ReadonlyMap<StandardMove, number> = new Map(
-  CODEC_MOVES.map((m, i) => [m, i])
-);
+const MOVE_TO_INDEX: ReadonlyMap<StandardMove, number> = new Map(CODEC_MOVES.map((m, i) => [m, i]));
 
 export const CODEC_FACES: readonly FaceName[] = ['U', 'D', 'F', 'B', 'L', 'R'];
-const FACE_TO_INDEX: ReadonlyMap<FaceName, number> = new Map(
-  CODEC_FACES.map((f, i) => [f, i])
-);
+const FACE_TO_INDEX: ReadonlyMap<FaceName, number> = new Map(CODEC_FACES.map((f, i) => [f, i]));
 
 const CIPHER_SECRET = 'AgyRubikCipherKey2026';
 
@@ -168,7 +182,7 @@ function packMoves(moves: readonly StandardMove[]): Uint8Array {
       const bit = (id >> (4 - b)) & 1;
       const byteIdx = Math.floor(bitOffset / 8);
       const bitInByte = 7 - (bitOffset % 8);
-      bytes[byteIdx] |= (bit << bitInByte);
+      bytes[byteIdx] |= bit << bitInByte;
       bitOffset++;
     }
   }
@@ -210,7 +224,7 @@ function packFacelets(faceletStr: string): Uint8Array {
       const bit = (val >> (2 - b)) & 1;
       const byteIdx = Math.floor(bitOffset / 8);
       const bitInByte = 7 - (bitOffset % 8);
-      bytes[byteIdx] |= (bit << bitInByte);
+      bytes[byteIdx] |= bit << bitInByte;
       bitOffset++;
     }
   }
@@ -238,8 +252,7 @@ function unpackFacelets(bytes: Uint8Array): string {
 }
 
 export type DecodedCubeData =
-  | { type: 'moves'; moves: StandardMove[] }
-  | { type: 'facelets'; facelets: string };
+  { type: 'moves'; moves: StandardMove[] } | { type: 'facelets'; facelets: string };
 
 /**
  * Encrypts and encodes moves into a short, URL-safe token.

@@ -1,4 +1,12 @@
-import { Component, ChangeDetectionStrategy, inject, input, output, signal, computed } from '@angular/core';
+import {
+  Component,
+  ChangeDetectionStrategy,
+  inject,
+  input,
+  output,
+  signal,
+  computed,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MathViewComponent } from '../../shared/math-view/math-view.component';
 import { RubikGroupAlgebra } from '../../../math/group-algebra';
@@ -24,13 +32,17 @@ export class CommutatorLabComponent {
   readonly algoB = signal<string>('U');
   readonly mode = signal<'commutator' | 'conjugate'>('commutator');
 
-  readonly commutatorStr = computed(() => RubikGroupAlgebra.makeCommutator(this.algoA(), this.algoB()));
-  readonly conjugateStr = computed(() => RubikGroupAlgebra.makeConjugate(this.algoA(), this.algoB()));
+  readonly commutatorStr = computed(() =>
+    RubikGroupAlgebra.makeCommutator(this.algoA(), this.algoB()),
+  );
+  readonly conjugateStr = computed(() =>
+    RubikGroupAlgebra.makeConjugate(this.algoA(), this.algoB()),
+  );
   readonly invA = computed(() => RubikGroupAlgebra.invertAlgorithm(this.algoA()));
   readonly invB = computed(() => RubikGroupAlgebra.invertAlgorithm(this.algoB()));
 
   readonly activeSequence = computed(() =>
-    this.mode() === 'commutator' ? this.commutatorStr() : this.conjugateStr()
+    this.mode() === 'commutator' ? this.commutatorStr() : this.conjugateStr(),
   );
 
   readonly activeMoves = computed(() => RubikGroupAlgebra.parseAlgorithm(this.activeSequence()));
@@ -59,10 +71,30 @@ export class CommutatorLabComponent {
   readonly presets = computed(() => {
     const lang = this.language();
     return [
-      { label: lang === 'bg' ? 'Секси ход [R, U]' : 'Sexy Move [R, U]', a: 'R', b: 'U', type: 'commutator' as const },
-      { label: lang === 'bg' ? '3-Цикъл върхове [R, U’ L’ U]' : 'Corner 3-Cycle [R, U’ L’ U]', a: 'R', b: "U' L' U", type: 'commutator' as const },
-      { label: lang === 'bg' ? '3-Цикъл ръбове [M’, U2]' : 'Edge 3-Cycle [M’, U2]', a: "M'", b: 'U2', type: 'commutator' as const },
-      { label: lang === 'bg' ? 'A-Perm Конюгат' : 'A-Perm Conjugate', a: "R2", b: "D2 R' U' R D2 R' U R'", type: 'conjugate' as const },
+      {
+        label: lang === 'bg' ? 'Секси ход [R, U]' : 'Sexy Move [R, U]',
+        a: 'R',
+        b: 'U',
+        type: 'commutator' as const,
+      },
+      {
+        label: lang === 'bg' ? '3-Цикъл върхове [R, U’ L’ U]' : 'Corner 3-Cycle [R, U’ L’ U]',
+        a: 'R',
+        b: "U' L' U",
+        type: 'commutator' as const,
+      },
+      {
+        label: lang === 'bg' ? '3-Цикъл ръбове [M’, U2]' : 'Edge 3-Cycle [M’, U2]',
+        a: "M'",
+        b: 'U2',
+        type: 'commutator' as const,
+      },
+      {
+        label: lang === 'bg' ? 'A-Perm Конюгат' : 'A-Perm Conjugate',
+        a: 'R2',
+        b: "D2 R' U' R D2 R' U R'",
+        type: 'conjugate' as const,
+      },
     ];
   });
 

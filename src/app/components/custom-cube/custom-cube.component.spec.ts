@@ -23,7 +23,7 @@ describe('CustomCubeComponent', () => {
     expect(scanner).not.toBeNull();
     // Validator precedes camera scanner in DOM order
     expect(
-      Boolean(validator!.compareDocumentPosition(scanner!) & Node.DOCUMENT_POSITION_FOLLOWING)
+      Boolean(validator!.compareDocumentPosition(scanner!) & Node.DOCUMENT_POSITION_FOLLOWING),
     ).toBe(true);
 
     expect(el.querySelectorAll('.color-count-chip').length).toBe(6);
@@ -46,7 +46,7 @@ describe('CustomCubeComponent', () => {
     const twisted = RubikGroupAlgebra.simulateCornerTwist(
       RubikGroupAlgebra.createIdentityState(),
       0,
-      1
+      1,
     );
     cubeStateService.setCustomNet(RubikGroupAlgebra.compute2DNet(twisted));
     fixture.detectChanges();
@@ -69,7 +69,6 @@ describe('CustomCubeComponent', () => {
 
   it('allows single-sticker editing after scanning completes and keeps scanner preview, 2D net, and validator synced', () => {
     const fixture = TestBed.createComponent(CustomCubeComponent);
-    const cubeStateService = TestBed.inject(CubeStateService);
     fixture.detectChanges();
 
     const scannerEl = fixture.nativeElement.querySelector('app-webcam-scanner') as HTMLElement;
@@ -85,7 +84,9 @@ describe('CustomCubeComponent', () => {
     expect(fixture.nativeElement.querySelector('.state-validator-card.is-ok')).not.toBeNull();
 
     // Edit a single sticker via the 3x3 preview button -> validator & customNet update immediately
-    const editableCell = scannerEl.querySelector('.preview-cell-btn:not(.is-center)') as HTMLButtonElement | null;
+    const editableCell = scannerEl.querySelector(
+      '.preview-cell-btn:not(.is-center)',
+    ) as HTMLButtonElement | null;
     expect(editableCell).not.toBeNull();
     editableCell!.click();
     fixture.detectChanges();

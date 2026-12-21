@@ -50,14 +50,24 @@
     <!-- Group-Theory Orbit Invariants or Incomplete Error Hints -->
     @if (reconstruction().success && orbitValidation(); as val) {
       <div class="validator-invariants-row">
-        <span class="inv-chip" [class.ok]="val.isCornerTwistValid" [class.error]="!val.isCornerTwistValid">
-          {{ val.isCornerTwistValid ? '✓' : '✕' }} Twist: &sum;v &equiv; {{ val.cornerTwistSum }} (mod 3)
+        <span
+          class="inv-chip"
+          [class.ok]="val.isCornerTwistValid"
+          [class.error]="!val.isCornerTwistValid"
+        >
+          {{ val.isCornerTwistValid ? '✓' : '✕' }} Twist: &sum;v &equiv;
+          {{ val.cornerTwistSum }} (mod 3)
         </span>
-        <span class="inv-chip" [class.ok]="val.isEdgeFlipValid" [class.error]="!val.isEdgeFlipValid">
+        <span
+          class="inv-chip"
+          [class.ok]="val.isEdgeFlipValid"
+          [class.error]="!val.isEdgeFlipValid"
+        >
           {{ val.isEdgeFlipValid ? '✓' : '✕' }} Flip: &sum;w &equiv; {{ val.edgeFlipSum }} (mod 2)
         </span>
         <span class="inv-chip" [class.ok]="val.isParityValid" [class.error]="!val.isParityValid">
-          {{ val.isParityValid ? '✓' : '✕' }} Parity: sgn(&sigma;) {{ val.isParityValid ? '=' : '≠' }} sgn(&tau;)
+          {{ val.isParityValid ? '✓' : '✕' }} Parity: sgn(&sigma;)
+          {{ val.isParityValid ? '=' : '≠' }} sgn(&tau;)
         </span>
       </div>
     } @else if (reconstruction().errors.length > 0) {
@@ -67,9 +77,10 @@
         }
         @if (reconstruction().errors.length > 2) {
           <li class="validator-errors-more">
-            {{ isBg()
-              ? '... и още ' + (reconstruction().errors.length - 2) + ' несъответствия'
-              : '... and ' + (reconstruction().errors.length - 2) + ' more issues'
+            {{
+              isBg()
+                ? '... и още ' + (reconstruction().errors.length - 2) + ' несъответствия'
+                : '... and ' + (reconstruction().errors.length - 2) + ' more issues'
             }}
           </li>
         }

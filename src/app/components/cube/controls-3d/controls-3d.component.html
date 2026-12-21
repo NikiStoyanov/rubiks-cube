@@ -2,18 +2,9 @@
   <!-- Fast Actions Bar (No left title) -->
   <div class="controls-header">
     <div class="header-actions">
-      <button (click)="resetCamera.emit()" [title]="t().resetCameraTitle" class="btn-icon-sm">
-        <!-- Compass Icon -->
-        <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10" />
-          <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
-        </svg>
-      </button>
-
       <!-- Share Button -->
-      <button type="button" (click)="share.emit()" [title]="t().shareBtn" class="btn-icon-sm">
-        <svg class="icon-md icon-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+      <button type="button" (click)="share.emit()" [title]="t().shareBtn" class="btn-share-header">
+        <svg class="icon-sm icon-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
           stroke-linecap="round" stroke-linejoin="round">
           <circle cx="18" cy="5" r="3" />
           <circle cx="6" cy="12" r="3" />
@@ -21,6 +12,7 @@
           <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
           <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
         </svg>
+        <span class="btn-text">{{ t().shareBtn }}</span>
       </button>
 
       <button (click)="solve.emit()" [disabled]="isAnimating() || isSolved()" [title]="t().solveBtn" class="btn-solve">
@@ -30,6 +22,16 @@
             d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
         </svg>
         <span class="btn-label">{{ t().solveBtn }}</span>
+      </button>
+
+      <button (click)="reset.emit()" [disabled]="isAnimating()" [title]="t().identityBtn" class="btn-reset">
+        <!-- RotateCcw Icon -->
+        <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+          <path d="M3 3v5h5" />
+        </svg>
+        <span class="btn-label">{{ t().identityBtn }}</span>
       </button>
 
       <button (click)="scramble.emit()" [disabled]="isAnimating()" [title]="t().scrambleBtn" class="btn-scramble">
@@ -44,41 +46,30 @@
         </svg>
         <span class="btn-label">{{ t().scrambleBtn }}</span>
       </button>
-
-      <button (click)="reset.emit()" [disabled]="isAnimating()" [title]="t().identityBtn" class="btn-reset">
-        <!-- RotateCcw Icon -->
-        <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-          <path d="M3 3v5h5" />
-        </svg>
-        <span class="btn-label">{{ t().identityBtn }}</span>
-      </button>
     </div>
   </div>
 
   <!-- Face Turn Action Buttons -->
   <div class="generators-grid" [attr.aria-label]="t().generatorsHeading">
-      @for (face of faces(); track face.name) {
-      <div class="face-col">
-        <!-- Clockwise -->
-        <button (click)="onMoveClick(face.name)" [disabled]="isAnimating()"
-          [title]="face.label + ' ' + (t().generatorsSub.split('/')[0].trim())"
-          [class]="'face-btn-main face-' + face.name">
-          {{ face.name }}
-        </button>
-        <!-- Counter-Clockwise (Inverse) -->
-        <button (click)="onInverseMove(face.name)" [disabled]="isAnimating()"
-          [title]="face.label + ' ' + (t().generatorsSub.split('/')[1]?.trim() || 'Inverse')" class="face-btn-inv">
-          {{ face.name }}'
-        </button>
-        <!-- Double Turn 180° -->
-        <button (click)="onDoubleMove(face.name)" [disabled]="isAnimating()" [title]="face.label + ' 180°'"
-          class="face-btn-double">
-          {{ face.name }}²
-        </button>
-      </div>
-      }
+    @for (face of faces(); track face.name) {
+    <div class="face-col">
+      <!-- Clockwise -->
+      <button (click)="onMoveClick(face.name)" [disabled]="isAnimating()"
+        [title]="face.label + ' ' + t().generatorsSub.split('/')[0].trim()" [class]="'face-btn-main face-' + face.name">
+        {{ face.name }}
+      </button>
+      <!-- Counter-Clockwise (Inverse) -->
+      <button (click)="onInverseMove(face.name)" [disabled]="isAnimating()"
+        [title]="face.label + ' ' + (t().generatorsSub.split('/')[1]?.trim() || 'Inverse')" class="face-btn-inv">
+        {{ face.name }}'
+      </button>
+      <!-- Double Turn 180° -->
+      <button (click)="onDoubleMove(face.name)" [disabled]="isAnimating()" [title]="face.label + ' 180°'"
+        class="face-btn-double">
+        {{ face.name }}²
+      </button>
+    </div>
+    }
   </div>
 
   <!-- Slice moves M, E, S -->

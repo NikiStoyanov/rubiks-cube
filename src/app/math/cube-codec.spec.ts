@@ -27,8 +27,26 @@ describe('Cube Codec & Move Encryption Suite', () => {
 
   it('encrypts and decrypts a full 20-move scramble into an ultra-short token (< 25 chars)', () => {
     const scramble: StandardMove[] = [
-      'R', 'U', "R'", "U'", 'F2', 'D', "B'", 'L2', 'U', 'R',
-      'D2', 'F', "L'", 'B', 'R2', "U'", 'D', "F'", 'L', 'U2',
+      'R',
+      'U',
+      "R'",
+      "U'",
+      'F2',
+      'D',
+      "B'",
+      'L2',
+      'U',
+      'R',
+      'D2',
+      'F',
+      "L'",
+      'B',
+      'R2',
+      "U'",
+      'D',
+      "F'",
+      'L',
+      'U2',
     ];
     const token = encodeMovesToShortToken(scramble);
 

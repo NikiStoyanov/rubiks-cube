@@ -1,14 +1,28 @@
 @if (activePanel() === 'solve') {
-<app-solve-modal [isOpen]="true" (close)="closePanel.emit()" (scramble)="handleScramble()" />
+  @defer (on immediate) {
+    <app-solve-modal [isOpen]="true" (close)="closePanel.emit()" (scramble)="handleScramble()" />
+  }
 } @else if (activePanel() === 'share') {
-<app-share-modal [isOpen]="true" (close)="closePanel.emit()" />
+  @defer (on immediate) {
+    <app-share-modal [isOpen]="true" (close)="closePanel.emit()" />
+  }
 } @else if (activePanel() === 'settings') {
-<app-settings-modal [isOpen]="true" (close)="closePanel.emit()"
-  (openShortcuts)="openShortcuts.emit()" (testMove)="handleTestMove()" />
+  @defer (on immediate) {
+    <app-settings-modal
+      [isOpen]="true"
+      (close)="closePanel.emit()"
+      (openShortcuts)="openShortcuts.emit()"
+      (testMove)="handleTestMove()"
+    />
+  }
 } @else if (activePanel() === 'shortcuts') {
-<app-shortcuts-modal [isOpen]="true" (close)="closePanel.emit()" />
+  @defer (on immediate) {
+    <app-shortcuts-modal [isOpen]="true" (close)="closePanel.emit()" />
+  }
 } @else if (activePanel() === 'guide') {
-<app-cube-moves-guide (close)="closePanel.emit()" />
+  @defer (on immediate) {
+    <app-cube-moves-guide (close)="closePanel.emit()" />
+  }
 } @else {
-<router-outlet />
+  <router-outlet />
 }

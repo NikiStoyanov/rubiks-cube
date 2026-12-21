@@ -1,18 +1,17 @@
 <div class="home-container">
   <!-- Full-Screen Landing Hero Section -->
-  <section class="hero-card">
-    <div class="hero-glow"></div>
-    <div class="hero-glow-secondary"></div>
+  <section class="hero-card" aria-labelledby="hero-page-heading">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="hero-glow-secondary" aria-hidden="true"></div>
 
     <div class="hero-layout">
       <div class="hero-header">
         <div class="hero-tags">
           <span class="tag tag-indigo">🧩 {{ t().heroBadge1 }}</span>
-          <span class="tag tag-cyan">🎓 {{ t().heroBadge2 }}</span>
           <span class="tag tag-amber">📐 {{ t().heroBadge3 }}</span>
         </div>
 
-        <h1 class="hero-title">{{ t().heroTitle }}</h1>
+        <h1 id="hero-page-heading" class="hero-title">{{ t().heroTitle }}</h1>
         <p class="hero-desc">{{ t().heroSubtitle }}</p>
 
         <!-- Primary Action Buttons -->
@@ -26,16 +25,6 @@
           <a routerLink="/custom" class="hero-cta-secondary">
             <span>🎨</span>
             <span>{{ t().heroCtaCustom }}</span>
-          </a>
-
-          <a routerLink="/math" class="hero-link-pill">
-            <span>📐</span>
-            <span>{{ t().pageMath }}</span>
-          </a>
-
-          <a routerLink="/validator" class="hero-link-pill">
-            <span>🛡️</span>
-            <span>{{ t().pageValidator }}</span>
           </a>
         </div>
 
@@ -53,28 +42,12 @@
             <span class="stat-val">24</span>
             <span class="stat-label">{{ t().heroStat3Lbl }}</span>
           </div>
-          <div class="stat-item">
-            <span class="stat-val">6</span>
-            <span class="stat-label">{{ t().heroStat4Lbl }}</span>
-          </div>
         </div>
       </div>
 
-      <!-- Right Hero Visual Showcase -->
-      <div
-        class="hero-visual-panel"
-        (mouseenter)="isHeroPreviewActive.set(true)"
-        (mouseleave)="isHeroPreviewActive.set(false)"
-      >
-        <div class="hero-cube-frame">
-          <app-cube-move-visual
-            [variant]="isHeroPreviewActive() ? 'move' : 'hold-home'"
-            move="R"
-            size="md"
-            [previewActive]="isHeroPreviewActive()"
-          />
-        </div>
-        <span class="hero-visual-caption">{{ t().heroVisualCaption }}</span>
+      <!-- Right Hero Visual (Plain scrambled Rubik's Cube SVG) -->
+      <div class="hero-visual-panel">
+        <app-cube-move-visual variant="scrambled" size="lg" [bare]="true" />
       </div>
     </div>
   </section>
