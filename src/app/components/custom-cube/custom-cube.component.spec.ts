@@ -74,11 +74,13 @@ describe('CustomCubeComponent', () => {
     const scannerEl = fixture.nativeElement.querySelector('app-webcam-scanner') as HTMLElement;
     expect(scannerEl).not.toBeNull();
 
-    // Trigger demo scan via button (completes all 6 faces -> valid cube)
-    const demoBtn = scannerEl.querySelector('.btn-cam-demo') as HTMLButtonElement | null;
-    expect(demoBtn).not.toBeNull();
-    demoBtn!.click();
-    fixture.detectChanges();
+    // Complete scanning all 6 faces using the face-capture button -> valid cube
+    const captureBtn = scannerEl.querySelector('.btn-capture-face') as HTMLButtonElement | null;
+    expect(captureBtn).not.toBeNull();
+    for (let i = 0; i < 6; i++) {
+      captureBtn!.click();
+      fixture.detectChanges();
+    }
 
     expect(scannerEl.querySelector('.cam-complete-banner')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('.state-validator-card.is-ok')).not.toBeNull();
