@@ -1,0 +1,174 @@
+<div class="mc-panel">
+  <!-- Header -->
+  <div class="mc-header">
+    <div>
+      <div class="mc-title-row">
+        <svg
+          class="icon-lg stab-icon-emerald"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+          <path d="m9 12 2 2 4-4" />
+        </svg>
+        <h2 class="mc-title">{{ t().stabilizerTitle }}: Stab_G({{ pieceName() }})</h2>
+      </div>
+      <p class="mc-subtitle">{{ t().stabilizerSubtitle }}</p>
+    </div>
+    <div class="stab-badge">
+      <svg
+        class="icon-sm"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+      </svg>
+      <span>{{ t().fixedPointsTag }}</span>
+    </div>
+  </div>
+
+  <!-- Generator Stability Interactive Grid -->
+  <div>
+    <div class="gen-header">
+      <span class="mc-section-label">{{ t().generatorMembership }}</span>
+      <span class="gen-hint">{{ t().clickToTest }}</span>
+    </div>
+    <div class="gen-grid">
+      @for (item of generatorCheck(); track item.move) {
+        @let tip = getMoveTooltip(item);
+        <button
+          type="button"
+          (click)="applyMove.emit(item.move)"
+          [disabled]="isAnimating()"
+          [title]="tip"
+          [attr.aria-label]="tip"
+          class="gen-btn"
+          [class.is-fixed]="item.fixesOrientation"
+          [class.is-twisted]="!item.fixesOrientation && item.fixesPos"
+          [class.is-moved]="!item.fixesOrientation && !item.fixesPos"
+        >
+          <span class="gen-move">{{ item.move }}</span>
+          @if (item.fixesOrientation) {
+            <svg
+              class="icon-sm stab-icon-emerald"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          } @else {
+            <svg
+              class="icon-xs stab-icon-muted"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          }
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Orbit-Stabilizer Cardinality Card -->
+  <div class="stab-cards-grid">
+    <div class="stab-card">
+      <div class="stab-card-title">
+        <svg
+          class="icon-md stab-icon-indigo"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <rect width="16" height="20" x="4" y="2" rx="2" />
+          <line x1="8" x2="16" y1="6" y2="6" />
+          <line x1="16" x2="16" y1="14" y2="18" />
+          <path d="M16 10h.01" />
+          <path d="M12 10h.01" />
+          <path d="M8 10h.01" />
+          <path d="M12 14h.01" />
+          <path d="M8 14h.01" />
+          <path d="M12 18h.01" />
+          <path d="M8 18h.01" />
+        </svg>
+        <span>{{ t().posStabilizerIndex }}</span>
+      </div>
+      <div class="stab-formula-box">
+        <app-math-view [math]="posStabilizerFormula()" [block]="true" />
+      </div>
+      <p class="stab-card-desc">
+        <span class="stab-index-num">
+          {{
+            selectedPieceType() === 'corner'
+              ? '5,406,500,409,311,232,000'
+              : '3,604,333,606,207,488,000'
+          }}
+        </span>
+        {{ t().posStabDesc }}
+      </p>
+    </div>
+
+    <div class="stab-card">
+      <div class="stab-card-title">
+        <svg
+          class="icon-md stab-icon-emerald"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+        </svg>
+        <span>{{ t().orientedStabTitle }}</span>
+      </div>
+      <div class="stab-formula-box">
+        <app-math-view [math]="orientedStabilizerFormula()" [block]="true" />
+      </div>
+      <p class="stab-card-desc">{{ t().orientedStabDesc }}</p>
+    </div>
+  </div>
+
+  <!-- Intuitive Beginner Guide Box -->
+  <div class="mc-callout mc-callout--emerald">
+    <div class="mc-callout-title mc-callout-title--emerald">
+      <span aria-hidden="true">💡</span>
+      <span>{{ t().stabCalloutTitle }}</span>
+    </div>
+    <p class="mc-callout-desc">{{ t().stabCalloutDesc }}</p>
+    <div class="mc-callout-steps">
+      <div class="mc-callout-try">{{ t().tryThisLabel }}</div>
+      <div>1. {{ t().stabCalloutStep1 }}</div>
+      <div>2. {{ t().stabCalloutStep2 }}</div>
+    </div>
+  </div>
+</div>

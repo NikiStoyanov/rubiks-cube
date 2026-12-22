@@ -1,0 +1,72 @@
+<div class="shortcuts-card animate-fade-in">
+  <div class="shortcuts-header">
+    <div class="shortcuts-header-left">
+      <div class="shortcuts-header-icon" aria-hidden="true">
+        <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect width="18" height="12" x="3" y="6" rx="2" />
+          <path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10" />
+        </svg>
+      </div>
+      <div>
+        <h1 class="shortcuts-title">{{ t().shortcutsTitle }}</h1>
+        <p class="shortcuts-subtitle">{{ t().shortcutsDesc }}</p>
+      </div>
+    </div>
+  </div>
+
+  @if (!shortcutsEnabled()) {
+    <div class="shortcuts-disabled-banner" role="status">
+      <span>{{ t().shortcutsDisabledNotice }}</span>
+      <a routerLink="/settings" class="shortcuts-settings-link">{{ t().settingsBtn }}</a>
+    </div>
+  }
+
+  <div class="shortcuts-grid">
+    <!-- Faces -->
+    <section class="shortcut-card">
+      <h2 class="shortcut-cat shortcut-cat--cyan">{{ t().shortcutsFaces }}</h2>
+      <div class="shortcut-keys-wrap">
+        @for (faceKey of faceKeys; track faceKey) {
+          <kbd class="kbd-key kbd-key--amber">{{ faceKey }}</kbd>
+        }
+      </div>
+    </section>
+
+    <!-- Inverses / Primes -->
+    <section class="shortcut-card">
+      <h2 class="shortcut-cat shortcut-cat--emerald">{{ t().shortcutsPrimes }}</h2>
+      <div class="shortcut-keys-row">
+        <kbd class="kbd-key kbd-key--slate">{{ t().shortcutsPrimesShift }}</kbd>
+        <span class="shortcut-sep" aria-hidden="true">+</span>
+        <kbd class="kbd-key kbd-key--emerald">{{ t().shortcutsPrimesKey }}</kbd>
+        <span class="shortcut-hint">(R', U', ...)</span>
+      </div>
+    </section>
+
+    <!-- Slices -->
+    <section class="shortcut-card">
+      <h2 class="shortcut-cat shortcut-cat--purple">{{ t().shortcutsSlices }}</h2>
+      <div class="shortcut-keys-wrap">
+        @for (sliceKey of sliceKeys; track sliceKey) {
+          <kbd class="kbd-key kbd-key--purple">{{ sliceKey }}</kbd>
+        }
+      </div>
+    </section>
+
+    <!-- Undo -->
+    <section class="shortcut-card">
+      <h2 class="shortcut-cat shortcut-cat--rose">{{ t().shortcutsUndo }}</h2>
+      <div class="shortcut-keys-row shortcut-keys-row--loose">
+        <kbd class="kbd-key kbd-key--rose">Z</kbd>
+        <span class="shortcut-sep" aria-hidden="true">/</span>
+        <kbd class="kbd-key kbd-key--rose">Ctrl+Z</kbd>
+      </div>
+    </section>
+
+    <!-- Keyboard Accessibility Navigation -->
+    <section class="shortcut-card shortcut-card--wide">
+      <h2 class="shortcut-cat shortcut-cat--cyan">{{ t().shortcutsNavTitle }}</h2>
+      <p class="shortcut-nav-hint">{{ t().shortcutsNavHint }}</p>
+    </section>
+  </div>
+</div>

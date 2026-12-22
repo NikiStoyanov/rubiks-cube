@@ -1,0 +1,265 @@
+<div class="mc-panel">
+  <!-- Header & Mode Toggle -->
+  <div class="mc-header">
+    <div>
+      <div class="mc-title-row">
+        <svg
+          class="icon-lg comm-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="18" cy="18" r="3" />
+          <circle cx="6" cy="6" r="3" />
+          <path d="M6 21V9a9 9 0 0 0 9 9" />
+        </svg>
+        <h2 class="mc-title">{{ t().commutatorTitle }}</h2>
+      </div>
+      <p class="mc-subtitle">{{ t().commutatorSubtitle }}</p>
+    </div>
+
+    <div
+      class="mode-switcher"
+      role="tablist"
+      appTablistKeyboard
+      [attr.aria-label]="t().aria.commutatorModeTablist"
+    >
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="mode() === 'commutator'"
+        [tabindex]="mode() === 'commutator' ? 0 : -1"
+        (click)="setMode('commutator')"
+        class="mode-tab"
+        [class.is-active]="mode() === 'commutator'"
+      >
+        {{ t().modeCommutator }}
+      </button>
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="mode() === 'conjugate'"
+        [tabindex]="mode() === 'conjugate' ? 0 : -1"
+        (click)="setMode('conjugate')"
+        class="mode-tab"
+        [class.is-active]="mode() === 'conjugate'"
+      >
+        {{ t().modeConjugate }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Quick Preset Pills -->
+  <div class="presets-bar">
+    <span class="mc-section-label presets-title">{{ t().presetsLabel }}</span>
+    <div class="presets-list" role="group" [attr.aria-label]="t().presetsLabel">
+      @for (p of presets(); track p.id) {
+        <button
+          type="button"
+          (click)="selectPreset(p)"
+          class="preset-btn"
+          [class.is-active]="isPresetActive(p)"
+          [attr.aria-pressed]="isPresetActive(p)"
+        >
+          <span class="preset-dot" aria-hidden="true"></span>
+          <span>{{ p.label }}</span>
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Interactive A / B Generator Inputs -->
+  <div class="inputs-grid">
+    <div class="input-card input-card--a">
+      <div class="input-card-head">
+        <label class="input-label" for="comm-algo-a">
+          <span class="op-badge op-badge--a" aria-hidden="true">A</span>
+          <span>{{ t().opALabel }}</span>
+        </label>
+        <span class="inv-preview" [attr.title]="'A⁻¹'"> A⁻¹: {{ invA() || 'e' }} </span>
+      </div>
+      <input
+        id="comm-algo-a"
+        type="text"
+        [ngModel]="algoA()"
+        (ngModelChange)="algoA.set($event)"
+        placeholder="R"
+        class="algo-input algo-input--a"
+      />
+    </div>
+
+    <div class="swap-col">
+      <button
+        type="button"
+        (click)="swapOps()"
+        class="swap-btn"
+        [attr.title]="t().aria.swapOpsBtn"
+        [attr.aria-label]="t().aria.swapOpsBtn"
+      >
+        <svg
+          class="icon-sm"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m16 3 4 4-4 4" />
+          <path d="M20 7H4" />
+          <path d="m8 21-4-4 4-4" />
+          <path d="M4 17h16" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="input-card input-card--b">
+      <div class="input-card-head">
+        <label class="input-label" for="comm-algo-b">
+          <span class="op-badge op-badge--b" aria-hidden="true">B</span>
+          <span>{{ t().opBLabel }}</span>
+        </label>
+        <span class="inv-preview" [attr.title]="'B⁻¹'"> B⁻¹: {{ invB() || 'e' }} </span>
+      </div>
+      <input
+        id="comm-algo-b"
+        type="text"
+        [ngModel]="algoB()"
+        (ngModelChange)="algoB.set($event)"
+        placeholder="U"
+        class="algo-input algo-input--b"
+      />
+    </div>
+  </div>
+
+  <!-- Step Sequence & Resulting Formula -->
+  <div class="seq-preview-box">
+    <div class="seq-header">
+      <span class="mc-section-label">
+        {{ mode() === 'commutator' ? t().expandedFormulaCommutator : t().expandedFormulaConjugate }}
+      </span>
+      <button
+        type="button"
+        (click)="handleApply()"
+        [disabled]="isAnimating() || activeMoves().length === 0"
+        class="apply-btn"
+      >
+        <svg
+          class="icon-sm"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <polygon points="6 3 20 12 6 21 6 3" />
+        </svg>
+        <span>{{ t().applyToCubeBtn }}</span>
+      </button>
+    </div>
+
+    <div class="formula-banner">
+      <div class="formula-katex-wrap">
+        <app-math-view [math]="formulaPrefix()" />
+      </div>
+      <div class="formula-tokens">
+        @if (activeMoves().length > 0) {
+          @for (mv of activeMoves(); track $index) {
+            <span class="formula-move-chip">{{ mv }}</span>
+          }
+        } @else {
+          <span class="formula-empty-token">(e)</span>
+        }
+      </div>
+    </div>
+
+    <div class="steps-grid" [class.is-commutator]="mode() === 'commutator'">
+      <div class="step-card step-card--a">
+        <div class="step-card-top">
+          <span class="step-badge step-badge--a" aria-hidden="true">1</span>
+          <span class="step-card-num">{{ t().step1 }}</span>
+          <span class="step-card-act">{{ t().applyA }}</span>
+        </div>
+        <div class="step-card-val">{{ algoA().trim() || 'e' }}</div>
+      </div>
+
+      <div class="step-card step-card--b">
+        <div class="step-card-top">
+          <span class="step-badge step-badge--b" aria-hidden="true">2</span>
+          <span class="step-card-num">{{ t().step2 }}</span>
+          <span class="step-card-act">{{ t().applyB }}</span>
+        </div>
+        <div class="step-card-val">{{ algoB().trim() || 'e' }}</div>
+      </div>
+
+      <div class="step-card step-card--inva">
+        <div class="step-card-top">
+          <span class="step-badge step-badge--inva" aria-hidden="true">3</span>
+          <span class="step-card-num">{{ t().step3 }}</span>
+          <span class="step-card-act">{{ t().undoA }}</span>
+        </div>
+        <div class="step-card-val">{{ invA() || 'e' }}</div>
+      </div>
+
+      @if (mode() === 'commutator') {
+        <div class="step-card step-card--invb">
+          <div class="step-card-top">
+            <span class="step-badge step-badge--invb" aria-hidden="true">4</span>
+            <span class="step-card-num">{{ t().step4 }}</span>
+            <span class="step-card-act">{{ t().undoB }}</span>
+          </div>
+          <div class="step-card-val">{{ invB() || 'e' }}</div>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Beginner Intuitive Callout Box -->
+  <div class="mc-callout mc-callout--fuchsia">
+    <div class="mc-callout-title mc-callout-title--fuchsia">
+      <span aria-hidden="true">💡</span>
+      <span>{{ t().commutatorCalloutTitle }}</span>
+    </div>
+    <p class="mc-callout-desc">{{ t().commutatorCalloutDesc }}</p>
+    <div class="mc-callout-steps">
+      <span class="mc-callout-steps-lbl">{{ t().tryThisLabel }}</span>
+      <div class="mc-callout-step">
+        <span class="mc-step-dot mc-step-dot--fuchsia" aria-hidden="true">1</span>
+        <span>{{ t().commutatorCalloutStep1 }}</span>
+      </div>
+      <div class="mc-callout-step">
+        <span class="mc-step-dot mc-step-dot--fuchsia" aria-hidden="true">2</span>
+        <span>{{ t().commutatorCalloutStep2 }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Algebraic Support Intersection Insight -->
+  <div class="insight-box">
+    <div class="insight-title">
+      <svg
+        class="icon-sm insight-icon"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 16v-4" />
+        <path d="M12 8h.01" />
+      </svg>
+      <span>{{ t().commutatorInsightTitle }}</span>
+    </div>
+    <p class="insight-desc">{{ t().commutatorInsightDesc }}</p>
+  </div>
+</div>

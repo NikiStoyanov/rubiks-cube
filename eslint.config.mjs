@@ -33,7 +33,20 @@ export default defineConfig(
           style: 'kebab-case',
         },
       ],
+      '@angular-eslint/component-max-inline-declarations': [
+        'error',
+        {
+          template: 0,
+          styles: 0,
+        },
+      ],
       '@angular-eslint/no-output-native': 'off',
+    },
+  },
+  {
+    files: ['**/*.spec.ts'],
+    rules: {
+      '@angular-eslint/component-max-inline-declarations': 'off',
     },
   },
   {
@@ -43,8 +56,8 @@ export default defineConfig(
       ...angular.configs.templateAccessibility,
     ],
     rules: {
-      '@angular-eslint/template/click-events-have-key-events': 'off',
-      '@angular-eslint/template/interactive-supports-focus': 'off',
+      '@angular-eslint/template/click-events-have-key-events': 'error',
+      '@angular-eslint/template/interactive-supports-focus': 'error',
     },
-  }
+  },
 );

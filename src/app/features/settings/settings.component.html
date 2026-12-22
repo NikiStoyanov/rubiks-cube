@@ -1,0 +1,439 @@
+<div class="settings-card animate-fade-in">
+  <!-- Header -->
+  <div class="settings-header">
+    <div class="settings-header-left">
+      <div class="settings-header-icon" aria-hidden="true">
+        <svg
+          class="icon-lg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"
+          />
+          <circle cx="12" cy="12" r="3" />
+        </svg>
+      </div>
+      <div>
+        <h1 class="settings-title">{{ t().settingsTitle }}</h1>
+        <p class="settings-subtitle">{{ t().settingsSubtitle }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Body -->
+  <div class="settings-body">
+    <!-- 1. Rotation & Animation Speed -->
+    <section class="settings-section">
+      <div class="section-head">
+        <div class="section-head-left">
+          <div class="section-icon section-icon--amber" aria-hidden="true">
+            <svg
+              class="icon-md"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="m12 14 4-4" />
+              <path d="M3.34 19a10 10 0 1 1 17.32 0" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="section-title">{{ t().settingsMotionSection }}</h2>
+            <p class="section-desc">{{ t().settingsMotionDesc }}</p>
+          </div>
+        </div>
+
+        <span class="speed-badge"> {{ currentSpeedLabel() }} ({{ speedPercent() }}%) </span>
+      </div>
+
+      <!-- Speed Presets -->
+      <div class="speed-presets-grid" role="group" [attr.aria-label]="t().settingsMotionSection">
+        <button
+          type="button"
+          (click)="setPresetSpeed(0.08)"
+          class="speed-preset-btn"
+          [class.is-active]="animSpeed() <= 0.12"
+          [attr.aria-pressed]="animSpeed() <= 0.12"
+        >
+          <span aria-hidden="true">🐢</span>
+          <span>{{ t().settingsSpeedSlow }}</span>
+        </button>
+        <button
+          type="button"
+          (click)="setPresetSpeed(0.22)"
+          class="speed-preset-btn"
+          [class.is-active]="animSpeed() > 0.12 && animSpeed() <= 0.3"
+          [attr.aria-pressed]="animSpeed() > 0.12 && animSpeed() <= 0.3"
+        >
+          <span aria-hidden="true">⚡</span>
+          <span>{{ t().settingsSpeedNormal }}</span>
+        </button>
+        <button
+          type="button"
+          (click)="setPresetSpeed(0.42)"
+          class="speed-preset-btn"
+          [class.is-active]="animSpeed() > 0.3"
+          [attr.aria-pressed]="animSpeed() > 0.3"
+        >
+          <span aria-hidden="true">🚀</span>
+          <span>{{ t().settingsSpeedFast }}</span>
+        </button>
+      </div>
+
+      <!-- Continuous Speed Slider -->
+      <div class="slider-row">
+        <label for="settings-speed-slider" class="sr-only">{{ t().aria.speedSlider }}</label>
+        <span class="slider-bound" aria-hidden="true">0.05</span>
+        <input
+          id="settings-speed-slider"
+          type="range"
+          min="0.05"
+          max="0.45"
+          step="0.01"
+          [value]="animSpeed()"
+          [attr.aria-valuetext]="currentSpeedLabel() + ' (' + speedPercent() + '%)'"
+          (input)="onSpeedInput($event)"
+          class="range-input range-input--amber"
+        />
+        <span class="slider-bound" aria-hidden="true">0.45</span>
+      </div>
+    </section>
+
+    <!-- 2. Interface Language -->
+    <section class="settings-section">
+      <div class="section-head-left">
+        <div class="section-icon section-icon--cyan" aria-hidden="true">
+          <svg
+            class="icon-md"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="m5 8 6 6" />
+            <path d="m4 14 6-6 2-3" />
+            <path d="M2 5h12" />
+            <path d="M7 2h1" />
+            <path d="m22 22-5-10-5 10" />
+            <path d="M14 18h6" />
+          </svg>
+        </div>
+        <div>
+          <h2 class="section-title">{{ t().settingsLanguageSection }}</h2>
+          <p class="section-desc">{{ t().settingsCurrentLangText }}</p>
+        </div>
+      </div>
+
+      <div class="lang-grid" role="group" [attr.aria-label]="t().settingsLanguageSection">
+        <button
+          type="button"
+          (click)="setLanguage('bg')"
+          class="lang-card"
+          [class.is-active]="language() === 'bg'"
+          [attr.aria-pressed]="language() === 'bg'"
+        >
+          <span class="lang-card-left">
+            <span class="lang-flag">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 600 360"
+                width="48"
+                height="28"
+                role="img"
+                [attr.aria-label]="t().aria.bgFlag"
+              >
+                <rect width="600" height="120" fill="#ffffff" />
+                <rect y="120" width="600" height="120" fill="#00966e" />
+                <rect y="240" width="600" height="120" fill="#d62612" />
+              </svg>
+            </span>
+            <span class="lang-name">Български (BG)</span>
+          </span>
+          @if (language() === 'bg') {
+            <span class="lang-check" aria-hidden="true">✓</span>
+          }
+        </button>
+
+        <button
+          type="button"
+          (click)="setLanguage('en')"
+          class="lang-card"
+          [class.is-active]="language() === 'en'"
+          [attr.aria-pressed]="language() === 'en'"
+        >
+          <span class="lang-card-left">
+            <span class="lang-flag">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 60 30"
+                width="48"
+                height="24"
+                role="img"
+                [attr.aria-label]="t().aria.gbFlag"
+              >
+                <clipPath id="settings-gb-s">
+                  <path d="M0,0 v30 h60 v-30 z" />
+                </clipPath>
+                <clipPath id="settings-gb-t">
+                  <path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z" />
+                </clipPath>
+                <g clip-path="url(#settings-gb-s)">
+                  <path d="M0,0 v30 h60 v-30 z" fill="#012169" />
+                  <path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6" />
+                  <path
+                    d="M0,0 L60,30 M60,0 L0,30"
+                    clip-path="url(#settings-gb-t)"
+                    stroke="#C8102E"
+                    stroke-width="4"
+                  />
+                  <path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10" />
+                  <path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6" />
+                </g>
+              </svg>
+            </span>
+            <span class="lang-name">English (EN)</span>
+          </span>
+          @if (language() === 'en') {
+            <span class="lang-check" aria-hidden="true">✓</span>
+          }
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. Audio & Sound FX -->
+    <section class="settings-section">
+      <div class="section-head">
+        <div class="section-head-left">
+          <div
+            class="section-icon"
+            [class.section-icon--emerald]="!soundService.isMuted()"
+            [class.section-icon--muted]="soundService.isMuted()"
+            aria-hidden="true"
+          >
+            @if (!soundService.isMuted()) {
+              <svg
+                class="icon-md"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+              </svg>
+            } @else {
+              <svg
+                class="icon-md"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <line x1="22" x2="16" y1="9" y2="15" />
+                <line x1="16" x2="22" y1="9" y2="15" />
+              </svg>
+            }
+          </div>
+          <div>
+            <h2 id="settings-audio-label" class="section-title">{{ t().settingsAudioSection }}</h2>
+            <p class="section-desc">{{ t().settingsAudioDesc }}</p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          role="switch"
+          [attr.aria-checked]="!soundService.isMuted()"
+          aria-labelledby="settings-audio-label"
+          (click)="toggleSound()"
+          class="sound-switch-btn"
+          [class.is-on]="!soundService.isMuted()"
+        >
+          <span
+            class="sound-dot"
+            [class.is-on]="!soundService.isMuted()"
+            [class.animate-pulse]="!soundService.isMuted()"
+            aria-hidden="true"
+          ></span>
+          <span>{{ !soundService.isMuted() ? t().soundOn : t().soundOff }}</span>
+        </button>
+      </div>
+
+      <div class="sound-test-row">
+        <span class="sound-test-label">{{ t().settingsAudioToggle }}</span>
+        <button
+          type="button"
+          (click)="testSound()"
+          class="sound-test-btn"
+          [title]="t().settingsAudioTestLabel"
+        >
+          <svg
+            class="icon-sm sound-test-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+          </svg>
+          <span>{{ t().settingsAudioTest }}</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 4. 3D Visualization, Controls & Accessibility -->
+    <section class="settings-section settings-section--spacious">
+      <div class="section-head-left">
+        <div class="section-icon section-icon--indigo" aria-hidden="true">
+          <svg
+            class="icon-md"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"
+            />
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+            <line x1="12" y1="22.08" x2="12" y2="12" />
+          </svg>
+        </div>
+        <div>
+          <h2 class="section-title">{{ t().settingsViewSection }}</h2>
+          <p class="section-desc">
+            {{ t().swipeToTurnToggle }}, {{ t().cycleVectorsToggle }} &amp; {{ t().explodedView }}
+          </p>
+        </div>
+      </div>
+
+      <!-- Swipe to Turn Toggle -->
+      <div class="setting-row">
+        <div>
+          <div id="setting-swipe-label" class="setting-row-title">{{ t().swipeToTurnToggle }}</div>
+          <div class="setting-row-desc">{{ t().swipeToTurnDesc }}</div>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          [attr.aria-checked]="swipeToTurn()"
+          aria-labelledby="setting-swipe-label"
+          (click)="toggleSwipeToTurn()"
+          class="toggle-track"
+          [class.is-cyan]="swipeToTurn()"
+        >
+          <span class="toggle-knob" [class.is-on]="swipeToTurn()" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <!-- Cycle Vectors Toggle -->
+      <div class="setting-row">
+        <div>
+          <div id="setting-cycles-label" class="setting-row-title">
+            {{ t().cycleVectorsToggle }}
+          </div>
+          <div class="setting-row-desc">{{ t().settingsCycleArrowsDesc }}</div>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          [attr.aria-checked]="showCycleArrows()"
+          aria-labelledby="setting-cycles-label"
+          (click)="toggleCycleArrows()"
+          class="toggle-track"
+          [class.is-indigo]="showCycleArrows()"
+        >
+          <span class="toggle-knob" [class.is-on]="showCycleArrows()" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <!-- Single-Key Shortcuts Toggle (WCAG 2.1.4) -->
+      <div class="setting-row">
+        <div>
+          <div id="setting-shortcuts-label" class="setting-row-title">
+            {{ t().shortcutsEnabledToggle }}
+          </div>
+          <div class="setting-row-desc">{{ t().shortcutsEnabledDesc }}</div>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          [attr.aria-checked]="shortcutsEnabled()"
+          aria-labelledby="setting-shortcuts-label"
+          (click)="toggleShortcutsEnabled()"
+          class="toggle-track"
+          [class.is-cyan]="shortcutsEnabled()"
+        >
+          <span class="toggle-knob" [class.is-on]="shortcutsEnabled()" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <!-- Exploded View Slider -->
+      <div class="setting-row--col">
+        <div class="explode-header">
+          <div>
+            <label for="settings-explode-slider" class="setting-row-title">
+              {{ t().explodedView }}
+            </label>
+            <span class="setting-row-desc">{{ t().settingsExplodedDesc }}</span>
+          </div>
+          <span class="explode-val">{{ explodePercent() }}%</span>
+        </div>
+        <div class="slider-row">
+          <span class="slider-bound--dim" aria-hidden="true">0%</span>
+          <input
+            id="settings-explode-slider"
+            type="range"
+            min="0"
+            max="1"
+            step="0.02"
+            [value]="explodeFactor()"
+            [attr.aria-label]="t().aria.explodeSlider"
+            [attr.aria-valuetext]="explodePercent() + '%'"
+            (input)="onExplodeInput($event)"
+            class="range-input range-input--cyan"
+          />
+          <span class="slider-bound--dim" aria-hidden="true">100%</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Footer -->
+  <div class="settings-footer">
+    <button type="button" (click)="resetDefaults()" class="reset-defaults-btn">
+      <svg
+        class="icon-sm"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        aria-hidden="true"
+      >
+        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+        <path d="M3 3v5h5" />
+      </svg>
+      <span>{{ t().settingsResetDefaults }}</span>
+    </button>
+  </div>
+</div>

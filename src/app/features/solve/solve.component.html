@@ -1,0 +1,306 @@
+<div class="solve-card animate-fade-in">
+  <!-- Header -->
+  <div class="solve-header">
+    <div class="solve-header-left">
+      <span class="solve-badge">
+        <svg
+          class="icon-md icon-amber"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path
+            d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"
+          />
+        </svg>
+        <span>{{ t().solveBadge }}</span>
+      </span>
+      <h1 class="solve-title">
+        {{ isSolved() ? t().solveSolvedTitle : t().solveTitle }}
+      </h1>
+    </div>
+  </div>
+
+  @if (isSolving()) {
+    <div class="solve-loader-card" role="status" aria-live="polite">
+      <div class="solve-spinner" aria-hidden="true"></div>
+      <div class="solve-loader-text">
+        <strong>{{ t().solveComputingTitle }}</strong>
+        <span>{{ t().solveComputingSub }}</span>
+      </div>
+    </div>
+  } @else if (solveResult(); as sol) {
+    @if (!sol.isValid) {
+      <div class="solve-error-card" role="alert">
+        <div class="solve-done-icon" aria-hidden="true">⚠️</div>
+        <h2 class="solve-error-title">{{ t().valInvalidTitle }}</h2>
+        <p class="solve-done-desc">{{ t().valInvalidDesc }}</p>
+        <div class="solve-done-actions">
+          <a routerLink="/validator" class="btn-scramble-page">
+            {{ t().pageValidator }}
+          </a>
+        </div>
+      </div>
+    } @else if (sol.totalMoves === 0 || isSolved()) {
+      <div class="solve-already-done-card" role="status" aria-live="polite">
+        <div class="solve-done-icon" aria-hidden="true">🎉</div>
+        <h2 class="solve-done-title">{{ t().solveAlreadyDoneTitle }}</h2>
+        <p class="solve-done-desc">{{ t().solveAlreadyDoneDesc }}</p>
+        <div class="solve-done-actions">
+          <button type="button" (click)="onScramble()" class="btn-scramble-page">
+            {{ t().solveScrambleBtn }}
+          </button>
+        </div>
+      </div>
+    } @else {
+      <!-- Stats & Progress Bar -->
+      <div class="solve-stats-row">
+        <div class="solve-stat-item">
+          <span class="solve-stat-val">{{ sol.totalMoves }}</span>
+          <span class="solve-stat-lbl">{{ t().solveTotalMoves }}</span>
+        </div>
+        <div class="solve-stat-item">
+          <span class="solve-stat-val">{{ sol.stages.length }}</span>
+          <span class="solve-stat-lbl">{{ t().solveStages }}</span>
+        </div>
+        <div class="solve-stat-item solve-stat-progress">
+          <div class="solve-progress-meta">
+            <span>
+              {{ t().solveExecutedMoves }}
+              <strong>{{ currentSolveMoveIndex() }} / {{ sol.totalMoves }}</strong>
+            </span>
+            <span class="solve-progress-pct">{{ solveProgressPercent() }}%</span>
+          </div>
+          <div
+            class="solve-track"
+            role="progressbar"
+            [attr.aria-label]="t().aria.solveProgress"
+            [attr.aria-valuenow]="solveProgressPercent()"
+            aria-valuemin="0"
+            aria-valuemax="100"
+          >
+            <div class="solve-fill" [style.width.%]="solveProgressPercent()"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8 Stages Rail Tabs -->
+      <div
+        class="solve-stages-tabs"
+        role="tablist"
+        appTablistKeyboard
+        [attr.aria-label]="t().aria.solveStagesTablist"
+      >
+        @for (st of sol.stages; track st.stageNumber; let i = $index) {
+          @let stText = getStageText(st);
+          <button
+            type="button"
+            role="tab"
+            [id]="'solve-stage-tab-' + st.stageNumber"
+            [attr.aria-selected]="activeSolveStageIndex() === i"
+            [attr.aria-controls]="'solve-stage-panel'"
+            [tabindex]="activeSolveStageIndex() === i ? 0 : -1"
+            (click)="selectSolveStage(i)"
+            class="solve-stage-tab"
+            [class.active]="activeSolveStageIndex() === i"
+            [class.is-empty]="st.moves.length === 0"
+          >
+            <span class="stage-tab-num">#{{ st.stageNumber }}</span>
+            <span class="stage-tab-name">{{ stText.shortName }}</span>
+            @if (st.moves.length === 0) {
+              <span class="stage-tab-ok" aria-hidden="true">✓</span>
+            } @else {
+              <span class="stage-tab-count">{{ st.moves.length }}{{ t().solveMoveUnitShort }}</span>
+            }
+          </button>
+        }
+      </div>
+
+      <!-- Active Stage Details Card -->
+      @if (activeSolveStage(); as currStage) {
+        @let stageText = getStageText(currStage);
+        <div
+          id="solve-stage-panel"
+          role="tabpanel"
+          [attr.aria-labelledby]="'solve-stage-tab-' + currStage.stageNumber"
+          class="solve-stage-detail-box"
+        >
+          <div class="stage-detail-header">
+            <div>
+              <span class="stage-detail-num">
+                {{ getStageCounter(currStage, sol.stages.length) }}
+              </span>
+              <h2 class="stage-detail-title">{{ stageText.name }}</h2>
+            </div>
+            <a routerLink="/tutorial" class="btn-stage-academy-link">
+              <span aria-hidden="true">📖</span> {{ t().solveAcademyLink }}
+            </a>
+          </div>
+
+          <!-- Stage Goal & Target Visual Diagram -->
+          <div class="stage-goal-visual-row">
+            <div class="stage-goal-info">
+              <p class="stage-detail-goal">
+                <strong>{{ t().solveGoalPrefix }} </strong>
+                {{ stageText.goal }}
+              </p>
+              <div class="stage-hint-text">
+                <span aria-hidden="true">💡</span> {{ getStageExplanation(currStage) }}
+              </div>
+            </div>
+            <app-cube-step-visual
+              [stepId]="currStage.stageId"
+              mode="goal"
+              size="sm"
+              [label]="t().visualTargetTitle"
+            />
+          </div>
+
+          <!-- Sequence of moves -->
+          <div class="stage-algo-display">
+            <div class="algo-display-title">
+              <span>{{ t().solveMovesForStage }}</span>
+              @if (currStage.moves.length > 0) {
+                <span class="algo-pill-count">
+                  {{ currStage.moves.length }} {{ t().solveTotalMoves }}
+                </span>
+              }
+            </div>
+
+            @if (currStage.moves.length === 0) {
+              <div class="stage-already-done-notice">✓ {{ t().solveStageAlreadySolved }}</div>
+            } @else {
+              <div class="stage-algo-pills">
+                @for (m of currStage.moves; track $index) {
+                  <span
+                    class="stage-pill-move"
+                    [class.is-prime]="m.includes('\'')"
+                    [class.is-double]="m.includes('2')"
+                  >
+                    {{ m }}
+                  </span>
+                }
+              </div>
+            }
+          </div>
+
+          <!-- Case Distinctions Reference -->
+          @if (activeTutorialStep(); as tutStep) {
+            @if (tutStep.cases.length > 0) {
+              <div class="solve-guide-accordion">
+                <button
+                  type="button"
+                  class="solve-guide-toggle"
+                  [attr.aria-expanded]="showStageGuide()"
+                  (click)="toggleStageGuide()"
+                >
+                  <span aria-hidden="true">{{ showStageGuide() ? '▼' : '▶' }}</span>
+                  <span>
+                    <span aria-hidden="true">📘</span> {{ t().tutorialGuideTitle }} &amp;
+                    {{ t().tutorialCaseCompareTitle }}
+                  </span>
+                </button>
+
+                @if (showStageGuide()) {
+                  <div class="solve-guide-body">
+                    <div class="solve-cases-grid">
+                      @for (c of tutStep.cases; track c.id; let cIdx = $index) {
+                        @let caseText = getCaseText(tutStep, c);
+                        <div class="solve-case-mini-card">
+                          <div class="solve-case-top">
+                            <span class="solve-case-badge">
+                              {{ caseText?.badge || getCaseFallbackBadge(cIdx) }}
+                            </span>
+                            @if (c.algorithm) {
+                              <span class="solve-case-algo">{{ c.algorithm }}</span>
+                            } @else {
+                              <span class="solve-case-algo is-done">
+                                ✓ {{ t().tutorialNoMovesBadge }}
+                              </span>
+                            }
+                          </div>
+                          <div class="solve-case-body">
+                            <app-cube-step-visual
+                              [stepId]="tutStep.id"
+                              [caseId]="c.id"
+                              mode="case"
+                              size="sm"
+                            />
+                            <div class="solve-case-text">
+                              <div class="solve-case-title">{{ caseText?.name || c.id }}</div>
+                              @if (caseText?.when) {
+                                <div class="solve-case-when">
+                                  <strong>{{ t().tutorialWhenToUse }}</strong>
+                                  {{ caseText?.when }}
+                                </div>
+                              }
+                            </div>
+                          </div>
+                        </div>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          }
+
+          <!-- Playback Controllers -->
+          <div class="solve-controls">
+            <div class="solve-buttons">
+              <button
+                type="button"
+                (click)="stepBackwardSolve()"
+                [disabled]="currentSolveMoveIndex() <= 0"
+                class="btn-solve-step"
+              >
+                <span aria-hidden="true">⏮</span> {{ t().solveStepBack }}
+              </button>
+
+              <button
+                type="button"
+                (click)="toggleSolveAutoPlay()"
+                class="btn-solve-play"
+                [class.is-active]="isSolveAutoPlaying()"
+                [attr.aria-pressed]="isSolveAutoPlaying()"
+              >
+                @if (isSolveAutoPlaying()) {
+                  <span aria-hidden="true">⏸</span> {{ t().solvePause }}
+                } @else {
+                  <span aria-hidden="true">▶</span> {{ t().solveAutoPlay }}
+                }
+              </button>
+
+              <button
+                type="button"
+                (click)="stepForwardSolve()"
+                [disabled]="currentSolveMoveIndex() >= sol.allMoves.length"
+                class="btn-solve-step"
+              >
+                {{ t().solveStepNext }} <span aria-hidden="true">⏭</span>
+              </button>
+            </div>
+
+            <!-- Speed Selector -->
+            <div class="solve-speed-row" role="group" [attr.aria-label]="t().solveSpeed">
+              <span class="speed-txt">{{ t().solveSpeed }}</span>
+              @for (spd of speeds; track spd) {
+                <button
+                  type="button"
+                  (click)="setSolvePlaybackSpeed(spd)"
+                  class="solve-spd-btn"
+                  [class.active]="solvePlaybackSpeed() === spd"
+                  [attr.aria-pressed]="solvePlaybackSpeed() === spd"
+                >
+                  {{ spd }}x
+                </button>
+              }
+            </div>
+          </div>
+        </div>
+      }
+    }
+  }
+</div>

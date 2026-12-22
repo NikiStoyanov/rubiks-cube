@@ -1,0 +1,346 @@
+<div class="scanner-container">
+  <!-- Hidden offscreen canvas for video frame pixel sampling -->
+  <canvas #sampleCanvas class="hidden-canvas" aria-hidden="true"></canvas>
+
+  <!-- Top Controls & 6-Face Stepper Card -->
+  <div class="scanner-header-card">
+    <div class="scanner-header-top">
+      <h2 class="scanner-title">{{ t().camTitle }}</h2>
+
+      <div class="scanner-actions">
+        @if (!isCameraActive()) {
+          <button type="button" (click)="startCamera()" class="btn-cam-start">
+            <svg
+              class="icon-md"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <path
+                d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"
+              />
+              <circle cx="12" cy="13" r="4" />
+            </svg>
+            <span>{{ t().camStartBtn }}</span>
+          </button>
+        } @else {
+          <button
+            type="button"
+            (click)="toggleMirror()"
+            class="btn-cam-tool"
+            [class.active]="isMirrored()"
+            [attr.aria-pressed]="isMirrored()"
+          >
+            <svg
+              class="icon-sm"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <path d="M8 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h3" />
+              <path d="M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3" />
+              <path d="M12 20v2" />
+              <path d="M12 14v2" />
+              <path d="M12 8v2" />
+              <path d="M12 2v2" />
+            </svg>
+            <span>{{ t().camMirrorBtn }}</span>
+          </button>
+
+          <button type="button" (click)="switchCameraFacing()" class="btn-cam-tool">
+            <svg
+              class="icon-sm"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <path d="M20 11A8.1 8.1 0 0 0 4.5 9M4 5v4h4" />
+              <path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" />
+            </svg>
+            <span>{{ t().camSwitchCameraBtn }}</span>
+          </button>
+
+          <button type="button" (click)="stopCamera()" class="btn-cam-stop">
+            <svg
+              class="icon-sm"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <rect x="6" y="6" width="12" height="12" rx="2" />
+            </svg>
+            <span>{{ t().camStopBtn }}</span>
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- 6-Face Guided Progress Rail -->
+    <div class="face-steps-rail">
+      <div class="rail-header">
+        <span class="rail-label">{{ t().camScannedFaces }} ({{ scannedCount() }} / 6)</span>
+        @if (allFacesScanned()) {
+          <button type="button" (click)="switchToNetMode.emit()" class="btn-review-net">
+            <span aria-hidden="true">✓</span> {{ t().camViewInNetBtn }}
+          </button>
+        }
+      </div>
+
+      <div class="face-steps-grid">
+        @for (step of scanSteps; track step.face; let idx = $index) {
+          <button
+            type="button"
+            (click)="selectStep(idx)"
+            class="face-step-btn"
+            [class.active]="currentStepIndex() === idx"
+            [class.scanned]="scannedFaces()[step.face]"
+            [attr.aria-pressed]="currentStepIndex() === idx"
+          >
+            <span class="step-mini-net" aria-hidden="true">
+              @for (r of [0, 1, 2]; track r) {
+                @for (c of [0, 1, 2]; track c) {
+                  <span
+                    class="mini-dot"
+                    [style.background-color]="customNet()[step.face][r][c].color"
+                  ></span>
+                }
+              }
+            </span>
+            <span class="step-meta">
+              <span class="step-title-row">
+                <span class="step-face-code">{{ step.face }}</span>
+                @if (scannedFaces()[step.face]) {
+                  <span class="step-check" aria-hidden="true">✓</span>
+                }
+              </span>
+              <span class="step-face-name">{{ getFaceScanLabel(step.face) }}</span>
+            </span>
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+
+  @if (cameraError()) {
+    <div class="cam-error-banner" role="alert">
+      <svg
+        class="icon-lg icon-amber"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        aria-hidden="true"
+      >
+        <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+        <line x1="12" y1="9" x2="12" y2="13" />
+        <line x1="12" y1="17" x2="12.01" y2="17" />
+      </svg>
+      <span>{{ cameraError() }}</span>
+    </div>
+  }
+
+  @if (allFacesScanned()) {
+    <div class="cam-complete-banner" role="status" aria-live="polite">
+      <div class="complete-text">
+        <strong><span aria-hidden="true">🎉</span> {{ t().camAllScannedTitle }}</strong>
+        <span>{{ t().camAllScannedDesc }}</span>
+      </div>
+    </div>
+  }
+
+  <!-- Main Split Grid: Left = Video Viewport + Reticle, Right = Live 3x3 Preview -->
+  <div class="scanner-workspace">
+    <div class="video-card">
+      <div class="target-instruction-bar">
+        <span
+          class="target-color-dot"
+          [style.background-color]="currentStep().colorHex"
+          aria-hidden="true"
+        ></span>
+        <div class="target-instruction-text">
+          <span class="target-face-label">
+            {{ t().camCurrentFaceLabel }}
+            <strong>{{ currentStep().face }} — {{ getFaceScanLabel(currentStep().face) }}</strong>
+          </span>
+          <span class="target-hold-guide">{{ holdInstruction() }}</span>
+        </div>
+      </div>
+
+      <div class="video-viewport">
+        <video
+          #videoEl
+          playsinline
+          muted
+          class="webcam-video"
+          [class.mirrored]="isMirrored()"
+          [class.hidden-video]="!isCameraActive()"
+        ></video>
+
+        @if (!isCameraActive()) {
+          <div class="video-idle-overlay">
+            <div class="idle-camera-icon" aria-hidden="true">
+              <svg
+                class="icon-2xl icon-purple"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+              >
+                <path
+                  d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"
+                />
+                <circle cx="12" cy="13" r="4" />
+              </svg>
+            </div>
+            <p class="idle-prompt-text">{{ t().camIdlePrompt }}</p>
+            <div class="idle-cta-row">
+              <button type="button" (click)="startCamera()" class="btn-cam-start">
+                <span>{{ t().camStartBtn }}</span>
+              </button>
+            </div>
+          </div>
+        } @else {
+          <div class="reticle-overlay" aria-hidden="true">
+            <div class="reticle-grid">
+              @for (r of [0, 1, 2]; track r) {
+                @for (c of [0, 1, 2]; track c) {
+                  <div class="reticle-cell" [class.center-cell]="r === 1 && c === 1">
+                    <span
+                      class="reticle-sample-pip"
+                      [style.background-color]="faceColors[detectedGrid()[r][c]]"
+                    >
+                      @if (r === 1 && c === 1) {
+                        {{ currentFace() }}
+                      }
+                    </span>
+                  </div>
+                }
+              }
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Capture Action Bar -->
+      <div class="video-footer-bar">
+        <div
+          class="center-match-pill"
+          [class.ok]="isCenterMatching()"
+          [class.warn]="!isCenterMatching()"
+          role="status"
+          aria-live="polite"
+        >
+          <span>{{
+            isCenterMatching() ? '✓ ' + t().camCenterMatchOk : '⚠ ' + t().camCenterMatchWarn
+          }}</span>
+        </div>
+
+        <div class="scanner-actions">
+          @if (isCameraActive()) {
+            <button
+              type="button"
+              (click)="calibrateCurrentCenter()"
+              class="btn-cam-tool"
+              [class.active]="!!calibratedLab()[currentFace()]"
+            >
+              <span aria-hidden="true">🎯</span>
+              <span>{{ t().camCalibrateBtn }} ({{ currentFace() }})</span>
+            </button>
+          }
+
+          @if (hasCalibration()) {
+            <button type="button" (click)="resetCalibration()" class="btn-cam-tool">
+              <span aria-hidden="true">↺</span>
+              <span>{{ t().camResetCalibrationBtn }}</span>
+            </button>
+          }
+
+          <button type="button" (click)="captureCurrentFace()" class="btn-capture-face">
+            <svg
+              class="icon-md"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <circle cx="12" cy="12" r="4" fill="currentColor" />
+            </svg>
+            <span>{{ t().camCaptureBtn }} ({{ currentFace() }})</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Detected 3x3 Face Preview & Quick Touch-Up -->
+    <div class="preview-card">
+      <div>
+        <h3 class="preview-title">{{ t().camLivePreviewTitle }} — {{ currentFace() }}</h3>
+        <p class="preview-hint">{{ t().camLivePreviewHint }}</p>
+      </div>
+
+      <div class="preview-3x3-wrapper">
+        <div class="preview-3x3-grid">
+          @for (r of [0, 1, 2]; track r) {
+            @for (c of [0, 1, 2]; track c) {
+              <button
+                type="button"
+                (click)="cyclePreviewCell(r, c)"
+                class="preview-cell-btn"
+                [class.is-center]="r === 1 && c === 1"
+                [disabled]="r === 1 && c === 1"
+                [attr.aria-label]="getPreviewCellAriaLabel(r, c)"
+                [style.background-color]="
+                  r === 1 && c === 1 ? faceColors[currentFace()] : faceColors[detectedGrid()[r][c]]
+                "
+              >
+                @if (r === 1 && c === 1) {
+                  <span class="preview-center-tag">
+                    <span aria-hidden="true">🔒</span> {{ currentFace() }}
+                  </span>
+                } @else {
+                  <span class="preview-cell-code">{{ detectedGrid()[r][c] }}</span>
+                }
+              </button>
+            }
+          }
+        </div>
+      </div>
+
+      <!-- Optional Quick Color Brush Selector for Manual Correction -->
+      <div class="correction-palette" role="group" [attr.aria-label]="t().aria.paintPalette">
+        @for (step of scanSteps; track step.face) {
+          <button
+            type="button"
+            (click)="selectCorrectionBrush(step.face)"
+            class="correction-swatch"
+            [class.active]="activeCorrectionFace() === step.face"
+            [attr.aria-pressed]="activeCorrectionFace() === step.face"
+            [title]="getFaceScanLabel(step.face)"
+            [attr.aria-label]="getFaceScanLabel(step.face)"
+          >
+            <span
+              class="swatch-dot"
+              [style.background-color]="step.colorHex"
+              aria-hidden="true"
+            ></span>
+            <span>{{ step.face }}</span>
+          </button>
+        }
+      </div>
+
+      <div class="preview-tip-box">
+        <span aria-hidden="true">💡</span> {{ t().camCalibrateHint }}
+      </div>
+    </div>
+  </div>
+</div>

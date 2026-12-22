@@ -1,0 +1,263 @@
+<div class="controls-card">
+  <!-- Fast Actions Bar -->
+  <div class="controls-header">
+    <div class="header-actions">
+      <!-- Share Link -->
+      <a
+        routerLink="/share"
+        routerLinkActive="active-route-btn"
+        ariaCurrentWhenActive="page"
+        [title]="t().shareBtn"
+        class="btn-share-header"
+      >
+        <svg
+          class="icon-sm icon-cyan"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="18" cy="5" r="3" />
+          <circle cx="6" cy="12" r="3" />
+          <circle cx="18" cy="19" r="3" />
+          <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+          <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+        </svg>
+        <span class="btn-text">{{ t().shareBtn }}</span>
+      </a>
+
+      <!-- Solve Action -->
+      <button
+        type="button"
+        (click)="onSolve()"
+        [disabled]="isAnimating() || !canSolve()"
+        [title]="t().solveBtn"
+        [class.active-route-btn]="activePage() === 'solve'"
+        [attr.aria-current]="activePage() === 'solve' ? 'page' : null"
+        class="btn-solve"
+      >
+        <svg
+          class="icon-md"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path
+            d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"
+          />
+        </svg>
+        <span class="btn-label">{{ t().solveBtn }}</span>
+      </button>
+
+      <!-- Reset to Identity -->
+      <button
+        type="button"
+        (click)="reset.emit()"
+        [disabled]="isAnimating()"
+        [title]="t().identityBtn"
+        class="btn-reset"
+      >
+        <svg
+          class="icon-md"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+          <path d="M3 3v5h5" />
+        </svg>
+        <span class="btn-label">{{ t().identityBtn }}</span>
+      </button>
+
+      <!-- Scramble -->
+      <button
+        type="button"
+        (click)="scramble.emit()"
+        [disabled]="isAnimating()"
+        [title]="t().scrambleBtn"
+        class="btn-scramble"
+      >
+        <svg
+          class="icon-md"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <polyline points="16 3 21 3 21 8" />
+          <line x1="4" y1="20" x2="21" y2="3" />
+          <polyline points="21 16 21 21 16 21" />
+          <line x1="15" y1="15" x2="21" y2="21" />
+          <line x1="4" y1="4" x2="9" y2="9" />
+        </svg>
+        <span class="btn-label">{{ t().scrambleBtn }}</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Face Turn Action Buttons -->
+  <div class="generators-grid" role="group" [attr.aria-label]="t().generatorsHeading">
+    @for (face of faces(); track face.name) {
+      <div class="face-col">
+        <button
+          type="button"
+          (click)="onMoveClick(face.name)"
+          [disabled]="isAnimating()"
+          [title]="face.label + ' — ' + t().cwLabel"
+          [attr.aria-label]="face.label + ' ' + t().cwLabel"
+          [class]="'face-btn-main face-' + face.name"
+        >
+          {{ face.name }}
+        </button>
+        <button
+          type="button"
+          (click)="onInverseMove(face.name)"
+          [disabled]="isAnimating()"
+          [title]="face.label + ' — ' + t().ccwLabel"
+          [attr.aria-label]="face.label + ' ' + t().ccwLabel"
+          class="face-btn-inv"
+        >
+          {{ face.name }}'
+        </button>
+        <button
+          type="button"
+          (click)="onDoubleMove(face.name)"
+          [disabled]="isAnimating()"
+          [title]="face.label + ' — ' + t().doubleTurnLabel"
+          [attr.aria-label]="face.label + ' ' + t().doubleTurnLabel"
+          class="face-btn-double"
+        >
+          {{ face.name }}²
+        </button>
+      </div>
+    }
+  </div>
+
+  <!-- Slice moves M, E, S -->
+  <div class="slice-section">
+    <div class="slice-grid" role="group" [attr.aria-label]="t().sliceHeading">
+      @for (m of sliceMoves; track m) {
+        <div class="slice-group">
+          <button
+            type="button"
+            (click)="onMoveClick(m)"
+            [disabled]="isAnimating()"
+            [attr.aria-label]="m + ' ' + t().cwLabel"
+            class="slice-btn-main"
+          >
+            {{ m }}
+          </button>
+          <button
+            type="button"
+            (click)="onInverseMove(m)"
+            [disabled]="isAnimating()"
+            [attr.aria-label]="m + '\' ' + t().ccwLabel"
+            class="slice-btn-aux"
+          >
+            {{ m }}'
+          </button>
+          <button
+            type="button"
+            (click)="onDoubleMove(m)"
+            [disabled]="isAnimating()"
+            [attr.aria-label]="m + '2 ' + t().doubleTurnLabel"
+            class="slice-btn-aux"
+          >
+            {{ m }}²
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Visual Move History Tape & Undo/Redo Bar -->
+  <div class="history-tape-bar">
+    <div class="history-undo-btns">
+      <button
+        type="button"
+        (click)="onUndo()"
+        [disabled]="isAnimating() || moveHistory().length === 0"
+        [title]="t().shortcutsUndo + ' (Ctrl+Z)'"
+        class="btn-history-ctrl"
+      >
+        <svg
+          class="icon-md"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M9 14 4 9l5-5" />
+          <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" />
+        </svg>
+        <span>{{ t().undoBtn }}</span>
+      </button>
+
+      <button
+        type="button"
+        (click)="onRedo()"
+        [disabled]="isAnimating() || redoHistory().length === 0"
+        [title]="t().redoTooltip"
+        class="btn-history-ctrl"
+      >
+        <svg
+          class="icon-md"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m15 14 5-5-5-5" />
+          <path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13" />
+        </svg>
+        <span>{{ t().redoBtn }}</span>
+      </button>
+    </div>
+
+    <div
+      class="history-pills-scroll"
+      role="region"
+      [attr.aria-label]="t().aria.historyTape"
+      aria-live="polite"
+    >
+      @if (moveHistory().length === 0) {
+        <span class="history-empty-hint">{{ t().historyEmptyHint }}</span>
+      } @else {
+        @if (moveHistory().length > 14) {
+          <span class="history-more-tag">+{{ moveHistory().length - 14 }}</span>
+        }
+        @for (m of recentMoves(); track $index; let isLast = $last) {
+          <span class="history-move-chip" [class.latest]="isLast">
+            {{ m }}
+          </span>
+        }
+      }
+    </div>
+
+    @if (moveHistory().length > 0) {
+      <span class="history-count-badge" [title]="t().totalMovesTooltip">
+        {{ moveHistory().length }}
+      </span>
+    }
+  </div>
+</div>

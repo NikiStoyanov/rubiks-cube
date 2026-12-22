@@ -1,0 +1,192 @@
+<div class="share-card animate-fade-in">
+  <!-- Header -->
+  <div class="share-header">
+    <div class="share-header-left">
+      <div class="share-header-icon" aria-hidden="true">
+        <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="18" cy="5" r="3" />
+          <circle cx="6" cy="12" r="3" />
+          <circle cx="18" cy="19" r="3" />
+          <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+          <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+        </svg>
+      </div>
+      <div>
+        <h1 class="share-title">{{ t().shareTitle }}</h1>
+        <p class="share-subtitle">{{ t().shareDesc }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- State Status Pill -->
+  <div class="status-pill-row" role="status" aria-live="polite">
+    <div class="status-left">
+      @if (isSolved()) {
+        <span class="status-dot status-dot--solved animate-pulse" aria-hidden="true"></span>
+        <span class="status-text status-text--solved">{{ t().shareStatusSolved }}</span>
+      } @else if (isSolvable()) {
+        <span class="status-dot status-dot--solvable" aria-hidden="true"></span>
+        <span class="status-text status-text--solvable">{{ t().shareStatusSolvable }}</span>
+      } @else {
+        <span class="status-dot status-dot--invalid" aria-hidden="true"></span>
+        <span class="status-text status-text--invalid">{{ t().shareStatusInvalid }}</span>
+      }
+    </div>
+    <span class="status-last-move">{{ lastMoveDisplay() }}</span>
+  </div>
+
+  <!-- Section 1: Direct URL Link -->
+  <div class="share-field">
+    <label for="share-url-input" class="share-field-label">
+      <span>{{ t().shareDirectLink }}</span>
+      @if (isLinkCopied()) {
+        <span class="copied-badge animate-fade-in" role="status" aria-live="polite">
+          ✓ {{ t().shareLinkCopied }}
+        </span>
+      }
+    </label>
+    <div class="share-input-row">
+      <input
+        id="share-url-input"
+        type="text"
+        readonly
+        [value]="shareUrl()"
+        (click)="selectInput($event)"
+        class="share-input share-input--cyan"
+      />
+      <button type="button" (click)="copyShareLink()" class="copy-primary-btn">
+        @if (isLinkCopied()) {
+          <svg
+            class="icon-sm"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+          <span>{{ t().shareLinkCopied }}</span>
+        } @else {
+          <svg
+            class="icon-sm"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+          </svg>
+          <span>{{ t().shareCopyLink }}</span>
+        }
+      </button>
+    </div>
+  </div>
+
+  <!-- Section 2: Scramble / Move notation -->
+  @if (shareMoves()) {
+    <div class="share-field">
+      <label for="share-moves-input" class="share-field-label">
+        <span>{{ t().shareScrambleTitle }}</span>
+        @if (isMovesCopied()) {
+          <span class="copied-badge animate-fade-in" role="status" aria-live="polite">
+            ✓ {{ t().shareLinkCopied }}
+          </span>
+        }
+      </label>
+      <div class="share-input-row">
+        <input
+          id="share-moves-input"
+          type="text"
+          readonly
+          [value]="shareMoves()"
+          (click)="selectInput($event)"
+          class="share-input share-input--amber"
+        />
+        <button type="button" (click)="copyMoves()" class="copy-secondary-btn">
+          {{ t().shareCopyScramble }}
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- Section 3: 54-facelet code -->
+  <div class="share-field">
+    <label for="share-facelets-input" class="share-field-label">
+      <span>{{ t().shareFaceletsTitle }}</span>
+      @if (isFaceletsCopied()) {
+        <span class="copied-badge animate-fade-in" role="status" aria-live="polite">
+          ✓ {{ t().shareLinkCopied }}
+        </span>
+      }
+    </label>
+    <div class="share-input-row">
+      <input
+        id="share-facelets-input"
+        type="text"
+        readonly
+        [value]="shareFaceletStr()"
+        (click)="selectInput($event)"
+        class="share-input share-input--muted"
+      />
+      <button type="button" (click)="copyFacelets()" class="copy-secondary-btn">
+        {{ t().shareCopyFacelets }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Section 4: Social and Native Apps Share -->
+  <div class="share-footer">
+    <div class="social-links-row">
+      <a
+        [href]="whatsAppShareUrl()"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="social-pill social-pill--whatsapp"
+      >
+        <span aria-hidden="true">💬</span>
+        <span>{{ t().shareViaWhatsApp }}</span>
+      </a>
+
+      <a
+        [href]="telegramShareUrl()"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="social-pill social-pill--telegram"
+      >
+        <span aria-hidden="true">✈️</span>
+        <span>{{ t().shareViaTelegram }}</span>
+      </a>
+
+      <a
+        [href]="xShareUrl()"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="social-pill social-pill--x"
+      >
+        <span aria-hidden="true">𝕏</span>
+        <span>{{ t().shareViaX }}</span>
+      </a>
+    </div>
+
+    @if (canNativeShare()) {
+      <button type="button" (click)="shareViaNative()" class="native-share-btn">
+        <svg
+          class="icon-sm"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+          <polyline points="16 6 12 2 8 6" />
+          <line x1="12" y1="2" x2="12" y2="15" />
+        </svg>
+        <span>{{ t().shareNativeBtn }}</span>
+      </button>
+    }
+  </div>
+</div>

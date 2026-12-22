@@ -1,0 +1,107 @@
+<div class="mc-panel mc-panel--relaxed">
+  <!-- Header -->
+  <div class="mc-header">
+    <div>
+      <div class="mc-title-row">
+        <svg
+          class="icon-lg subgroups-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path
+            d="M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l6 3.43a2 2 0 0 0 2.06 0l6-3.43a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L11 9.49a2 2 0 0 0-2.06 0l-5.97 3.43Z"
+          />
+          <path
+            d="m12 12 6-3.43a2 2 0 0 0 .97-1.71V3.62a2 2 0 0 0-.97-1.71l-6-3.43a2 2 0 0 0-2.06 0l-6 3.43a2 2 0 0 0-.97 1.71v3.24a2 2 0 0 0 .97 1.71L10 12"
+          />
+        </svg>
+        <h2 class="mc-title">{{ t().subgroupsTitle }}</h2>
+      </div>
+      <p class="mc-subtitle">{{ t().subgroupsSubtitle }}</p>
+    </div>
+  </div>
+
+  <!-- Subgroups Interactive List -->
+  <div class="subgroups-section">
+    <div class="mc-section-label">{{ t().famousSubgroupsHeading }}</div>
+    <div class="subgroups-grid" role="group" [attr.aria-label]="t().famousSubgroupsHeading">
+      @for (sg of subgroupPresets; track sg.id) {
+        @let sgText = t().mathPresets.subgroups[sg.id];
+        <button
+          type="button"
+          (click)="selectSubgroup.emit(sg.id)"
+          class="subgroup-card"
+          [class.is-active]="sg.id === activeSubgroupId()"
+          [attr.aria-pressed]="sg.id === activeSubgroupId()"
+        >
+          <span class="card-top-row">
+            <span class="card-name">{{ sgText.name }}</span>
+            <span class="order-pill-sky">{{ t().orderApprox }} {{ sg.orderApprox }}</span>
+          </span>
+          <span class="subgroup-formula">
+            <app-math-view [math]="sg.formula" />
+          </span>
+          <span class="card-desc">{{ sgText.description }}</span>
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Canonical Group Elements and Symmetries -->
+  <div class="canonical-section">
+    <div>
+      <span class="mc-section-label">{{ t().canonicalHeading }}</span>
+    </div>
+    <div class="canonical-grid">
+      @for (p of algorithmPresets; track p.id) {
+        @let algText = t().mathPresets.algorithms[p.id];
+        <article class="pattern-card">
+          <div>
+            <div class="card-top-row">
+              <h3 class="card-name">{{ algText.name }}</h3>
+              <span class="order-pill-amber">ord = {{ p.order }}</span>
+            </div>
+            <p class="pattern-desc">{{ algText.description }}</p>
+            <div class="pattern-note">{{ algText.groupNote }}</div>
+          </div>
+          <button
+            type="button"
+            (click)="applyAlgorithm.emit(p.alg)"
+            [disabled]="isAnimating()"
+            class="pattern-btn"
+          >
+            <svg
+              class="icon-xs play-svg"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <polygon points="5 3 19 12 5 21 5 3" />
+            </svg>
+            <span>{{ t().applyPatternBtn }}</span>
+          </button>
+        </article>
+      }
+    </div>
+  </div>
+
+  <!-- Intuitive Beginner Guide Box -->
+  <div class="mc-callout mc-callout--sky">
+    <div class="mc-callout-title mc-callout-title--sky">
+      <span aria-hidden="true">💡</span>
+      <span>{{ t().subgroupCalloutTitle }}</span>
+    </div>
+    <p class="mc-callout-desc">{{ t().subgroupCalloutDesc }}</p>
+    <div class="mc-callout-steps">
+      <div class="mc-callout-try">{{ t().tryThisLabel }}</div>
+      <div>1. {{ t().subgroupCalloutStep1 }}</div>
+      <div>2. {{ t().subgroupCalloutStep2 }}</div>
+    </div>
+  </div>
+</div>

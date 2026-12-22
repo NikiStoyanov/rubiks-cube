@@ -1,0 +1,316 @@
+<div class="validator-wrapper">
+  <h1 class="sr-only">{{ t().routes.validator }}</h1>
+
+  <!-- 1. Unified Status Hero Banner -->
+  <section
+    class="val-status-hero"
+    [class.is-valid]="val().isValidOrbit"
+    [class.is-invalid]="!val().isValidOrbit"
+    aria-live="polite"
+  >
+    <div class="status-main">
+      <div
+        class="status-icon-box"
+        [class.is-valid]="val().isValidOrbit"
+        [class.is-invalid]="!val().isValidOrbit"
+        aria-hidden="true"
+      >
+        @if (val().isValidOrbit) {
+          <svg
+            class="icon-lg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
+        } @else {
+          <svg
+            class="icon-lg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+            <line x1="12" y1="9" x2="12" y2="13" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
+        }
+      </div>
+
+      <div class="status-copy">
+        <h2 class="status-title">
+          {{ val().isValidOrbit ? t().valValidTitle : t().valInvalidTitle }}
+        </h2>
+        <p class="status-sub">
+          {{ val().isValidOrbit ? t().valValidDesc : t().valInvalidDesc }}
+        </p>
+      </div>
+    </div>
+
+    <div class="status-actions">
+      @if (!val().isValidOrbit) {
+        <button type="button" (click)="onRepair()" [disabled]="isAnimating()" class="btn-repair">
+          <svg
+            class="icon-sm"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
+          <span>{{ t().valRepairBtn }}</span>
+        </button>
+      }
+
+      @if (!isSolved()) {
+        <button
+          type="button"
+          (click)="onResetSolved()"
+          [disabled]="isAnimating()"
+          class="btn-reset-solved"
+        >
+          <svg
+            class="icon-sm"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+          <span>{{ t().valResetSolvedBtn }}</span>
+        </button>
+      }
+    </div>
+  </section>
+
+  <!-- 2. The 3 Fundamental Solvability Invariants -->
+  <section class="invariants-grid" [attr.aria-label]="t().aria.stateValidatorSection">
+    <article
+      class="invariant-card"
+      [class.is-ok]="val().isCornerTwistValid"
+      [class.is-violated]="!val().isCornerTwistValid"
+    >
+      <div class="invariant-header">
+        <span
+          class="invariant-badge"
+          [class.is-ok]="val().isCornerTwistValid"
+          [class.is-violated]="!val().isCornerTwistValid"
+        >
+          {{ val().isCornerTwistValid ? t().valConserved : t().valViolated }}
+        </span>
+      </div>
+
+      <div class="invariant-body">
+        <h3 class="invariant-title">{{ t().valCornerTwistTitle }}</h3>
+        <p class="invariant-desc">{{ t().valCornerTwistDesc }}</p>
+      </div>
+
+      <div class="invariant-math-box">
+        <div class="invariant-katex">
+          <app-math-view [math]="cornerInvariantMath()" [block]="false" />
+        </div>
+      </div>
+    </article>
+
+    <article
+      class="invariant-card"
+      [class.is-ok]="val().isEdgeFlipValid"
+      [class.is-violated]="!val().isEdgeFlipValid"
+    >
+      <div class="invariant-header">
+        <span
+          class="invariant-badge"
+          [class.is-ok]="val().isEdgeFlipValid"
+          [class.is-violated]="!val().isEdgeFlipValid"
+        >
+          {{ val().isEdgeFlipValid ? t().valConserved : t().valViolated }}
+        </span>
+      </div>
+
+      <div class="invariant-body">
+        <h3 class="invariant-title">{{ t().valEdgeFlipTitle }}</h3>
+        <p class="invariant-desc">{{ t().valEdgeFlipDesc }}</p>
+      </div>
+
+      <div class="invariant-math-box">
+        <div class="invariant-katex">
+          <app-math-view [math]="edgeInvariantMath()" [block]="false" />
+        </div>
+      </div>
+    </article>
+
+    <article
+      class="invariant-card"
+      [class.is-ok]="val().isParityValid"
+      [class.is-violated]="!val().isParityValid"
+    >
+      <div class="invariant-header">
+        <span
+          class="invariant-badge"
+          [class.is-ok]="val().isParityValid"
+          [class.is-violated]="!val().isParityValid"
+        >
+          {{ val().isParityValid ? t().valConserved : t().valViolated }}
+        </span>
+      </div>
+
+      <div class="invariant-body">
+        <h3 class="invariant-title">{{ t().valParityTitle }}</h3>
+        <p class="invariant-desc">{{ t().valParityDesc }}</p>
+      </div>
+
+      <div class="invariant-math-box">
+        <div class="invariant-katex">
+          <app-math-view [math]="parityInvariantMath()" [block]="false" />
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- 3. Mechanical Tampering Simulator -->
+  <section class="simulator-card">
+    <div class="section-head">
+      <div>
+        <h2 class="section-title">{{ t().valTamperSimTitle }}</h2>
+        <p class="section-sub">{{ t().valTamperSimDesc }}</p>
+      </div>
+    </div>
+
+    <div class="sim-actions-grid">
+      <button
+        type="button"
+        (click)="onSimulateCornerTwist()"
+        [disabled]="isAnimating()"
+        class="sim-btn sim-btn--amber"
+        [class.is-violating]="!val().isCornerTwistValid"
+      >
+        <span class="sim-btn-top">
+          <span class="sim-icon sim-icon--amber" aria-hidden="true">
+            <svg
+              class="icon-md"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M21 12a9 9 0 1 1-6.22-8.56" />
+              <polyline points="21 3 21 9 15 9" />
+            </svg>
+          </span>
+          <span class="sim-delta-tag sim-delta-tag--amber">+1 (mod 3)</span>
+        </span>
+        <span class="sim-btn-title">{{ t().valTwistCornerBtn }}</span>
+        <span class="sim-btn-desc">{{ t().valTwistCornerDesc }}</span>
+      </button>
+
+      <button
+        type="button"
+        (click)="onSimulateEdgeFlip()"
+        [disabled]="isAnimating()"
+        class="sim-btn sim-btn--cyan"
+        [class.is-violating]="!val().isEdgeFlipValid"
+      >
+        <span class="sim-btn-top">
+          <span class="sim-icon sim-icon--cyan" aria-hidden="true">
+            <svg
+              class="icon-md"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M17 2l4 4-4 4" />
+              <path d="M3 11v-1a4 4 0 0 1 4-4h14" />
+              <path d="M7 22l-4-4 4-4" />
+              <path d="M21 13v1a4 4 0 0 1-4 4H3" />
+            </svg>
+          </span>
+          <span class="sim-delta-tag sim-delta-tag--cyan">+1 (mod 2)</span>
+        </span>
+        <span class="sim-btn-title">{{ t().valFlipEdgeBtn }}</span>
+        <span class="sim-btn-desc">{{ t().valFlipEdgeDesc }}</span>
+      </button>
+
+      <button
+        type="button"
+        (click)="onSimulatePieceSwap()"
+        [disabled]="isAnimating()"
+        class="sim-btn sim-btn--rose"
+        [class.is-violating]="!val().isParityValid"
+      >
+        <span class="sim-btn-top">
+          <span class="sim-icon sim-icon--rose" aria-hidden="true">
+            <svg
+              class="icon-md"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="m16 3 4 4-4 4" />
+              <path d="M20 7H4" />
+              <path d="m8 21-4-4 4-4" />
+              <path d="M4 17h16" />
+            </svg>
+          </span>
+          <span class="sim-delta-tag sim-delta-tag--rose">sgn × (-1)</span>
+        </span>
+        <span class="sim-btn-title">{{ t().valSwapPiecesBtn }}</span>
+        <span class="sim-btn-desc">{{ t().valSwapPiecesDesc }}</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- 4. Interactive 12-Coset Space Map -->
+  <section class="cosets-panel">
+    <div class="section-head">
+      <h2 class="section-title">{{ t().valCosetsTitle }}</h2>
+    </div>
+
+    <div class="cosets-matrix">
+      @for (coset of cosetList; track coset.idx) {
+        <button
+          type="button"
+          (click)="onSelectCoset(coset)"
+          [disabled]="isAnimating()"
+          class="coset-tile"
+          [class.is-solvable]="coset.isSolvable"
+          [class.is-current]="val().cosetIndex === coset.idx"
+          [attr.aria-pressed]="val().cosetIndex === coset.idx"
+          [attr.aria-label]="getCosetAriaLabel(coset)"
+        >
+          <span class="coset-tile-id">
+            {{ coset.isSolvable ? 'G (#0)' : '#' + coset.idx }}
+          </span>
+          <span class="coset-tile-sig">
+            ({{ coset.twist }}, {{ coset.flip }}, {{ coset.parityMismatch ? '≠' : '=' }})
+          </span>
+        </button>
+      }
+    </div>
+  </section>
+</div>

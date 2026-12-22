@@ -1,0 +1,262 @@
+<!-- 3D WebGL Canvas / 2D Net Container -->
+<section
+  class="viewport-card"
+  [class.home-viewport]="activePage() === 'home'"
+  [class.mode-2d]="viewMode() === '2d'"
+  [attr.aria-label]="t().aria.cubeStageRegion"
+>
+  <!-- Top Control Bar -->
+  <div class="viewport-top-bar">
+    <div class="view-mode-pill" role="group" [attr.aria-label]="t().aria.viewModeGroup">
+      <button
+        type="button"
+        (click)="setViewMode('3d')"
+        class="view-btn"
+        [class.active-3d]="viewMode() === '3d'"
+        [attr.aria-pressed]="viewMode() === '3d'"
+      >
+        <svg
+          class="icon-sm"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path
+            d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"
+          />
+          <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+          <line x1="12" y1="22.08" x2="12" y2="12" />
+        </svg>
+        <span>3D</span>
+      </button>
+
+      <button
+        type="button"
+        (click)="setViewMode('2d')"
+        class="view-btn"
+        [class.active-2d]="viewMode() === '2d'"
+        [attr.aria-pressed]="viewMode() === '2d'"
+      >
+        <svg
+          class="icon-sm"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <rect width="18" height="18" x="3" y="3" rx="2" />
+          <path d="M3 9h18" />
+          <path d="M3 15h18" />
+          <path d="M9 3v18" />
+          <path d="M15 3v18" />
+        </svg>
+        <span>2D</span>
+      </button>
+    </div>
+
+    <div class="viewport-top-actions">
+      @if (activePage() === 'custom') {
+        <button
+          type="button"
+          (click)="toggle3DPaintMode()"
+          [title]="t().paint3DBtn"
+          [attr.aria-label]="t().paint3DBtn"
+          [attr.aria-pressed]="is3DPaintMode()"
+          class="icon-btn"
+          [class.active-paint-icon]="is3DPaintMode()"
+        >
+          <svg
+            class="icon-md"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
+            <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
+            <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />
+            <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
+            <path
+              d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"
+            />
+          </svg>
+        </button>
+      }
+
+      @if (viewMode() === '3d') {
+        <button
+          type="button"
+          (click)="handleResetCamera()"
+          [title]="t().resetCameraTitle"
+          [attr.aria-label]="t().resetCameraTitle"
+          class="icon-btn"
+        >
+          <svg
+            class="icon-md"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+          </svg>
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- 3D Paint Mini-Toolbar when active (only in My Cube) -->
+  @if (activePage() === 'custom' && is3DPaintMode()) {
+    <div class="paint-3d-toolbar animate-fade-in">
+      <div class="paint-3d-badge">
+        <span
+          class="paint-swatch-dot"
+          [style.background-color]="getFaceColor(activeBrushColor())"
+          aria-hidden="true"
+        ></span>
+        <span class="paint-brush-label">{{ t().paint3DBrushPrefix }} {{ activeBrushColor() }}</span>
+      </div>
+
+      <div class="paint-pills-row" role="group" [attr.aria-label]="t().aria.paintPalette">
+        @for (fn of faceNames; track fn) {
+          <button
+            type="button"
+            (click)="setBrushColor(fn)"
+            class="pill-color-btn"
+            [class.active]="activeBrushColor() === fn"
+            [style.background-color]="getFaceColor(fn)"
+            [title]="getPaintSwatchLabel(fn)"
+            [attr.aria-label]="getPaintSwatchLabel(fn)"
+            [attr.aria-pressed]="activeBrushColor() === fn"
+          ></button>
+        }
+      </div>
+
+      <div class="paint-toolbar-tools">
+        <button
+          type="button"
+          (click)="resetCustomNetToSolved()"
+          class="btn-paint-tool"
+          [title]="t().customResetSolvedBtn"
+        >
+          <svg
+            class="icon-xs"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+          <span>{{ t().customResetSolvedBtn }}</span>
+        </button>
+        <button
+          type="button"
+          (click)="clearCustomNetToBlank()"
+          class="btn-paint-tool"
+          [title]="t().customClearBlankBtn"
+        >
+          <svg
+            class="icon-xs"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+          </svg>
+          <span>{{ t().customClearBlankBtn }}</span>
+        </button>
+      </div>
+
+      <span class="paint-3d-instruction">
+        {{ t().paint3DInstruction }}
+      </span>
+
+      <button
+        type="button"
+        (click)="exit3DPaintMode()"
+        class="btn-close-paint"
+        [title]="t().closePaintBtn"
+        [attr.aria-label]="t().closePaintBtn"
+      >
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+  }
+
+  <!-- Dedicated Unobstructed Stage for 3D WebGL Canvas & 2D Net -->
+  <div class="viewport-stage">
+    <div
+      #cubeContainer
+      class="canvas-mount"
+      [class.active]="viewMode() === '3d'"
+      [class.inactive]="viewMode() !== '3d'"
+      [class.paint-mode]="activePage() === 'custom' && is3DPaintMode()"
+    ></div>
+
+    <div
+      class="net-mount"
+      [class.active]="viewMode() === '2d'"
+      [class.inactive]="viewMode() !== '2d'"
+    >
+      <app-cube-2d
+        [net]="activePage() === 'custom' ? customNet() : net2DFaces()"
+        [selectedPieceType]="selectedPieceType()"
+        [selectedPieceId]="selectedPieceId()"
+        [orbitPieces]="orbitPieces()"
+        [isAnimating]="isAnimating()"
+        [active]="viewMode() === '2d'"
+        [showHighlights]="activePage() === 'math'"
+        [isPaintMode]="activePage() === 'custom' && is3DPaintMode()"
+        (pieceClick)="handlePieceClick($event.type, $event.id)"
+        (faceMove)="handleApplyMove($event)"
+        (stickerPaint)="handle2DPaint($event)"
+      />
+    </div>
+  </div>
+
+  <!-- Dedicated Footer Hint Strip -->
+  @if (activePage() !== 'math') {
+    <div class="canvas-instruction-tag">
+      @if (activePage() === 'custom' && is3DPaintMode()) {
+        {{ t().paint3DInstruction }}
+      } @else {
+        {{ viewMode() === '3d' ? t().canvasInstructions : t().net2DTitle }}
+      }
+    </div>
+  } @else {
+    <div class="status-overlay">
+      <div class="status-badge">
+        {{ t().activeSelection }} {{ selectedPieceType().toUpperCase() }} #{{
+          selectedPieceId()
+        }}
+        ({{ activePieceName() }})
+      </div>
+      <div class="status-hint">
+        {{ viewMode() === '3d' ? t().clickInstruction : t().clickNetInstruction }}
+      </div>
+    </div>
+  }
+</section>
+
+<!-- 3D Controls on non-home pages -->
+@if (activePage() !== 'home') {
+  <app-controls-3d
+    [isAnimating]="isAnimating()"
+    (move)="handleApplyMove($event)"
+    (reset)="handleReset()"
+    (scramble)="handleScramble()"
+  />
+}

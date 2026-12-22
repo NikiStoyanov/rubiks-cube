@@ -1,0 +1,138 @@
+<div class="moves-guide-card animate-fade-in">
+  <!-- Section 1: General Cube Hold & Orientation -->
+  <section class="guide-section" [attr.aria-labelledby]="holdHeadingId">
+    <div class="section-label-row">
+      <span class="section-icon" aria-hidden="true">🤲</span>
+      <h2 [id]="holdHeadingId" class="section-title">{{ t().guideHoldSectionTitle }}</h2>
+    </div>
+
+    <div class="hold-cards-grid">
+      <article class="hold-visual-card">
+        <div class="hold-visual-stage">
+          <div class="hold-mini-item">
+            <app-cube-move-visual variant="hold-home" size="lg" />
+          </div>
+        </div>
+        <div class="hold-card-text">
+          <h3 class="hold-card-title">{{ t().guideHold1Title }}</h3>
+          <p class="hold-card-desc">{{ t().guideHold1Desc }}</p>
+        </div>
+      </article>
+
+      <article class="hold-visual-card">
+        <div class="hold-visual-stage">
+          <div class="dual-mini-pics">
+            <div class="hold-mini-item">
+              <app-cube-move-visual variant="hold-home" size="lg" />
+            </div>
+          </div>
+        </div>
+        <div class="hold-card-text">
+          <h3 class="hold-card-title">{{ t().guideHold2Title }}</h3>
+          <p class="hold-card-desc">{{ t().guideHold2Desc }}</p>
+        </div>
+      </article>
+
+      <article class="hold-visual-card clock-card">
+        <div class="hold-visual-stage">
+          <div class="clock-trio-row">
+            <div class="clock-mini-item">
+              <app-cube-move-visual variant="clock-cw" size="lg" />
+              <span class="clock-code">{{ t().guideClockCwCode }}</span>
+              <span class="clock-caption">{{ t().guideClockCwCaption }}</span>
+            </div>
+            <div class="clock-mini-item">
+              <app-cube-move-visual variant="clock-ccw" size="lg" />
+              <span class="clock-code is-prime">{{ t().guideClockCcwCode }}</span>
+              <span class="clock-caption">{{ t().guideClockCcwCaption }}</span>
+            </div>
+          </div>
+        </div>
+        <div class="hold-card-text">
+          <h3 class="hold-card-title">{{ t().guideHold3Title }}</h3>
+          <p class="hold-card-desc">{{ t().guideHold3Desc }}</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Section 2: Visual Preview of Every Move -->
+  <section class="guide-section" [attr.aria-labelledby]="movesHeadingId">
+    <div class="moves-header-bar">
+      <div class="section-label-row">
+        <span class="section-icon" aria-hidden="true">🎬</span>
+        <h2 [id]="movesHeadingId" class="section-title">{{ t().guideMovesSectionTitle }}</h2>
+      </div>
+
+      <div class="cat-pills" role="group" [attr.aria-label]="t().aria.moveCategoriesGroup">
+        <button
+          type="button"
+          class="cat-pill"
+          [class.active]="activeCategory() === 'all'"
+          [attr.aria-pressed]="activeCategory() === 'all'"
+          (click)="setCategory('all')"
+        >
+          {{ t().guideCatAll }}
+        </button>
+        <button
+          type="button"
+          class="cat-pill"
+          [class.active]="activeCategory() === 'basic'"
+          [attr.aria-pressed]="activeCategory() === 'basic'"
+          (click)="setCategory('basic')"
+        >
+          {{ t().guideCatBasic }}
+        </button>
+        <button
+          type="button"
+          class="cat-pill"
+          [class.active]="activeCategory() === 'double'"
+          [attr.aria-pressed]="activeCategory() === 'double'"
+          (click)="setCategory('double')"
+        >
+          {{ t().guideCatDouble }}
+        </button>
+        <button
+          type="button"
+          class="cat-pill"
+          [class.active]="activeCategory() === 'slice'"
+          [attr.aria-pressed]="activeCategory() === 'slice'"
+          (click)="setCategory('slice')"
+        >
+          {{ t().guideCatSlice }}
+        </button>
+      </div>
+    </div>
+
+    <div class="moves-preview-grid">
+      @for (item of filteredMoves(); track item.code) {
+        <button
+          type="button"
+          class="move-preview-card"
+          [class.is-hovered]="hoveredMove() === item.code"
+          [attr.aria-pressed]="hoveredMove() === item.code"
+          [attr.aria-label]="getMoveCardAriaLabel(item.code)"
+          (mouseenter)="setHoveredMove(item.code)"
+          (mouseleave)="clearHoveredMove(item.code)"
+          (focus)="setHoveredMove(item.code)"
+          (blur)="clearHoveredMove(item.code)"
+          (click)="toggleTouchPreview(item.code)"
+        >
+          <span class="move-card-top">
+            <span class="move-card-name">{{ t().moveCatalog[item.code] }}</span>
+            <span class="move-code-badge" [attr.data-color]="item.badgeColor">{{ item.code }}</span>
+          </span>
+
+          <span class="move-card-visual">
+            <app-cube-move-visual
+              [move]="item.code"
+              variant="move"
+              size="sm"
+              [previewActive]="hoveredMove() === item.code"
+            />
+          </span>
+        </button>
+      }
+    </div>
+  </section>
+</div>

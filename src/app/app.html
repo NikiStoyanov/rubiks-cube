@@ -1,37 +1,36 @@
 <div class="app-wrapper" [class.is-home]="activePage() === 'home'">
-  <app-header
-    [activePage]="activePage()"
-    [activePanel]="activePanel()"
-    (panelToggle)="togglePanel($event)"
-  />
+  <a class="skip-link" href="#main-content">{{ t().skipToContent }}</a>
 
-  <main class="app-main" [class.home-full-main]="activePage() === 'home'">
+  <app-header />
+
+  <main
+    id="main-content"
+    tabindex="-1"
+    class="app-main"
+    [class.home-full-main]="activePage() === 'home'"
+  >
     <app-cube-viewport
       class="canvas-column"
       [class.home-hidden]="activePage() === 'home'"
       [class.tutorial-spotlight]="activePage() === 'tutorial'"
-      (openPanel)="togglePanel($event)"
     />
 
-    <app-workspace-panels
-      class="content-column"
-      [class.home-content-column]="activePage() === 'home'"
-      [activePanel]="activePanel()"
-      (closePanel)="closeActivePanel()"
-      (openShortcuts)="openPanel('shortcuts')"
-    />
+    <div class="content-column" [class.home-content-column]="activePage() === 'home'">
+      <router-outlet />
+    </div>
   </main>
 
-  <app-footer [compact]="activePage() !== 'home'" (panelToggle)="togglePanel($event)" />
+  <app-footer [compact]="activePage() !== 'home'" />
 
   @if (toastMessage(); as msg) {
-    <div class="toast-banner animate-fade-in">
+    <div class="toast-banner animate-fade-in" role="status" aria-live="polite" aria-atomic="true">
       <svg
         class="icon-md toast-icon"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
         stroke-width="2"
+        aria-hidden="true"
       >
         <circle cx="12" cy="12" r="10" />
         <polyline points="12 6 12 12 14 14" />

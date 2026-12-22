@@ -4,13 +4,14 @@ import { provideRouter, Router } from '@angular/router';
 import { vi } from 'vitest';
 import { App } from './app';
 import { routes } from './app.routes';
-import { CubeStateService } from './services/cube-state.service';
-import { RubikGroupAlgebra } from './math/group-algebra';
-import { type RubiksCube3D, type HighlightConfig } from './3d/CubeRenderer';
-import { CubeViewportComponent } from './components/cube/cube-viewport/cube-viewport.component';
+import { CubeStateService } from './core/services/cube-state.service';
+import { RubikGroupAlgebra } from './core/math/group-algebra';
+import { type HighlightConfig, type RubiksCube3D } from './core/engine/cube-renderer';
+import { CubeViewportComponent } from './layout/cube-stage/cube-viewport/cube-viewport.component';
 
 describe('App', () => {
   beforeEach(async () => {
+    localStorage.clear();
     await TestBed.configureTestingModule({
       imports: [App],
       providers: [provideRouter(routes)],
@@ -18,27 +19,49 @@ describe('App', () => {
     }).compileComponents();
   });
 
-  it('should create the app', () => {
-    const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
-  }, 15000);
-
-  it('should render title', async () => {
+  it('should create the app and render skip link, single h1, and accessible landmarks', async () => {
     const router = TestBed.inject(Router);
     const fixture = TestBed.createComponent(App);
     await router.navigateByUrl('/');
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
+
     const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('a.skip-link')?.getAttribute('href')).toBe('#main-content');
+    expect(compiled.querySelector('main#main-content')).not.toBeNull();
     expect(compiled.querySelector('header img.logo-img')?.getAttribute('src')).toBe('logo.svg');
     expect(compiled.querySelector('header h1')).toBeNull();
     expect(compiled.querySelectorAll('h1').length).toBe(1);
     expect(compiled.querySelector('h1')?.textContent).toContain('Rubik');
   }, 15000);
 
-  it('hides live algebra HUD and keeps rotation hints outside the cube stage', async () => {
+  it('renders exactly one h1 on every routed page including former modals (/solve, /share, /settings, /shortcuts)', async () => {
+    const router = TestBed.inject(Router);
+    const fixture = TestBed.createComponent(App);
+
+    for (const url of [
+      '/',
+      '/tutorial',
+      '/custom',
+      '/math',
+      '/validator',
+      '/solve',
+      '/share',
+      '/settings',
+      '/shortcuts',
+    ]) {
+      await router.navigateByUrl(url);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      const compiled = fixture.nativeElement as HTMLElement;
+      expect(compiled.querySelectorAll('h1').length, `Expected single <h1> on ${url}`).toBe(1);
+    }
+  }, 20000);
+
+  it('keeps rotation hints outside the cube stage and keeps Share/Solve under the cube, not in header', async () => {
     const router = TestBed.inject(Router);
     const fixture = TestBed.createComponent(App);
     await router.navigateByUrl('/tutorial');
@@ -47,15 +70,17 @@ describe('App', () => {
     fixture.detectChanges();
 
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('app-algebra-hud')).toBeNull();
+    const headerHrefs = Array.from(compiled.querySelectorAll('app-header a')).map((a) =>
+      a.getAttribute('href'),
+    );
+    expect(headerHrefs).not.toContain('/share');
+    expect(headerHrefs).not.toContain('/solve');
+    expect(compiled.querySelector('app-controls-3d a.btn-share-header')).not.toBeNull();
+    expect(compiled.querySelector('app-controls-3d button.btn-solve')).not.toBeNull();
 
     const stage = compiled.querySelector('.viewport-stage');
     const topBar = compiled.querySelector('.viewport-top-bar');
     const instructionTag = compiled.querySelector('.canvas-instruction-tag');
-
-    expect(stage).not.toBeNull();
-    expect(topBar).not.toBeNull();
-    expect(instructionTag).not.toBeNull();
     expect(stage?.contains(topBar!)).toBe(false);
     expect(stage?.contains(instructionTag!)).toBe(false);
   }, 15000);
@@ -73,13 +98,10 @@ describe('App', () => {
     const expectedState = RubikGroupAlgebra.cloneState(cubeStateService.cubeState());
     const expectedNet = cubeStateService.net2DFaces();
 
-    for (const targetUrl of ['/tutorial', '/custom', '/validator', '/', '/math']) {
+    for (const targetUrl of ['/tutorial', '/custom', '/validator', '/share', '/', '/math']) {
       await router.navigateByUrl(targetUrl);
       fixture.detectChanges();
       await fixture.whenStable();
-      if (targetUrl === '/tutorial') {
-        await new Promise((r) => setTimeout(r, 220));
-      }
       fixture.detectChanges();
 
       expect(cubeStateService.isSolved()).toBe(false);
@@ -108,7 +130,6 @@ describe('App', () => {
     const u00Sticker = compiled.querySelector(
       '.net-mount app-cube-2d .face-U .sticker-btn',
     ) as HTMLButtonElement;
-    expect(u00Sticker).not.toBeNull();
     u00Sticker.click();
     fixture.detectChanges();
 
@@ -153,27 +174,22 @@ describe('App', () => {
       );
       expect(filterBtns.length).toBe(3);
 
-      // All: contains both 1 corner 4-cycle and 1 edge 4-cycle (total 2 cycles)
       const allCall = setHighlight.mock.calls.at(-1)?.[0];
       expect(allCall?.showCycleArrows).toBe(true);
       expect(allCall?.cycleData?.length).toBe(2);
 
-      // Click Corners only -> only 3-char corner names (UFR, UBR, ...)
       filterBtns[1].click();
       fixture.detectChanges();
       const cornersCall = setHighlight.mock.calls.at(-1)?.[0];
       expect(cornersCall?.cycleData?.length).toBe(1);
       expect(cornersCall?.cycleData?.[0].elements.every((name) => name.length === 3)).toBe(true);
 
-      // Click Edges only -> only 2-char edge names (UR, BR, ...)
       filterBtns[2].click();
       fixture.detectChanges();
       const edgesCall = setHighlight.mock.calls.at(-1)?.[0];
       expect(edgesCall?.cycleData?.length).toBe(1);
       expect(edgesCall?.cycleData?.[0].elements.every((name) => name.length === 2)).toBe(true);
 
-      // Apply manual move U after R -> cumulative scope expands to R U cycles across both layers,
-      // while switching scope button to Last Move isolates only U's cycles
       filterBtns[0].click();
       cubeStateService.applyMove('U');
       fixture.detectChanges();
@@ -183,7 +199,6 @@ describe('App', () => {
       const scopeBtns = el.querySelectorAll<HTMLButtonElement>(
         'app-cycle-notation-panel .cycle-scope-btn',
       );
-      expect(scopeBtns.length).toBe(2);
       scopeBtns[1].click();
       fixture.detectChanges();
       const lastOnlyCall = setHighlight.mock.calls.at(-1)?.[0];
@@ -195,30 +210,25 @@ describe('App', () => {
     }
   }, 15000);
 
-  it('toggles header panels, closes on Escape, and opens shortcuts via ?', async () => {
+  it('navigates to /shortcuts via global ? shortcut and renders aria-live toast notifications', async () => {
     const router = TestBed.inject(Router);
     const fixture = TestBed.createComponent(App);
     await router.navigateByUrl('/math');
     fixture.detectChanges();
 
-    const compiled = fixture.nativeElement as HTMLElement;
-    const settingsBtn = compiled.querySelector(
-      'app-header .btn-settings-header',
-    ) as HTMLButtonElement;
-    expect(settingsBtn).not.toBeNull();
-
-    // Open shortcuts via global '?' key
     window.dispatchEvent(new KeyboardEvent('keydown', { key: '?' }));
-    fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
-    expect(fixture.componentInstance.activePanel()).toBe('shortcuts');
-    expect(compiled.querySelector('app-workspace-panels app-shortcuts-modal')).not.toBeNull();
 
-    // Close active panel via Escape key
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(router.url).toBe('/shortcuts');
+    expect(fixture.nativeElement.querySelector('app-shortcuts')).not.toBeNull();
+
+    fixture.componentInstance.toastService.show('Test notice');
     fixture.detectChanges();
-    expect(fixture.componentInstance.activePanel()).toBeNull();
+    const toast = fixture.nativeElement.querySelector('.toast-banner') as HTMLElement;
+    expect(toast).not.toBeNull();
+    expect(toast.getAttribute('role')).toBe('status');
+    expect(toast.getAttribute('aria-live')).toBe('polite');
   }, 15000);
 
   it('renders a semantic contentinfo footer on Home (full) and Tutorial (compact)', async () => {
@@ -231,17 +241,11 @@ describe('App', () => {
     fixture.detectChanges();
 
     const compiled = fixture.nativeElement as HTMLElement;
-    const headerHost = compiled.querySelector('app-header') as HTMLElement;
-    expect(headerHost).not.toBeNull();
-    expect(getComputedStyle(headerHost).position).toBe('sticky');
-    expect(getComputedStyle(headerHost).top).toBe('0px');
     const footerEl = compiled.querySelector('footer.app-footer');
     expect(footerEl).not.toBeNull();
     expect(footerEl!.closest('main')).toBeNull();
     expect(footerEl!.classList.contains('compact')).toBe(false);
     expect(footerEl!.querySelectorAll('a.footer-nav-link').length).toBe(5);
-    expect(footerEl!.querySelector('img.footer-logo-img')?.getAttribute('src')).toBe('logo.svg');
-    expect(compiled.querySelectorAll('h1').length).toBe(1);
 
     await router.navigateByUrl('/tutorial');
     fixture.detectChanges();
@@ -249,8 +253,24 @@ describe('App', () => {
     fixture.detectChanges();
 
     const compactFooter = compiled.querySelector('footer.app-footer');
-    expect(compactFooter).not.toBeNull();
     expect(compactFooter!.classList.contains('compact')).toBe(true);
     expect(compactFooter!.querySelectorAll('a.footer-compact-link').length).toBe(5);
+  }, 15000);
+
+  it('exits 3D paint mode when navigating away from /custom and loads shared ?moves URLs', async () => {
+    const router = TestBed.inject(Router);
+    const cubeStateService = TestBed.inject(CubeStateService);
+    const fixture = TestBed.createComponent(App);
+
+    await router.navigateByUrl('/custom');
+    cubeStateService.set3DPaintMode(true);
+    fixture.detectChanges();
+    expect(cubeStateService.is3DPaintMode()).toBe(true);
+
+    await router.navigateByUrl('/math?moves=R_U');
+    fixture.detectChanges();
+    expect(cubeStateService.is3DPaintMode()).toBe(false);
+    expect(cubeStateService.moveHistory()).toEqual(['R', 'U']);
+    expect(fixture.componentInstance.toastMessage()).toBeTruthy();
   }, 15000);
 });

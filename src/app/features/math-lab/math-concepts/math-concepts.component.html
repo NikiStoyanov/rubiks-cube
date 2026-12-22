@@ -1,0 +1,233 @@
+<div class="math-concepts-wrapper">
+  <h1 class="sr-only">{{ t().routes.math }}</h1>
+
+  <!-- Tab Navigation Pill Bar -->
+  <div
+    class="tabs-pill-bar"
+    role="tablist"
+    appTablistKeyboard
+    [attr.aria-label]="t().aria.mathTabsTablist"
+  >
+    <button
+      type="button"
+      role="tab"
+      id="math-tab-orbit"
+      [attr.aria-selected]="activeTab() === 'orbit'"
+      aria-controls="math-tabpanel"
+      [tabindex]="activeTab() === 'orbit' ? 0 : -1"
+      (click)="setActiveTab('orbit')"
+      class="concept-tab-btn"
+      [class.active-orbit]="activeTab() === 'orbit'"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="3" />
+        <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(45 12 12)" />
+        <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-45 12 12)" />
+      </svg>
+      <span>{{ t().tabOrbit }}</span>
+    </button>
+
+    <button
+      type="button"
+      role="tab"
+      id="math-tab-stabilizer"
+      [attr.aria-selected]="activeTab() === 'stabilizer'"
+      aria-controls="math-tabpanel"
+      [tabindex]="activeTab() === 'stabilizer' ? 0 : -1"
+      (click)="setActiveTab('stabilizer')"
+      class="concept-tab-btn"
+      [class.active-stabilizer]="activeTab() === 'stabilizer'"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+        <path d="m9 12 2 2 4-4" />
+      </svg>
+      <span>{{ t().tabStabilizer }}</span>
+    </button>
+
+    <button
+      type="button"
+      role="tab"
+      id="math-tab-cycles"
+      [attr.aria-selected]="activeTab() === 'cycles'"
+      aria-controls="math-tabpanel"
+      [tabindex]="activeTab() === 'cycles' ? 0 : -1"
+      (click)="setActiveTab('cycles')"
+      class="concept-tab-btn"
+      [class.active-cycles]="activeTab() === 'cycles'"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="3" />
+        <line x1="3" x2="9" y1="12" y2="12" />
+        <line x1="15" x2="21" y1="12" y2="12" />
+      </svg>
+      <span>{{ t().tabCycles }}</span>
+    </button>
+
+    <button
+      type="button"
+      role="tab"
+      id="math-tab-commutator"
+      [attr.aria-selected]="activeTab() === 'commutator'"
+      aria-controls="math-tabpanel"
+      [tabindex]="activeTab() === 'commutator' ? 0 : -1"
+      (click)="setActiveTab('commutator')"
+      class="concept-tab-btn"
+      [class.active-commutator]="activeTab() === 'commutator'"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="18" cy="18" r="3" />
+        <circle cx="6" cy="6" r="3" />
+        <path d="M6 21V9a9 9 0 0 0 9 9" />
+      </svg>
+      <span>{{ t().tabCommutator }}</span>
+    </button>
+
+    <button
+      type="button"
+      role="tab"
+      id="math-tab-order"
+      [attr.aria-selected]="activeTab() === 'order'"
+      aria-controls="math-tabpanel"
+      [tabindex]="activeTab() === 'order' ? 0 : -1"
+      (click)="setActiveTab('order')"
+      class="concept-tab-btn"
+      [class.active-order]="activeTab() === 'order'"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+        <path d="M21 3v5h-5" />
+      </svg>
+      <span>{{ t().tabOrder }}</span>
+    </button>
+
+    <button
+      type="button"
+      role="tab"
+      id="math-tab-subgroups"
+      [attr.aria-selected]="activeTab() === 'subgroups'"
+      aria-controls="math-tabpanel"
+      [tabindex]="activeTab() === 'subgroups' ? 0 : -1"
+      (click)="setActiveTab('subgroups')"
+      class="concept-tab-btn"
+      [class.active-subgroups]="activeTab() === 'subgroups'"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path
+          d="M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l6 3.43a2 2 0 0 0 2.06 0l6-3.43a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L11 9.49a2 2 0 0 0-2.06 0l-5.97 3.43Z"
+        />
+        <path
+          d="m12 12 6-3.43a2 2 0 0 0 .97-1.71V3.62a2 2 0 0 0-.97-1.71l-6-3.43a2 2 0 0 0-2.06 0l-6 3.43a2 2 0 0 0-.97 1.71v3.24a2 2 0 0 0 .97 1.71L10 12"
+        />
+      </svg>
+      <span>{{ t().tabSubgroups }}</span>
+    </button>
+  </div>
+
+  <!-- Tab Content Panels -->
+  <div id="math-tabpanel" role="tabpanel" [attr.aria-labelledby]="'math-tab-' + activeTab()">
+    @if (activeTab() === 'orbit') {
+      <app-orbit-visualizer
+        [selectedPieceType]="selectedPieceType()"
+        [selectedPieceId]="selectedPieceId()"
+        [activeSubgroupId]="activeSubgroupId()"
+        (selectPiece)="handleSelectPiece($event)"
+        (selectSubgroup)="handleSelectSubgroup($event)"
+      />
+    }
+
+    @if (activeTab() === 'stabilizer') {
+      <app-stabilizer-inspector
+        [selectedPieceType]="selectedPieceType()"
+        [selectedPieceId]="selectedPieceId()"
+        [isAnimating]="isAnimating()"
+        (applyMove)="handleApplyMove($event)"
+      />
+    }
+
+    @if (activeTab() === 'cycles') {
+      <app-cycle-notation-panel
+        [analysis]="analysis()"
+        [lastMove]="lastMoveDisplay()"
+        [showCycleArrows]="showCycleArrows()"
+        [cycleFilter]="cycleFilter()"
+        [cycleScope]="cycleScope()"
+        (toggleCycleArrows)="handleToggleCycleArrows($event)"
+        (cycleFilterChange)="handleCycleFilterChange($event)"
+        (cycleScopeChange)="handleCycleScopeChange($event)"
+      />
+    }
+
+    @if (activeTab() === 'commutator') {
+      <app-commutator-lab
+        [isAnimating]="isAnimating()"
+        (applyAlgorithm)="handleApplyAlgorithm($event)"
+      />
+    }
+
+    @if (activeTab() === 'order') {
+      <app-order-cycle-stepper
+        [isSolved]="isSolved()"
+        [isAnimating]="isAnimating()"
+        (applyAlgorithm)="handleApplyAlgorithm($event)"
+      />
+    }
+
+    @if (activeTab() === 'subgroups') {
+      <app-subgroup-explorer
+        [activeSubgroupId]="activeSubgroupId()"
+        [isAnimating]="isAnimating()"
+        (selectSubgroup)="handleSelectSubgroup($event)"
+        (applyAlgorithm)="handleApplyAlgorithm($event)"
+      />
+    }
+  </div>
+</div>

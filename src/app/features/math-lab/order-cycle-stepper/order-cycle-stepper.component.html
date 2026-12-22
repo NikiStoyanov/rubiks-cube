@@ -1,0 +1,209 @@
+<div class="mc-panel">
+  <!-- Header -->
+  <div class="mc-header">
+    <div>
+      <div class="mc-title-row">
+        <svg
+          class="icon-lg order-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+          <path d="M21 3v5h-5" />
+        </svg>
+        <h2 class="mc-title">{{ t().orderTitle }}</h2>
+      </div>
+      <p class="mc-subtitle">{{ t().orderSubtitle }}</p>
+    </div>
+
+    <div class="order-badge">
+      <svg
+        class="icon-sm"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="10" />
+        <circle cx="12" cy="12" r="1" />
+      </svg>
+      <span>ord(g) = {{ order() }}</span>
+    </div>
+  </div>
+
+  <!-- Preset Selector -->
+  <div class="order-presets" role="group" [attr.aria-label]="t().presetsLabel">
+    @for (p of presets(); track p.id) {
+      <button
+        type="button"
+        (click)="selectPreset(p.alg)"
+        class="order-preset-btn"
+        [class.active]="selectedAlgo() === p.alg"
+        [attr.aria-pressed]="selectedAlgo() === p.alg"
+      >
+        {{ p.name }} (ord={{ p.order }})
+      </button>
+    }
+  </div>
+
+  <!-- Custom Algorithm Input -->
+  <div>
+    <label for="order-algo-input" class="mc-section-label order-label">
+      {{ t().activeElementLabel }}
+    </label>
+    <input
+      id="order-algo-input"
+      type="text"
+      [ngModel]="selectedAlgo()"
+      (ngModelChange)="onAlgoInputChange($event)"
+      class="order-input"
+    />
+  </div>
+
+  <!-- Progress & Stepper Controls -->
+  <div class="stepper-card">
+    <div class="stepper-top">
+      <div class="stepper-counter-row">
+        <span class="stepper-label">{{ t().cyclicStep }}</span>
+        <span class="stepper-power">
+          g<sup>{{ currentStep() }}</sup> / g<sup>{{ order() }}</sup>
+        </span>
+      </div>
+
+      @if (currentStep() === 0) {
+        <span class="identity-badge" role="status" aria-live="polite">
+          <svg
+            class="icon-sm"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="8" r="6" />
+            <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
+          </svg>
+          <span>{{ t().identityReached }}</span>
+        </span>
+      }
+    </div>
+
+    <div
+      class="order-track"
+      role="progressbar"
+      [attr.aria-label]="t().aria.orderProgress"
+      [attr.aria-valuenow]="displayProgressPercent()"
+      aria-valuemin="0"
+      aria-valuemax="100"
+    >
+      <div class="order-fill" [style.width.%]="displayProgressPercent()"></div>
+    </div>
+
+    <div class="stepper-actions">
+      <button
+        type="button"
+        (click)="handleStepOnce()"
+        [disabled]="isAnimating() || isAutoPlaying()"
+        class="step-btn"
+      >
+        <svg
+          class="icon-sm"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+          <path d="M21 3v5h-5" />
+        </svg>
+        <span>{{ t().stepOnceBtn }}</span>
+      </button>
+
+      <button
+        type="button"
+        (click)="toggleAutoPlay()"
+        [disabled]="isAnimating()"
+        class="auto-btn"
+        [class.is-playing]="isAutoPlaying()"
+        [attr.aria-pressed]="isAutoPlaying()"
+      >
+        @if (isAutoPlaying()) {
+          <svg
+            class="icon-sm"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect width="4" height="16" x="6" y="4" />
+            <rect width="4" height="16" x="14" y="4" />
+          </svg>
+          <span>{{ t().pauseBtn }}</span>
+        } @else {
+          <svg
+            class="icon-sm play-svg"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <polygon points="5 3 19 12 5 21 5 3" />
+          </svg>
+          <span>{{ t().autoCycleBtn }}</span>
+        }
+      </button>
+
+      <button
+        type="button"
+        (click)="handleResetCounter()"
+        class="reset-btn"
+        [title]="t().resetCounterTitle"
+        [attr.aria-label]="t().resetCounterTitle"
+      >
+        <svg
+          class="icon-sm"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+          <path d="M3 3v5h5" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Intuitive Beginner Guide Box -->
+  <div class="mc-callout mc-callout--amber">
+    <div class="mc-callout-title mc-callout-title--amber">
+      <span aria-hidden="true">💡</span>
+      <span>{{ t().orderCalloutTitle }}</span>
+    </div>
+    <p class="mc-callout-desc">{{ t().orderCalloutDesc }}</p>
+    <div class="mc-callout-steps">
+      <div class="mc-callout-try">{{ t().tryThisLabel }}</div>
+      <div>1. {{ t().orderCalloutStep1 }}</div>
+      <div>2. {{ t().orderCalloutStep2 }}</div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,536 @@
+<div class="tutorial-container">
+  <h1 class="sr-only">{{ t().routes.tutorial }}</h1>
+
+  <!-- Accordion Lessons Menu -->
+  <div class="accordion-list">
+    @for (s of steps; track s.stepNumber; let i = $index) {
+      @let stepText = getStepTranslation(s);
+      <div
+        class="accordion-item"
+        [class.active]="currentStepIndex() === i && isStepExpanded()"
+        [class.completed]="completedSteps().has(i)"
+      >
+        <h2 class="accordion-heading">
+          <button
+            type="button"
+            class="accordion-header"
+            [attr.aria-expanded]="currentStepIndex() === i && isStepExpanded()"
+            [attr.aria-controls]="'tutorial-step-panel-' + s.stepNumber"
+            (click)="toggleStepAccordion(i)"
+          >
+            <span class="acc-header-left">
+              <span class="acc-num" aria-hidden="true">
+                @if (completedSteps().has(i)) {
+                  ✓
+                } @else {
+                  {{ s.stepNumber }}
+                }
+              </span>
+              <span class="acc-titles">
+                <span class="acc-title-row">
+                  <span class="acc-title">{{ stepText.title }}</span>
+                </span>
+                <span class="acc-sub">{{ stepText.subtitle }}</span>
+              </span>
+            </span>
+
+            <span class="acc-header-right">
+              <span class="acc-cases-pill">
+                {{ getCasesCountLabel(s.cases.length) }}
+              </span>
+              <app-cube-step-visual
+                class="acc-goal-thumb"
+                [stepId]="s.id"
+                mode="goal"
+                size="md"
+                [showCaption]="false"
+              />
+              <span
+                class="acc-chevron"
+                [class.open]="currentStepIndex() === i && isStepExpanded()"
+                aria-hidden="true"
+                >▾</span
+              >
+            </span>
+          </button>
+        </h2>
+
+        @if (currentStepIndex() === i && isStepExpanded()) {
+          <div [id]="'tutorial-step-panel-' + s.stepNumber" class="accordion-body animate-fade-in">
+            <!-- Goal Description with Target Cube Preview -->
+            <div class="goal-box">
+              <div class="goal-text-col">
+                <div class="goal-header">
+                  <span class="goal-icon" aria-hidden="true">🎯</span>
+                  <span class="goal-title">{{ t().tutorialStepObjective }}</span>
+                </div>
+                <p class="goal-text">{{ currentStepText().goal }}</p>
+              </div>
+              <app-cube-step-visual
+                class="goal-box-visual"
+                [stepId]="currentStep().id"
+                mode="goal"
+                size="lg"
+                [frontFace]="selectedFrontFace()"
+                [showCaption]="false"
+              />
+            </div>
+
+            <!-- Visual Distinction Between Cases -->
+            @if (currentStep().cases.length > 0) {
+              <div class="cases-box">
+                <div class="cases-header-row">
+                  <span class="cases-title">{{ t().tutorialCaseCompareTitle }}</span>
+                  <span class="cases-counter">
+                    {{ selectedCaseIndex() + 1 }} / {{ currentStep().cases.length }}
+                  </span>
+                </div>
+
+                <div class="front-face-bar">
+                  <div class="front-face-group">
+                    <span class="front-face-label">{{ t().tutorialFrontFaceLabel }}</span>
+                    <div
+                      class="front-face-pills"
+                      role="group"
+                      [attr.aria-label]="t().aria.selectFrontFace"
+                    >
+                      @for (ff of frontFaceOptions(); track ff.face) {
+                        <button
+                          type="button"
+                          class="front-face-btn"
+                          [class.active]="selectedFrontFace() === ff.face"
+                          [attr.aria-pressed]="selectedFrontFace() === ff.face"
+                          (click)="selectFrontFace(ff.face)"
+                        >
+                          <span
+                            class="face-swatch"
+                            [style.background]="ff.color"
+                            aria-hidden="true"
+                          ></span>
+                          <span>{{ ff.label }}</span>
+                          <span class="face-code">{{ ff.face }}</span>
+                        </button>
+                      }
+                    </div>
+                  </div>
+
+                  @if (showTopLayerControls()) {
+                    <div class="front-face-group">
+                      <span class="front-face-label">{{ t().tutorialTopLayerLabel }}</span>
+                      <div
+                        class="front-face-pills"
+                        role="group"
+                        [attr.aria-label]="t().aria.rotateTopLayer"
+                      >
+                        <button
+                          type="button"
+                          class="front-face-btn top-turn-btn"
+                          [disabled]="isAnimating()"
+                          [attr.aria-label]="'U ' + t().cwLabel"
+                          (click)="alignTopLayerMove('U')"
+                        >
+                          <span aria-hidden="true">⬅️</span>
+                          <span>U</span>
+                        </button>
+                        <button
+                          type="button"
+                          class="front-face-btn top-turn-btn"
+                          [disabled]="isAnimating()"
+                          [attr.aria-label]="'U\' ' + t().ccwLabel"
+                          (click)="alignTopLayerMove('U\'')"
+                        >
+                          <span aria-hidden="true">➡️</span>
+                          <span>U'</span>
+                        </button>
+                      </div>
+                    </div>
+                  }
+                </div>
+
+                <div
+                  class="cases-compare-grid compact"
+                  [class.one-case]="currentStep().cases.length === 1"
+                  [class.three-cases]="currentStep().cases.length === 3"
+                  [class.four-cases]="currentStep().cases.length === 4"
+                  [class.five-cases]="currentStep().cases.length === 5"
+                >
+                  @for (c of currentStep().cases; track c.id; let cIdx = $index) {
+                    @let caseText = getCaseTranslation(currentStep(), c);
+                    <button
+                      type="button"
+                      class="case-compare-card"
+                      [class.active]="selectedCaseIndex() === cIdx"
+                      [attr.aria-pressed]="selectedCaseIndex() === cIdx"
+                      (click)="selectCase(cIdx)"
+                    >
+                      <span class="case-card-top">
+                        <span class="case-badge-pill">
+                          {{ caseText?.badge || getCaseFallbackBadge(cIdx) }}
+                        </span>
+                        @if (selectedCaseIndex() === cIdx) {
+                          <span class="case-active-tag">✓ {{ t().tutorialSelectedCaseBadge }}</span>
+                        }
+                      </span>
+
+                      <span class="case-card-visual-center">
+                        <app-cube-step-visual
+                          [stepId]="currentStep().id"
+                          [caseId]="c.id"
+                          mode="case"
+                          size="sm"
+                          [frontFace]="selectedFrontFace()"
+                          [showCaption]="false"
+                        />
+                      </span>
+
+                      <span class="case-card-name">
+                        {{ caseText?.name || c.id }}
+                      </span>
+
+                      @if (caseText?.when) {
+                        <span class="case-when-box">
+                          <span class="case-when-label">{{ t().tutorialWhenToUse }}</span>
+                          <span class="case-when-text">{{ caseText?.when }}</span>
+                        </span>
+                      }
+
+                      <span class="case-card-footer">
+                        @if (getCaseAlgorithm(c); as caseAlgo) {
+                          <span class="case-algo-pill">{{ caseAlgo }}</span>
+                        } @else {
+                          <span class="case-algo-pill is-done">
+                            ✓ {{ t().tutorialNoMovesBadge }}
+                          </span>
+                        }
+                        @if (caseText?.actionSummary) {
+                          <span class="case-action-note">{{ caseText?.actionSummary }}</span>
+                        }
+                      </span>
+                    </button>
+                  }
+                </div>
+              </div>
+            }
+
+            <!-- Memory Trick / Mnemonic -->
+            @if (currentMnemonic(); as mn) {
+              <div class="mnemonic-card">
+                <span class="mnemonic-icon" aria-hidden="true">🧠</span>
+                <div class="mnemonic-body">
+                  <span class="mnemonic-title">
+                    {{ t().tutorialMnemonicTitle }} {{ mn.title }}
+                  </span>
+                  <span class="mnemonic-desc">{{ mn.desc }}</span>
+                </div>
+              </div>
+            }
+
+            <!-- Algorithm Sequence Display -->
+            <div class="algorithm-card">
+              <div class="algo-header-row">
+                <span class="algo-name-tag">{{ currentStepText().algorithmName }}</span>
+                <span class="algo-step-count">
+                  {{ currentMoveIndex() }} / {{ currentStepMoves().length }}
+                  {{ t().solveTotalMoves }}
+                </span>
+              </div>
+
+              <div class="algo-pills-row">
+                @for (m of currentStepMoves(); track $index; let mIdx = $index) {
+                  <span
+                    class="move-pill"
+                    [class.past]="mIdx < currentMoveIndex()"
+                    [class.current]="mIdx === currentMoveIndex()"
+                    [class.future]="mIdx > currentMoveIndex()"
+                  >
+                    {{ m }}
+                  </span>
+                }
+              </div>
+            </div>
+
+            <!-- Active Move Guidance Card -->
+            @if (currentMoveIndex() < currentStepMoves().length) {
+              @let activeDetail = getMoveDetail(currentStepMoves()[currentMoveIndex()]);
+              <div class="active-move-card">
+                <div class="active-move-main">
+                  <div class="move-pill-large">
+                    <span class="move-code">{{ currentStepMoves()[currentMoveIndex()] }}</span>
+                    <span class="move-arrow" aria-hidden="true">{{ activeDetail.arrow }}</span>
+                  </div>
+                  <div class="move-instruction">
+                    <div class="move-name">{{ activeDetail.name }}</div>
+                    <div class="move-action">{{ activeDetail.action }}</div>
+                  </div>
+                </div>
+
+                @if (currentMoveIndex() + 1 < currentStepMoves().length) {
+                  <div class="active-move-upcoming">
+                    <span class="upcoming-label">{{ t().tutorialNextUpcomingLabel }}</span>
+                    <span class="upcoming-badge">
+                      {{ currentStepMoves()[currentMoveIndex() + 1] }}
+                      <span aria-hidden="true">
+                        {{ getMoveDetail(currentStepMoves()[currentMoveIndex() + 1]).arrow }}
+                      </span>
+                    </span>
+                  </div>
+                }
+              </div>
+            } @else if (manualCompleted()) {
+              <div class="step-solved-card animate-fade-in" role="status" aria-live="polite">
+                <span class="solved-icon" aria-hidden="true">🎉</span>
+                <div class="solved-content">
+                  <h3 class="solved-heading">{{ t().tutorialSolvedHeading }}</h3>
+                  <p class="solved-sub">{{ t().tutorialSolvedSub }}</p>
+                </div>
+                @if (currentStepIndex() < steps.length - 1) {
+                  <button type="button" class="btn-proceed-next" (click)="nextStep()">
+                    <span>{{ t().tutorialNextBtn }}</span>
+                    <span aria-hidden="true">→</span>
+                  </button>
+                }
+              </div>
+            }
+
+            <!-- Step-by-Step Player Controller Toolbar -->
+            <div class="player-toolbar-card">
+              <div class="toolbar-top">
+                <span class="toolbar-title">{{ t().tutorialPracticeTitle }}</span>
+                <button
+                  type="button"
+                  class="mode-switch-btn"
+                  [attr.aria-pressed]="isPracticeMode()"
+                  (click)="togglePracticeMode()"
+                >
+                  {{
+                    isPracticeMode()
+                      ? t().tutorialSwitchToPlayerBtn
+                      : '🎮 ' + t().tutorialPracticeBtn
+                  }}
+                </button>
+              </div>
+
+              @if (!isPracticeMode()) {
+                <div class="player-buttons-row">
+                  <button
+                    type="button"
+                    class="player-action-btn"
+                    (click)="executePrevMove()"
+                    [disabled]="isAnimating() || currentMoveIndex() <= 0"
+                    [title]="t().solveStepBack"
+                  >
+                    <span aria-hidden="true">⏮️</span>
+                    <span>{{ t().solveStepBack }}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="player-action-btn play-btn"
+                    (click)="toggleAutoPlay()"
+                    [disabled]="isAnimating() || currentStepMoves().length === 0"
+                    [attr.aria-pressed]="isAutoPlaying()"
+                  >
+                    <span aria-hidden="true">{{ isAutoPlaying() ? '⏸️' : '▶️' }}</span>
+                    <span>{{ isAutoPlaying() ? t().solvePause : t().solveAutoPlay }}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="player-action-btn next-btn"
+                    (click)="executeNextMove()"
+                    [disabled]="isAnimating() || currentMoveIndex() >= currentStepMoves().length"
+                    [title]="t().solveStepNext"
+                  >
+                    <span>{{ t().solveStepNext }}</span>
+                    <span aria-hidden="true">⏭️</span>
+                  </button>
+
+                  <div class="speed-group" role="group" [attr.aria-label]="t().solveSpeed">
+                    <button
+                      type="button"
+                      class="speed-btn"
+                      [class.active]="playbackSpeed() === 0.5"
+                      [attr.aria-pressed]="playbackSpeed() === 0.5"
+                      (click)="setPlaybackSpeed(0.5)"
+                    >
+                      0.5x
+                    </button>
+                    <button
+                      type="button"
+                      class="speed-btn"
+                      [class.active]="playbackSpeed() === 1"
+                      [attr.aria-pressed]="playbackSpeed() === 1"
+                      (click)="setPlaybackSpeed(1)"
+                    >
+                      1x
+                    </button>
+                    <button
+                      type="button"
+                      class="speed-btn"
+                      [class.active]="playbackSpeed() === 1.5"
+                      [attr.aria-pressed]="playbackSpeed() === 1.5"
+                      (click)="setPlaybackSpeed(1.5)"
+                    >
+                      1.5x
+                    </button>
+                  </div>
+                </div>
+              } @else {
+                <div class="manual-pad">
+                  <div class="manual-target-row">
+                    <div class="target-left">
+                      <span>{{ t().tutorialExpectedNextLabel }}</span>
+                      <span class="expected-pill">
+                        {{
+                          currentStepMoves()[currentMoveIndex()]
+                            ? currentStepMoves()[currentMoveIndex()] +
+                              ' ' +
+                              getMoveDetail(currentStepMoves()[currentMoveIndex()]).arrow
+                            : t().tutorialDoneBadge
+                        }}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      class="btn-hint-toggle"
+                      [class.active]="showHint()"
+                      [attr.aria-pressed]="showHint()"
+                      (click)="toggleHint()"
+                    >
+                      {{ t().tutorialHintBtn }}
+                    </button>
+                  </div>
+
+                  <div class="manual-keys-grid">
+                    @for (key of manualMoveKeys; track key) {
+                      <button
+                        type="button"
+                        class="move-key-btn"
+                        [class.highlight-next-btn]="isNextExpectedMove(key)"
+                        [disabled]="
+                          isAnimating() || currentMoveIndex() >= currentStepMoves().length
+                        "
+                        (click)="onManualMove(key)"
+                        [title]="getMoveDetail(key).action"
+                        [attr.aria-label]="key + ' — ' + getMoveDetail(key).action"
+                      >
+                        <span class="key-code">{{ key }}</span>
+                        <span class="key-arrow" aria-hidden="true">{{
+                          getMoveDetail(key).arrow
+                        }}</span>
+                      </button>
+                    }
+                  </div>
+
+                  <div class="manual-bottom-actions">
+                    <button
+                      type="button"
+                      class="manual-sub-btn"
+                      (click)="executePrevMove()"
+                      [disabled]="isAnimating() || currentMoveIndex() <= 0"
+                    >
+                      <span aria-hidden="true">⏮️</span>
+                      <span>{{ t().tutorialUndoMoveBtn }}</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="manual-sub-btn"
+                      (click)="setupPracticeCase()"
+                      [disabled]="isAnimating()"
+                    >
+                      <span aria-hidden="true">🔄</span>
+                      <span>{{ t().tutorialReloadCaseBtn }}</span>
+                    </button>
+                  </div>
+                </div>
+              }
+
+              <!-- Full Algorithm Quick Execution Button -->
+              <button
+                type="button"
+                (click)="onExecuteAlgorithm()"
+                [disabled]="isAnimating() || isStepExecuting() || currentStepMoves().length === 0"
+                class="full-execute-btn"
+              >
+                @if (isStepExecuting() || (isAnimating() && !isAutoPlaying())) {
+                  <div class="spinner" aria-hidden="true"></div>
+                  <span>{{ t().tutorialExecuting3D }}</span>
+                } @else {
+                  <svg class="icon-md" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <polygon points="5 3 19 12 5 21 5 3" />
+                  </svg>
+                  <span>{{ t().tutorialExecuteFullBtn }}</span>
+                }
+              </button>
+            </div>
+
+            <!-- Live Practice Feedback Banner -->
+            @if (practiceFeedback(); as fb) {
+              <div
+                class="feedback-banner"
+                [class.success]="fb.success"
+                [class.warning]="!fb.success"
+                role="status"
+                aria-live="polite"
+              >
+                <span aria-hidden="true">{{ fb.success ? '✨' : '⚠️' }}</span>
+                <span>{{ fb.message }}</span>
+              </div>
+            }
+
+            <!-- Pro Tip Card -->
+            <div class="tip-card">
+              <span class="tip-icon" aria-hidden="true">💡</span>
+              <div class="tip-content">
+                <strong>{{ t().tutorialTipPrefix }}</strong>
+                <span> {{ currentStepText().tips }}</span>
+              </div>
+            </div>
+
+            <!-- Group Theory Algebraic Note -->
+            <div class="math-section">
+              <button
+                type="button"
+                (click)="toggleMathNote()"
+                [attr.aria-expanded]="showMathNote()"
+                class="math-toggle-btn"
+              >
+                <span aria-hidden="true">{{ showMathNote() ? '▼' : '▶' }}</span>
+                <span>{{ t().tutorialMathBasis }}</span>
+              </button>
+
+              @if (showMathNote()) {
+                <div class="math-content-box">
+                  <p class="math-note-text">{{ currentStepText().mathExplanation }}</p>
+                </div>
+              }
+            </div>
+
+            <!-- Card Navigation Footer -->
+            <div class="step-footer">
+              <button
+                type="button"
+                (click)="prevStep()"
+                [disabled]="currentStepIndex() === 0"
+                class="nav-btn"
+              >
+                <span aria-hidden="true">←</span>
+                <span>{{ t().tutorialPrevBtn }}</span>
+              </button>
+
+              <button
+                type="button"
+                (click)="nextStep()"
+                [disabled]="currentStepIndex() === steps.length - 1"
+                class="nav-btn next-step"
+              >
+                <span>{{ t().tutorialNextBtn }}</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>

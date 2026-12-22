@@ -1,0 +1,27 @@
+:host {
+  display: inline-block;
+  max-width: 100%;
+}
+
+:host(:has(.math-view-block)) {
+  display: block;
+  width: 100%;
+}
+
+.math-view-block {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin: 0.15rem 0;
+  padding: 0.4rem 0.25rem;
+  text-align: center;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  box-sizing: border-box;
+}
+
+.math-view-inline {
+  display: inline;
+  vertical-align: baseline;
+}
