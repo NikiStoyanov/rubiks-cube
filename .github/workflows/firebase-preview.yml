@@ -50,10 +50,19 @@ jobs:
       - name: Build for production
         run: npm run build
 
-      - name: Deploy Preview Channel to Firebase
-        if: "${{ env.FIREBASE_SECRET != '' }}"
+      - name: Check for Firebase secret
+        id: check-secret
         env:
           FIREBASE_SECRET: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SOLVE_RUBIK || secrets.FIREBASE_SERVICE_ACCOUNT_RUBIK_NIKOLAY }}
+        run: |
+          if [ -n "$FIREBASE_SECRET" ]; then
+            echo "has-secret=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has-secret=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Deploy Preview Channel to Firebase
+        if: steps.check-secret.outputs.has-secret == 'true'
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
