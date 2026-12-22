@@ -8,12 +8,7 @@ import {
 } from '@angular/core';
 import { CubeStateService } from '../../services/cube-state.service';
 import { LanguageService } from '../../services/language.service';
-import {
-  RubikGroupAlgebra,
-  FACE_COLORS,
-  FACE_NAMES,
-  type ReconstructionResult,
-} from '../../math/group-algebra';
+import { FACE_COLORS, FACE_NAMES } from '../../math/group-algebra';
 import { WebcamScannerComponent } from './webcam-scanner/webcam-scanner.component';
 
 @Component({
@@ -36,9 +31,7 @@ export class CustomCubeComponent implements OnInit {
   readonly faceNames = FACE_NAMES;
   readonly faceColors = FACE_COLORS;
 
-  readonly reconstruction = computed<ReconstructionResult>(() =>
-    RubikGroupAlgebra.reconstructFrom2DNet(this.cubeStateService.customNet()),
-  );
+  readonly reconstruction = this.cubeStateService.customReconstruction;
   readonly colorCounts = computed(() => this.reconstruction().colorCounts);
   readonly readyColorsCount = computed(
     () => this.faceNames.filter((f) => this.colorCounts()[f] === 9).length,

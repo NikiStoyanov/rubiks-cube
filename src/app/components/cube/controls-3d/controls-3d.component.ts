@@ -34,6 +34,7 @@ export class Controls3DComponent {
   resetCamera = output<void>();
 
   readonly isSolved = this.cubeStateService.isSolved;
+  readonly canSolve = this.cubeStateService.canSolve;
   readonly moveHistory = this.cubeStateService.moveHistory;
   readonly redoHistory = this.cubeStateService.redoHistory;
   readonly recentMoves = computed(() => this.moveHistory().slice(-14));

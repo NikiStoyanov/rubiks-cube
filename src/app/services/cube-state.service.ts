@@ -1,6 +1,7 @@
 import { Injectable, signal, computed, inject } from '@angular/core';
 import { Subject, Observable } from 'rxjs';
 import { SoundService } from './sound.service';
+import { LanguageService } from './language.service';
 import {
   CubeState,
   StandardMove,
@@ -16,6 +17,7 @@ import {
 import {
   RubikGroupAlgebra,
   type OrbitValidationResult,
+  type ReconstructionResult,
   type CauchyTheoremWitness,
   INITIAL_CORNERS,
   INITIAL_EDGES,
@@ -43,6 +45,7 @@ export interface MoveExecutionEvent {
 })
 export class CubeStateService {
   readonly soundService = inject(SoundService);
+  private readonly languageService = inject(LanguageService);
 
   // ==========================================
   // CORE STATE SIGNALS
@@ -164,6 +167,26 @@ export class CubeStateService {
     return this.orbitValidation().isValidOrbit;
   });
 
+  readonly customReconstruction = computed<ReconstructionResult>(() => {
+    return RubikGroupAlgebra.reconstructFrom2DNet(
+      this.customNet(),
+      this.languageService.language(),
+    );
+  });
+
+  readonly canSolve = computed<boolean>(() => {
+    if (this.activePage() === 'custom') {
+      const recon = this.customReconstruction();
+      return (
+        recon.success &&
+        !!recon.state &&
+        !!recon.orbitValidation?.isValidOrbit &&
+        !RubikGroupAlgebra.isIdentity(recon.state)
+      );
+    }
+    return !this.isSolved() && this.isSolvable();
+  });
+
   /**
    * Permutation transformation analysis for the last applied move.
    */
@@ -267,7 +290,7 @@ export class CubeStateService {
   }
 
   private syncCubeStateFromCustomNet(label = 'Custom 2D Net'): void {
-    const recon = RubikGroupAlgebra.reconstructFrom2DNet(this.customNet());
+    const recon = this.customReconstruction();
     if (!recon.success || !recon.state) return;
     this.previousState.set(this.cubeState());
     this.cubeState.set(RubikGroupAlgebra.cloneState(recon.state));
@@ -931,7 +954,10 @@ export class CubeStateService {
         const net = this.parse54FaceletString(stateParam);
         if (net) {
           this.setCustomNet(net);
-          const recon = RubikGroupAlgebra.reconstructFrom2DNet(net);
+          const recon = RubikGroupAlgebra.reconstructFrom2DNet(
+            net,
+            this.languageService.language(),
+          );
           if (recon.success && recon.state) {
             this.setCustomCubeState(recon.state, 'Споделено кубче');
             this.netSyncSubject.next(net);
@@ -967,7 +993,10 @@ export class CubeStateService {
             const net = this.parse54FaceletString(decoded.facelets);
             if (net) {
               this.setCustomNet(net);
-              const recon = RubikGroupAlgebra.reconstructFrom2DNet(net);
+              const recon = RubikGroupAlgebra.reconstructFrom2DNet(
+                net,
+                this.languageService.language(),
+              );
               if (recon.success && recon.state) {
                 this.setCustomCubeState(recon.state, 'Споделено кубче');
                 this.netSyncSubject.next(net);

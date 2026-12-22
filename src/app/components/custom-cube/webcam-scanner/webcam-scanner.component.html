@@ -5,10 +5,7 @@
   <!-- Top Controls & 6-Face Stepper Card -->
   <div class="scanner-header-card">
     <div class="scanner-header-top">
-      <div>
-        <h3 class="scanner-title">{{ t().camTitle }}</h3>
-        <p class="scanner-subtitle">{{ t().camSubtitle }}</p>
-      </div>
+      <h3 class="scanner-title">{{ t().camTitle }}</h3>
 
       <div class="scanner-actions">
         @if (!isCameraActive()) {
@@ -78,19 +75,6 @@
             <span>{{ t().camStopBtn }}</span>
           </button>
         }
-
-        <button type="button" (click)="simulateDemoScan()" class="btn-cam-demo">
-          <svg
-            class="icon-sm"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
-          </svg>
-          <span>{{ t().camDemoScanBtn }}</span>
-        </button>
       </div>
     </div>
 
@@ -216,9 +200,6 @@
             <div class="idle-cta-row">
               <button type="button" (click)="startCamera()" class="btn-cam-start">
                 <span>{{ t().camStartBtn }}</span>
-              </button>
-              <button type="button" (click)="simulateDemoScan()" class="btn-cam-demo">
-                <span>{{ t().camDemoScanBtn }}</span>
               </button>
             </div>
           </div>

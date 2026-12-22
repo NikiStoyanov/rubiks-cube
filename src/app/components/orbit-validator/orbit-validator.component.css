@@ -143,7 +143,7 @@
 
 .status-title {
   margin: 0;
-  font-size: 1.0625rem;
+  font-size: 1.25rem;
   font-weight: 800;
   color: #f8fafc;
   letter-spacing: -0.015em;
@@ -151,9 +151,9 @@
 
 .status-sub {
   margin: 0;
-  font-size: 0.775rem;
+  font-size: 0.9rem;
   color: var(--text-secondary);
-  line-height: 1.45;
+  line-height: 1.5;
 }
 
 .status-actions {
@@ -170,7 +170,7 @@
   background: linear-gradient(135deg, #059669, #10b981);
   color: #ffffff;
   padding: 0.5625rem 1rem;
-  font-size: 0.8125rem;
+  font-size: 0.9rem;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
@@ -193,8 +193,8 @@
   border-radius: var(--radius-md);
   background: rgba(15, 23, 42, 0.8);
   color: #cbd5e1;
-  padding: 0.5rem 0.8125rem;
-  font-size: 0.75rem;
+  padding: 0.5rem 0.875rem;
+  font-size: 0.85rem;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
@@ -230,22 +230,22 @@
 
 .section-title {
   margin: 0;
-  font-size: 0.9375rem;
+  font-size: 1.0625rem;
   font-weight: 700;
   color: #f8fafc;
 }
 
 .section-sub {
-  margin: 0.2rem 0 0 0;
-  font-size: 0.75rem;
+  margin: 0.25rem 0 0 0;
+  font-size: 0.875rem;
   color: var(--text-muted);
-  line-height: 1.45;
+  line-height: 1.5;
 }
 
 .section-pill,
 .coset-index-pill {
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 700;
   padding: 0.2rem 0.55rem;
   border-radius: 9999px;
@@ -366,9 +366,9 @@
 
 .sim-delta-tag {
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 700;
-  padding: 0.125rem 0.4375rem;
+  padding: 0.15rem 0.5rem;
   border-radius: 9999px;
 }
 
@@ -388,15 +388,15 @@
 }
 
 .sim-btn-title {
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   font-weight: 700;
   color: #f8fafc;
 }
 
 .sim-btn-desc {
-  font-size: 0.72rem;
+  font-size: 0.84rem;
   color: var(--text-muted);
-  line-height: 1.4;
+  line-height: 1.45;
 }
 
 /* =========================================================
@@ -452,11 +452,11 @@
 }
 
 .invariant-badge {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-family: var(--font-mono);
   font-weight: 700;
   text-transform: uppercase;
-  padding: 0.1875rem 0.5rem;
+  padding: 0.2rem 0.5625rem;
   border-radius: 9999px;
   border: 1px solid transparent;
 }
@@ -487,16 +487,16 @@
 
 .invariant-title {
   margin: 0;
-  font-size: 0.875rem;
+  font-size: 0.98rem;
   font-weight: 700;
   color: #f1f5f9;
 }
 
 .invariant-desc {
   margin: 0;
-  font-size: 0.725rem;
+  font-size: 0.85rem;
   color: var(--text-secondary);
-  line-height: 1.45;
+  line-height: 1.5;
 }
 
 .invariant-math-box {
@@ -537,9 +537,9 @@
 
 .invariant-katex {
   color: #e2e8f0;
-  font-size: clamp(0.68rem, 0.88vw, 0.78rem);
-  line-height: 1.5;
-  padding: 0.125rem 0;
+  font-size: clamp(0.72rem, 0.92vw, 0.875rem);
+  line-height: 1.55;
+  padding: 0.15rem 0;
   overflow: visible;
   max-width: 100%;
 }
@@ -569,11 +569,11 @@
   background: rgba(2, 6, 23, 0.72);
   border: 1px solid rgba(51, 65, 85, 0.7);
   border-radius: 0.625rem;
-  padding: 0.4375rem 0.5rem;
+  padding: 0.55rem 0.625rem;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.125rem;
+  gap: 0.2rem;
   font-family: var(--font-mono);
   color: #94a3b8;
   cursor: pointer;
@@ -621,13 +621,13 @@
 }
 
 .coset-tile-id {
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 700;
 }
 
 .coset-tile-sig {
-  font-size: 0.65rem;
-  opacity: 0.85;
+  font-size: 0.78rem;
+  opacity: 0.88;
 }
 
 /* =========================================================

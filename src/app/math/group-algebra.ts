@@ -1132,7 +1132,8 @@ export class RubikGroupAlgebra {
    * 3. Bijective placement (no duplicate pieces)
    * 4. Invariant testing (corner twists, edge flips, permutation parity)
    */
-  static reconstructFrom2DNet(net: Net2DFaces): ReconstructionResult {
+  static reconstructFrom2DNet(net: Net2DFaces, lang: 'en' | 'bg' = 'en'): ReconstructionResult {
+    const isBg = lang === 'bg';
     const errors: string[] = [];
     const invalidPieces: ReconstructionResult['invalidPieces'] = [];
 
@@ -1161,7 +1162,9 @@ export class RubikGroupAlgebra {
     for (const face of FACE_NAMES) {
       const grid = net[face];
       if (!grid) {
-        errors.push(`Missing face data for face ${face}`);
+        errors.push(
+          isBg ? `Липсват данни за стена ${face}.` : `Missing face data for face ${face}`,
+        );
         continue;
       }
       for (let r = 0; r < 3; r++) {
@@ -1181,7 +1184,11 @@ export class RubikGroupAlgebra {
     for (const fn of FACE_NAMES) {
       if (colorCounts[fn] !== 9) {
         isValidColorCount = false;
-        errors.push(`Face ${fn} has ${colorCounts[fn]} stickers (expected exactly 9)`);
+        errors.push(
+          isBg
+            ? `Цвят ${fn} има ${colorCounts[fn]} стикера (очакват се точно 9).`
+            : `Face ${fn} has ${colorCounts[fn]} stickers (expected exactly 9)`,
+        );
       }
     }
 
@@ -1399,13 +1406,17 @@ export class RubikGroupAlgebra {
       const pieceFaces = colors.map((col) => colorToFaceName(col));
 
       if (pieceFaces.some((f) => !f)) {
-        errors.push(`Corner slot ${slot.name} has unidentified colors`);
+        errors.push(
+          isBg
+            ? `Ъгълът ${slot.name} съдържа неразпознати или празни цветове.`
+            : `Corner slot ${slot.name} has unidentified colors`,
+        );
         invalidPieces.push({
           type: 'corner',
           slotName: slot.name,
           faces: pieceFaces.filter(Boolean) as FaceName[],
           colors,
-          reason: 'Unidentified or missing colors',
+          reason: isBg ? 'Неразпознати или липсващи цветове' : 'Unidentified or missing colors',
         });
         continue;
       }
@@ -1414,6 +1425,24 @@ export class RubikGroupAlgebra {
       const f1 = pieceFaces[1]!;
       const f2 = pieceFaces[2]!;
 
+      if (new Set(pieceFaces).size !== 3) {
+        errors.push(
+          isBg
+            ? `Ъгълът ${slot.name} съдържа повтарящи се цветове: [${f0}, ${f1}, ${f2}].`
+            : `Slot ${slot.name} contains duplicate sticker colors: [${f0}, ${f1}, ${f2}]`,
+        );
+        invalidPieces.push({
+          type: 'corner',
+          slotName: slot.name,
+          faces: [f0, f1, f2],
+          colors,
+          reason: isBg
+            ? 'Физически ъгъл трябва да има 3 различни цвята'
+            : 'A physical corner piece must have 3 distinct face colors',
+        });
+        continue;
+      }
+
       // Find matching corner in INITIAL_CORNERS
       const matched = INITIAL_CORNERS.find((ic) => {
         const s = new Set(ic.faces);
@@ -1421,34 +1450,66 @@ export class RubikGroupAlgebra {
       });
 
       if (!matched) {
-        errors.push(`Slot ${slot.name} contains impossible corner colors: [${f0}, ${f1}, ${f2}]`);
+        errors.push(
+          isBg
+            ? `Ъгълът ${slot.name} има невъзможна комбинация от цветове: [${f0}, ${f1}, ${f2}].`
+            : `Slot ${slot.name} contains impossible corner colors: [${f0}, ${f1}, ${f2}]`,
+        );
         invalidPieces.push({
           type: 'corner',
           slotName: slot.name,
           faces: [f0, f1, f2],
           colors,
-          reason: 'No physical corner piece has this set of faces',
+          reason: isBg
+            ? 'Не съществува физическо ъглово парче с тези цветове'
+            : 'No physical corner piece has this set of faces',
+        });
+        continue;
+      }
+
+      const refFaces = CORNER_ORIENTED_FACES[matched.id];
+      const primaryFaceIdx = pieceFaces.indexOf(refFaces[0]);
+      if (
+        primaryFaceIdx < 0 ||
+        pieceFaces[(primaryFaceIdx + 1) % 3] !== refFaces[1] ||
+        pieceFaces[(primaryFaceIdx + 2) % 3] !== refFaces[2]
+      ) {
+        errors.push(
+          isBg
+            ? `Ъгълът ${slot.name} е с огледална (невъзможна) подредба: [${f0}, ${f1}, ${f2}].`
+            : `Slot ${slot.name} has impossible mirror corner order: [${f0}, ${f1}, ${f2}]`,
+        );
+        invalidPieces.push({
+          type: 'corner',
+          slotName: slot.name,
+          faces: [f0, f1, f2],
+          colors,
+          reason: isBg
+            ? `Огледална / физически невъзможна ориентация за ${matched.name} (разменени са два стикера на ъгъла)`
+            : `Mirrored / physically impossible corner orientation for ${matched.name} (two stickers on this corner are swapped)`,
         });
         continue;
       }
 
       if (seenCornerIds.has(matched.id)) {
-        errors.push(`Duplicate corner piece ${matched.name} found at slot ${slot.name}`);
+        errors.push(
+          isBg
+            ? `Дублиран ъгъл ${matched.name} на позиция ${slot.name}.`
+            : `Duplicate corner piece ${matched.name} found at slot ${slot.name}`,
+        );
         invalidPieces.push({
           type: 'corner',
           slotName: slot.name,
           faces: [f0, f1, f2],
           colors,
-          reason: `Duplicate piece: ${matched.name} already placed elsewhere`,
+          reason: isBg
+            ? `Дублирано парче: ${matched.name} вече присъства на друго място`
+            : `Duplicate piece: ${matched.name} already placed elsewhere`,
         });
       }
       seenCornerIds.add(matched.id);
 
-      // Orientation calculation: primary face of the piece is matched.faces[0] (which is U or D).
-      // Since slot.facelets is in CORNER_ORIENTED_FACES order, the position of the primary color
-      // in pieceFaces directly gives the twist orientation (0, 1, or 2):
-      const primaryFaceIdx = pieceFaces.indexOf(matched.faces[0]);
-      const orientation = primaryFaceIdx >= 0 ? primaryFaceIdx : 0;
+      const orientation = primaryFaceIdx;
 
       reconstructedCorners[matched.id] = {
         id: matched.id,
@@ -1468,19 +1529,41 @@ export class RubikGroupAlgebra {
       const pieceFaces = colors.map((col) => colorToFaceName(col));
 
       if (pieceFaces.some((f) => !f)) {
-        errors.push(`Edge slot ${slot.name} has unidentified colors`);
+        errors.push(
+          isBg
+            ? `Ръбът ${slot.name} съдържа неразпознати или празни цветове.`
+            : `Edge slot ${slot.name} has unidentified colors`,
+        );
         invalidPieces.push({
           type: 'edge',
           slotName: slot.name,
           faces: pieceFaces.filter(Boolean) as FaceName[],
           colors,
-          reason: 'Unidentified or missing colors',
+          reason: isBg ? 'Неразпознати или липсващи цветове' : 'Unidentified or missing colors',
         });
         continue;
       }
 
       const f0 = pieceFaces[0]!;
       const f1 = pieceFaces[1]!;
+
+      if (f0 === f1) {
+        errors.push(
+          isBg
+            ? `Ръбът ${slot.name} съдържа един и същи цвят два пъти: [${f0}, ${f1}].`
+            : `Slot ${slot.name} contains duplicate edge sticker color: [${f0}, ${f1}]`,
+        );
+        invalidPieces.push({
+          type: 'edge',
+          slotName: slot.name,
+          faces: [f0, f1],
+          colors,
+          reason: isBg
+            ? 'Физическият ръб трябва да има 2 различни цвята'
+            : 'A physical edge piece must have 2 distinct face colors',
+        });
+        continue;
+      }
 
       // Find matching edge in INITIAL_EDGES
       const matched = INITIAL_EDGES.find((ie) => {
@@ -1489,25 +1572,37 @@ export class RubikGroupAlgebra {
       });
 
       if (!matched) {
-        errors.push(`Slot ${slot.name} contains impossible edge colors: [${f0}, ${f1}]`);
+        errors.push(
+          isBg
+            ? `Ръбът ${slot.name} има невъзможна комбинация от цветове: [${f0}, ${f1}].`
+            : `Slot ${slot.name} contains impossible edge colors: [${f0}, ${f1}]`,
+        );
         invalidPieces.push({
           type: 'edge',
           slotName: slot.name,
           faces: [f0, f1],
           colors,
-          reason: 'No physical edge piece has this pair of faces (e.g. opposite faces)',
+          reason: isBg
+            ? 'Не съществува физически ръб с тези цветове (напр. срещуположни стени)'
+            : 'No physical edge piece has this pair of faces (e.g. opposite faces)',
         });
         continue;
       }
 
       if (seenEdgeIds.has(matched.id)) {
-        errors.push(`Duplicate edge piece ${matched.name} found at slot ${slot.name}`);
+        errors.push(
+          isBg
+            ? `Дублиран ръб ${matched.name} на позиция ${slot.name}.`
+            : `Duplicate edge piece ${matched.name} found at slot ${slot.name}`,
+        );
         invalidPieces.push({
           type: 'edge',
           slotName: slot.name,
           faces: [f0, f1],
           colors,
-          reason: `Duplicate piece: ${matched.name} already placed elsewhere`,
+          reason: isBg
+            ? `Дублирано парче: ${matched.name} вече присъства на друго място`
+            : `Duplicate piece: ${matched.name} already placed elsewhere`,
         });
       }
       seenEdgeIds.add(matched.id);

@@ -354,4 +354,36 @@ describe('CubeStateService (Reactive Signals & Separation of Concerns)', () => {
     expect(lastAnal?.order).toBe(4);
     expect(lastAnal?.affectedCorners.length).toBe(4);
   });
+
+  it('keeps canSolve synced with solvability and custom net reconstruction validity', () => {
+    service.reset();
+    expect(service.canSolve()).toBe(false);
+
+    // Legal non-solved scramble -> solvable
+    service.applyAlgorithm("R U R' U'");
+    expect(service.canSolve()).toBe(true);
+
+    // Physically tampered unsolvable coset -> disabled
+    service.tamperState('twist');
+    expect(service.canSolve()).toBe(false);
+
+    // On custom page, incomplete or mirrored custom nets disable Solve even if previous cubeState was scrambled
+    service.reset();
+    service.applyAlgorithm("R U R' U'");
+    service.setActivePage('custom');
+    expect(service.canSolve()).toBe(true);
+
+    service.paintSticker('F', 0, 2, FACE_COLORS.R);
+    expect(service.customReconstruction().success).toBe(false);
+    expect(service.canSolve()).toBe(false);
+
+    // Restoring a valid scrambled custom net re-enables Solve immediately
+    const validScrambled = RubikGroupAlgebra.applyAlgorithm(
+      RubikGroupAlgebra.createIdentityState(),
+      "F R U' R'",
+    );
+    service.setCustomNet(RubikGroupAlgebra.compute2DNet(validScrambled));
+    expect(service.customReconstruction().success).toBe(true);
+    expect(service.canSolve()).toBe(true);
+  });
 });

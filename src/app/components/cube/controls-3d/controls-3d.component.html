@@ -24,7 +24,7 @@
 
       <button
         (click)="solve.emit()"
-        [disabled]="isAnimating() || isSolved()"
+        [disabled]="isAnimating() || !canSolve()"
         [title]="t().solveBtn"
         class="btn-solve"
       >

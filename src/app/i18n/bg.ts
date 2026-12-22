@@ -86,11 +86,11 @@ export const BG_TRANSLATIONS: Translations = {
   tutorialNextBtn: 'Следваща стъпка',
 
   // 5. My Cube & Webcam Scanner (/custom - CustomCubeComponent + WebcamScannerComponent)
-  customValidTitle: 'Напълно Валидно и Решимо Кубче (Принадлежи към G)',
+  customValidTitle: 'Кубчето е в решимо състояние.',
   customValidPill: 'Решимо в 100% от ходовете',
   customInvalidTitle: 'Физически Разглобено / Нерешимо Състояние (Невалиден Coset)',
   customInvalidPill: 'Нерешимо само с въртене',
-  customFooterUnsolvable: 'Невалидно/Нерешимо състояние',
+  customFooterUnsolvable: 'Кубчето е в невалидно/нерешимо състояние.',
   camTitle: 'Сканиране на Кубчето с Камера',
   camSubtitle:
     'Позиционирайте всяка стена на физическото си кубче в 3×3 решетката и заснемете всички 6 страни.',
@@ -105,8 +105,8 @@ export const BG_TRANSLATIONS: Translations = {
   camAllScannedDesc:
     'Прегледайте 2D разгъвката или натиснете „Реши моето кубче“ горе за стъпките до нареждане.',
   camErrorPermission:
-    'Достъпът до камерата бе отказан или не бе открита камера. Проверете разрешенията на браузъра или използвайте Демо режима.',
-  camIdlePrompt: 'Натиснете „Включи Камерата“, за да сканирате реалното си кубче на Рубик',
+    'Достъпът до камерата бе отказан или не бе открита камера. Проверете разрешенията на браузъра.',
+  camIdlePrompt: 'Натиснете „Включи Камерата“, за да сканирате своето кубче на Рубик',
   camCurrentFaceLabel: 'Текуща Стена:',
   camHoldInstructionF: 'Дръжте ЗЕЛЕНИЯ център към камерата, ЖЪЛТОТО отгоре (U)',
   camHoldInstructionR: 'Дръжте ЧЕРВЕНИЯ център към камерата, ЖЪЛТОТО отгоре (U)',
@@ -119,9 +119,8 @@ export const BG_TRANSLATIONS: Translations = {
   camCalibrateBtn: 'Калибрирай цвета от центъра',
   camResetCalibrationBtn: 'Нулирай калибрацията',
   camCaptureBtn: 'Заснеми Стената',
-  camLivePreviewTitle: 'Разпознати Цветове (3×3 Преглед)',
-  camLivePreviewHint:
-    'Кликнете върху който и да е стикер долу, за да коригирате цвета му ръчно при нужда.',
+  camLivePreviewTitle: 'Разпознати Цветове',
+  camLivePreviewHint: 'Кликнете върху стикер долу, за да коригирате цвета му.',
   camCalibrateHint:
     'Съвет: Избягвайте силен отблясък върху стикерите. Кликнете всяка клетка вдясно за корекция на цвета.',
 

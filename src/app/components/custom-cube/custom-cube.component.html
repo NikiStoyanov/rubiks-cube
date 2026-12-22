@@ -13,19 +13,16 @@
           <span class="validator-icon ok" aria-hidden="true">✓</span>
           <div class="validator-titles">
             <h3 class="validator-title ok">{{ t().customValidTitle }}</h3>
-            <span class="validator-pill ok">{{ t().customValidPill }}</span>
           </div>
         } @else if (reconstruction().success && !isSolvable()) {
           <span class="validator-icon error" aria-hidden="true">✕</span>
           <div class="validator-titles">
             <h3 class="validator-title error">{{ t().customInvalidTitle }}</h3>
-            <span class="validator-pill error">{{ t().customInvalidPill }}</span>
           </div>
         } @else {
           <span class="validator-icon warning" aria-hidden="true">!</span>
           <div class="validator-titles">
             <h3 class="validator-title warning">{{ t().customFooterUnsolvable }}</h3>
-            <span class="validator-pill warning">{{ readyColorsCount() }}/6 &times; 9</span>
           </div>
         }
       </div>
@@ -55,19 +52,17 @@
           [class.ok]="val.isCornerTwistValid"
           [class.error]="!val.isCornerTwistValid"
         >
-          {{ val.isCornerTwistValid ? '✓' : '✕' }} Twist: &sum;v &equiv;
-          {{ val.cornerTwistSum }} (mod 3)
+          {{ val.isCornerTwistValid ? '✓' : '✕' }} Сумата на ъглите се дели на 3.
         </span>
         <span
           class="inv-chip"
           [class.ok]="val.isEdgeFlipValid"
           [class.error]="!val.isEdgeFlipValid"
         >
-          {{ val.isEdgeFlipValid ? '✓' : '✕' }} Flip: &sum;w &equiv; {{ val.edgeFlipSum }} (mod 2)
+          {{ val.isEdgeFlipValid ? '✓' : '✕' }} Сумата на ръбовете е четна.
         </span>
         <span class="inv-chip" [class.ok]="val.isParityValid" [class.error]="!val.isParityValid">
-          {{ val.isParityValid ? '✓' : '✕' }} Parity: sgn(&sigma;)
-          {{ val.isParityValid ? '=' : '≠' }} sgn(&tau;)
+          {{ val.isParityValid ? '✓' : '✕' }} Четностите на пермутациите са еднакви.
         </span>
       </div>
     } @else if (reconstruction().errors.length > 0) {

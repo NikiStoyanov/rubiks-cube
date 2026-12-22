@@ -404,6 +404,33 @@ describe("Group Theory: Rubik's Cube & Cauchy's Theorem Suite", () => {
       expect(reconstructed.errors.length).toBeGreaterThan(0);
     });
 
+    it('rejects mirrored corner orientation when two stickers on the same corner are swapped', () => {
+      const net = RubikGroupAlgebra.compute2DNet(initial);
+      // Swap F and R stickers on UFR -> impossible mirror corner [U, R, F] with valid 9x6 counts
+      net.F[0][2].color = FACE_COLORS.R;
+      net.R[0][0].color = FACE_COLORS.F;
+      const reconstructed = RubikGroupAlgebra.reconstructFrom2DNet(net);
+
+      expect(reconstructed.success).toBe(false);
+      expect(reconstructed.isValidColorCount).toBe(true);
+      expect(reconstructed.invalidPieces.some((p) => p.slotName === 'UFR')).toBe(true);
+
+      const bgReconstructed = RubikGroupAlgebra.reconstructFrom2DNet(net, 'bg');
+      expect(bgReconstructed.errors[0]).toContain('огледална');
+    });
+
+    it('rejects corners or edges containing duplicate sticker colors', () => {
+      const cornerDup = RubikGroupAlgebra.compute2DNet(initial);
+      cornerDup.F[2][2].color = FACE_COLORS.R;
+      cornerDup.R[0][0].color = FACE_COLORS.F;
+      expect(RubikGroupAlgebra.reconstructFrom2DNet(cornerDup).success).toBe(false);
+
+      const edgeDup = RubikGroupAlgebra.compute2DNet(initial);
+      edgeDup.F[1][2].color = FACE_COLORS.R;
+      edgeDup.R[0][1].color = FACE_COLORS.F;
+      expect(RubikGroupAlgebra.reconstructFrom2DNet(edgeDup).success).toBe(false);
+    });
+
     it('computes exact element order directly from CubeState transitions without string parsing', () => {
       const algos = ['R', 'R2', 'R U', "M' U", "R U R' U'", 'M2 E2 S2', "F R U' R' U' R U R' F'"];
       for (const alg of algos) {
