@@ -168,10 +168,16 @@ import { ViewMode } from '../../../types/cube';
               >
                 <div class="lang-card-left">
                   <span class="lang-flag">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360" width="60" height="36" aria-label="Българско знаме">
-                      <rect width="600" height="120" fill="#ffffff"/>
-                      <rect y="120" width="600" height="120" fill="#00966e"/>
-                      <rect y="240" width="600" height="120" fill="#d62612"/>
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 600 360"
+                      width="60"
+                      height="36"
+                      aria-label="Българско знаме"
+                    >
+                      <rect width="600" height="120" fill="#ffffff" />
+                      <rect y="120" width="600" height="120" fill="#00966e" />
+                      <rect y="240" width="600" height="120" fill="#d62612" />
                     </svg>
                   </span>
                   <div>
@@ -192,19 +198,30 @@ import { ViewMode } from '../../../types/cube';
               >
                 <div class="lang-card-left">
                   <span class="lang-flag">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 30" width="60" height="30" aria-label="Знаме на Великобритания">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 60 30"
+                      width="60"
+                      height="30"
+                      aria-label="Знаме на Великобритания"
+                    >
                       <clipPath id="gb-s">
-                        <path d="M0,0 v30 h60 v-30 z"/>
+                        <path d="M0,0 v30 h60 v-30 z" />
                       </clipPath>
                       <clipPath id="gb-t">
-                        <path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/>
+                        <path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z" />
                       </clipPath>
                       <g clip-path="url(#gb-s)">
-                        <path d="M0,0 v30 h60 v-30 z" fill="#012169"/>
-                        <path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/>
-                        <path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#gb-t)" stroke="#C8102E" stroke-width="4"/>
-                        <path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/>
-                        <path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/>
+                        <path d="M0,0 v30 h60 v-30 z" fill="#012169" />
+                        <path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6" />
+                        <path
+                          d="M0,0 L60,30 M60,0 L0,30"
+                          clip-path="url(#gb-t)"
+                          stroke="#C8102E"
+                          stroke-width="4"
+                        />
+                        <path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10" />
+                        <path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6" />
                       </g>
                     </svg>
                   </span>

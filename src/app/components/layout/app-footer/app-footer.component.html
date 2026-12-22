@@ -1,115 +1,128 @@
 <footer class="app-footer" [class.compact]="compact()">
   @if (compact()) {
-  <div class="footer-compact-inner">
-    <div class="footer-compact-brand">
-      <a routerLink="/" class="footer-mini-logo" [attr.aria-label]="t().brandTitle">
-        <img src="logo.svg" alt="" class="footer-mini-img" />
-      </a>
-      <span class="footer-copy">© 2026 {{ t().brandTitle }}</span>
-    </div>
-
-    <nav class="footer-compact-nav" [attr.aria-label]="t().footerNavAria">
-      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
-        class="footer-compact-link">
-        {{ t().pageHome }}
-      </a>
-      <a routerLink="/tutorial" routerLinkActive="active" class="footer-compact-link">
-        {{ t().pageTutorial }}
-      </a>
-      <a routerLink="/custom" routerLinkActive="active" class="footer-compact-link">
-        {{ t().pageCustomCube }}
-      </a>
-      <a routerLink="/math" routerLinkActive="active" class="footer-compact-link">
-        {{ t().pageMath }}
-      </a>
-      <a routerLink="/validator" routerLinkActive="active" class="footer-compact-link">
-        {{ t().pageValidator }}
-      </a>
-    </nav>
-
-    <div class="footer-compact-actions">
-      <button type="button" (click)="toggleLanguage()" class="footer-chip-btn">
-        {{ language() === 'bg' ? 'BG → EN' : 'EN → BG' }}
-      </button>
-      <button type="button" (click)="panelToggle.emit('settings')" class="footer-chip-btn" [title]="t().settingsBtn">
-        {{ t().settingsBtn }}
-      </button>
-    </div>
-  </div>
-  } @else {
-  <div class="footer-inner">
-    <div class="footer-grid">
-      <!-- Brand & Math Summary -->
-      <div class="footer-brand-col">
-        <a routerLink="/" class="footer-brand-link">
-          <div class="footer-logo-frame">
-            <img src="logo.svg" alt="Rubik's Cube Logo" class="footer-logo-img" />
-          </div>
-          <span class="footer-brand-title">{{ t().brandTitle }}</span>
+    <div class="footer-compact-inner">
+      <div class="footer-compact-brand">
+        <a routerLink="/" class="footer-mini-logo" [attr.aria-label]="t().brandTitle">
+          <img src="logo.svg" alt="" class="footer-mini-img" />
         </a>
-
-        <p class="footer-tagline">{{ t().footerTagline }}</p>
-
-        <div class="footer-math-badge">|G| = 43,252,003,274,489,856,000</div>
+        <span class="footer-copy">© 2026 {{ t().brandTitle }}</span>
       </div>
 
-      <!-- Navigation Column -->
-      <nav class="footer-nav-col" [attr.aria-label]="t().footerNavAria">
-        <h2 class="footer-col-title">{{ t().footerModulesHeading }}</h2>
-        <ul class="footer-links-list">
-          <li>
-            <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
-              class="footer-nav-link">
-              {{ t().pageHome }}
-            </a>
-          </li>
-          <li>
-            <a routerLink="/tutorial" routerLinkActive="active" class="footer-nav-link">
-              {{ t().pageTutorial }}
-            </a>
-          </li>
-          <li>
-            <a routerLink="/custom" routerLinkActive="active" class="footer-nav-link">
-              {{ t().pageCustomCube }}
-            </a>
-          </li>
-          <li>
-            <a routerLink="/math" routerLinkActive="active" class="footer-nav-link">
-              {{ t().pageMath }}
-            </a>
-          </li>
-          <li>
-            <a routerLink="/validator" routerLinkActive="active" class="footer-nav-link">
-              {{ t().pageValidator }}
-            </a>
-          </li>
-        </ul>
+      <nav class="footer-compact-nav" [attr.aria-label]="t().footerNavAria">
+        <a
+          routerLink="/"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          class="footer-compact-link"
+        >
+          {{ t().pageHome }}
+        </a>
+        <a routerLink="/tutorial" routerLinkActive="active" class="footer-compact-link">
+          {{ t().pageTutorial }}
+        </a>
+        <a routerLink="/custom" routerLinkActive="active" class="footer-compact-link">
+          {{ t().pageCustomCube }}
+        </a>
+        <a routerLink="/math" routerLinkActive="active" class="footer-compact-link">
+          {{ t().pageMath }}
+        </a>
+        <a routerLink="/validator" routerLinkActive="active" class="footer-compact-link">
+          {{ t().pageValidator }}
+        </a>
       </nav>
 
-      <!-- Quick Tools & Language Column -->
-      <div class="footer-tools-col">
-        <h2 class="footer-col-title">{{ t().footerToolsHeading }}</h2>
-        <div class="footer-tools-list">
-          <button type="button" (click)="toggleLanguage()" class="footer-tool-btn">
-            <span aria-hidden="true">🌐</span>
-            <span>{{ t().footerLangBtn }}</span>
-          </button>
-          <button type="button" (click)="panelToggle.emit('shortcuts')" class="footer-tool-btn">
-            <span aria-hidden="true">⌨️</span>
-            <span>{{ t().shortcutsHelpBtn }}</span>
-          </button>
-          <button type="button" (click)="panelToggle.emit('settings')" class="footer-tool-btn">
-            <span aria-hidden="true">⚙️</span>
-            <span>{{ t().settingsBtn }}</span>
-          </button>
-        </div>
+      <div class="footer-compact-actions">
+        <button type="button" (click)="toggleLanguage()" class="footer-chip-btn">
+          {{ language() === 'bg' ? 'BG → EN' : 'EN → BG' }}
+        </button>
+        <button
+          type="button"
+          (click)="panelToggle.emit('settings')"
+          class="footer-chip-btn"
+          [title]="t().settingsBtn"
+        >
+          {{ t().settingsBtn }}
+        </button>
       </div>
     </div>
+  } @else {
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <!-- Brand & Math Summary -->
+        <div class="footer-brand-col">
+          <a routerLink="/" class="footer-brand-link">
+            <div class="footer-logo-frame">
+              <img src="logo.svg" alt="Rubik's Cube Logo" class="footer-logo-img" />
+            </div>
+            <span class="footer-brand-title">{{ t().brandTitle }}</span>
+          </a>
 
-    <div class="footer-bottom-bar">
-      <p class="footer-copyright">© 2026 {{ t().brandTitle }}</p>
-      <span class="footer-stack-note">{{ t().footerStackNote }}</span>
+          <p class="footer-tagline">{{ t().footerTagline }}</p>
+
+          <div class="footer-math-badge">|G| = 43,252,003,274,489,856,000</div>
+        </div>
+
+        <!-- Navigation Column -->
+        <nav class="footer-nav-col" [attr.aria-label]="t().footerNavAria">
+          <h2 class="footer-col-title">{{ t().footerModulesHeading }}</h2>
+          <ul class="footer-links-list">
+            <li>
+              <a
+                routerLink="/"
+                routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }"
+                class="footer-nav-link"
+              >
+                {{ t().pageHome }}
+              </a>
+            </li>
+            <li>
+              <a routerLink="/tutorial" routerLinkActive="active" class="footer-nav-link">
+                {{ t().pageTutorial }}
+              </a>
+            </li>
+            <li>
+              <a routerLink="/custom" routerLinkActive="active" class="footer-nav-link">
+                {{ t().pageCustomCube }}
+              </a>
+            </li>
+            <li>
+              <a routerLink="/math" routerLinkActive="active" class="footer-nav-link">
+                {{ t().pageMath }}
+              </a>
+            </li>
+            <li>
+              <a routerLink="/validator" routerLinkActive="active" class="footer-nav-link">
+                {{ t().pageValidator }}
+              </a>
+            </li>
+          </ul>
+        </nav>
+
+        <!-- Quick Tools & Language Column -->
+        <div class="footer-tools-col">
+          <h2 class="footer-col-title">{{ t().footerToolsHeading }}</h2>
+          <div class="footer-tools-list">
+            <button type="button" (click)="toggleLanguage()" class="footer-tool-btn">
+              <span aria-hidden="true">🌐</span>
+              <span>{{ t().footerLangBtn }}</span>
+            </button>
+            <button type="button" (click)="panelToggle.emit('shortcuts')" class="footer-tool-btn">
+              <span aria-hidden="true">⌨️</span>
+              <span>{{ t().shortcutsHelpBtn }}</span>
+            </button>
+            <button type="button" (click)="panelToggle.emit('settings')" class="footer-tool-btn">
+              <span aria-hidden="true">⚙️</span>
+              <span>{{ t().settingsBtn }}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom-bar">
+        <p class="footer-copyright">© 2026 {{ t().brandTitle }}</p>
+        <span class="footer-stack-note">{{ t().footerStackNote }}</span>
+      </div>
     </div>
-  </div>
   }
 </footer>
