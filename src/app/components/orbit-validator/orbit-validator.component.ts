@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, ChangeDetectionStrategy, computed, inject } from '@angular/core';
 import { LanguageService } from '../../services/language.service';
 import { CubeStateService } from '../../services/cube-state.service';
 import { MathViewComponent } from '../shared/math-view/math-view.component';
@@ -29,6 +29,25 @@ export class OrbitValidatorComponent {
   readonly isSolved = this.cubeStateService.isSolved;
   readonly isAnimating = this.cubeStateService.isAnimating;
   readonly val = this.cubeStateService.orbitValidation;
+
+  readonly cornerInvariantMath = computed(
+    () =>
+      `\\sum_{i=0}^{7} r_i = ${this.val().cornerTwistRawSum} \\equiv ${this.val().cornerTwistSum} \\pmod 3`,
+  );
+
+  readonly edgeInvariantMath = computed(
+    () =>
+      `\\sum_{j=0}^{11} w_j = ${this.val().edgeFlipRawSum} \\equiv ${this.val().edgeFlipSum} \\pmod 2`,
+  );
+
+  readonly parityInvariantMath = computed(() => {
+    const v = this.val();
+    const sgnC = v.cornerParity === 'even' ? '+1' : '-1';
+    const sgnE = v.edgeParity === 'even' ? '+1' : '-1';
+    return v.isParityValid
+      ? `\\mathrm{sgn}(\\sigma) = \\mathrm{sgn}(\\tau) = ${sgnC}`
+      : `\\mathrm{sgn}(\\sigma) = ${sgnC} \\neq ${sgnE} = \\mathrm{sgn}(\\tau)`;
+  });
 
   readonly cosetList: readonly CosetMatrixEntry[] = Array.from({ length: 12 }, (_, idx) => {
     const twist = Math.floor(idx / 4) as 0 | 1 | 2;

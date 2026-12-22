@@ -42,20 +42,6 @@
       </div>
 
       <div class="status-copy">
-        <div class="status-badges-row">
-          <span
-            class="coset-live-pill"
-            [class.is-valid]="val().isValidOrbit"
-            [class.is-invalid]="!val().isValidOrbit"
-          >
-            {{ val().cosetIndex === 0 ? 'G · Coset #0' : 'Coset #' + val().cosetIndex + ' / 11' }}
-          </span>
-          <span class="signature-pill">
-            (Σr={{ val().cornerTwistSum }}, Σw={{ val().edgeFlipSum }}, sgn={{
-              val().isParityValid ? '=' : '≠'
-            }})
-          </span>
-        </div>
         <h2 class="status-title">
           {{ val().isValidOrbit ? t().valValidTitle : t().valInvalidTitle }}
         </h2>
@@ -109,14 +95,100 @@
     </div>
   </section>
 
-  <!-- 2. Mechanical Tampering Simulator -->
+  <!-- 2. The 3 Fundamental Solvability Invariants -->
+  <section class="invariants-grid">
+    <!-- Invariant 1: Corner Twist -->
+    <article
+      class="invariant-card"
+      [class.is-ok]="val().isCornerTwistValid"
+      [class.is-violated]="!val().isCornerTwistValid"
+    >
+      <div class="invariant-header">
+        <span
+          class="invariant-badge"
+          [class.is-ok]="val().isCornerTwistValid"
+          [class.is-violated]="!val().isCornerTwistValid"
+        >
+          {{ val().isCornerTwistValid ? t().valConserved : t().valViolated }}
+        </span>
+      </div>
+
+      <div class="invariant-body">
+        <h4 class="invariant-title">{{ t().valCornerTwistTitle }}</h4>
+        <p class="invariant-desc">{{ t().valCornerTwistDesc }}</p>
+      </div>
+
+      <div class="invariant-math-box">
+        <div class="invariant-katex">
+          <app-math-view [math]="cornerInvariantMath()" [block]="false" />
+        </div>
+      </div>
+    </article>
+
+    <!-- Invariant 2: Edge Flip -->
+    <article
+      class="invariant-card"
+      [class.is-ok]="val().isEdgeFlipValid"
+      [class.is-violated]="!val().isEdgeFlipValid"
+    >
+      <div class="invariant-header">
+        <span
+          class="invariant-badge"
+          [class.is-ok]="val().isEdgeFlipValid"
+          [class.is-violated]="!val().isEdgeFlipValid"
+        >
+          {{ val().isEdgeFlipValid ? t().valConserved : t().valViolated }}
+        </span>
+      </div>
+
+      <div class="invariant-body">
+        <h4 class="invariant-title">{{ t().valEdgeFlipTitle }}</h4>
+        <p class="invariant-desc">{{ t().valEdgeFlipDesc }}</p>
+      </div>
+
+      <div class="invariant-math-box">
+        <div class="invariant-katex">
+          <app-math-view [math]="edgeInvariantMath()" [block]="false" />
+        </div>
+      </div>
+    </article>
+
+    <!-- Invariant 3: Permutation Parity -->
+    <article
+      class="invariant-card"
+      [class.is-ok]="val().isParityValid"
+      [class.is-violated]="!val().isParityValid"
+    >
+      <div class="invariant-header">
+        <span
+          class="invariant-badge"
+          [class.is-ok]="val().isParityValid"
+          [class.is-violated]="!val().isParityValid"
+        >
+          {{ val().isParityValid ? t().valConserved : t().valViolated }}
+        </span>
+      </div>
+
+      <div class="invariant-body">
+        <h4 class="invariant-title">{{ t().valParityTitle }}</h4>
+        <p class="invariant-desc">{{ t().valParityDesc }}</p>
+      </div>
+
+      <div class="invariant-math-box">
+        <div class="invariant-katex">
+          <app-math-view [math]="parityInvariantMath()" [block]="false" />
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- 3. Mechanical Tampering Simulator -->
   <section class="simulator-card">
     <div class="section-head">
       <div>
         <h3 class="section-title">{{ t().valTamperSimTitle }}</h3>
         <p class="section-sub">{{ t().valTamperSimDesc }}</p>
       </div>
-      <span class="section-pill">{{ t().valHeroBadge }}</span>
     </div>
 
     <div class="sim-actions-grid">
@@ -213,149 +285,12 @@
     </div>
   </section>
 
-  <!-- 3. The 3 Fundamental Solvability Invariants -->
-  <section class="invariants-grid">
-    <!-- Invariant 1: Corner Twist -->
-    <article
-      class="invariant-card"
-      [class.is-ok]="val().isCornerTwistValid"
-      [class.is-violated]="!val().isCornerTwistValid"
-    >
-      <div class="invariant-header">
-        <span
-          class="invariant-badge"
-          [class.is-ok]="val().isCornerTwistValid"
-          [class.is-violated]="!val().isCornerTwistValid"
-        >
-          {{ val().isCornerTwistValid ? t().valConserved : t().valViolated }}
-        </span>
-        <span class="invariant-group-tag">Mod 3 (ℤ₃)</span>
-      </div>
-
-      <div class="invariant-body">
-        <h4 class="invariant-title">{{ t().valCornerTwistTitle }}</h4>
-        <p class="invariant-desc">{{ t().valCornerTwistDesc }}</p>
-      </div>
-
-      <div class="invariant-math-box">
-        <div class="invariant-readout">
-          <span class="readout-label">Σ rᵢ mod 3:</span>
-          <span
-            class="readout-value"
-            [class.is-ok]="val().isCornerTwistValid"
-            [class.is-violated]="!val().isCornerTwistValid"
-          >
-            {{ val().cornerTwistSum }} ≡ {{ val().cornerTwistSum }} (mod 3)
-          </span>
-        </div>
-        <div class="invariant-katex">
-          <app-math-view math="\sum_{i=0}^{7} r_i \equiv 0 \pmod 3" [block]="false" />
-        </div>
-      </div>
-    </article>
-
-    <!-- Invariant 2: Edge Flip -->
-    <article
-      class="invariant-card"
-      [class.is-ok]="val().isEdgeFlipValid"
-      [class.is-violated]="!val().isEdgeFlipValid"
-    >
-      <div class="invariant-header">
-        <span
-          class="invariant-badge"
-          [class.is-ok]="val().isEdgeFlipValid"
-          [class.is-violated]="!val().isEdgeFlipValid"
-        >
-          {{ val().isEdgeFlipValid ? t().valConserved : t().valViolated }}
-        </span>
-        <span class="invariant-group-tag">Mod 2 (ℤ₂)</span>
-      </div>
-
-      <div class="invariant-body">
-        <h4 class="invariant-title">{{ t().valEdgeFlipTitle }}</h4>
-        <p class="invariant-desc">{{ t().valEdgeFlipDesc }}</p>
-      </div>
-
-      <div class="invariant-math-box">
-        <div class="invariant-readout">
-          <span class="readout-label">Σ wⱼ mod 2:</span>
-          <span
-            class="readout-value"
-            [class.is-ok]="val().isEdgeFlipValid"
-            [class.is-violated]="!val().isEdgeFlipValid"
-          >
-            {{ val().edgeFlipSum }} ≡ {{ val().edgeFlipSum }} (mod 2)
-          </span>
-        </div>
-        <div class="invariant-katex">
-          <app-math-view math="\sum_{j=0}^{11} w_j \equiv 0 \pmod 2" [block]="false" />
-        </div>
-      </div>
-    </article>
-
-    <!-- Invariant 3: Permutation Parity -->
-    <article
-      class="invariant-card"
-      [class.is-ok]="val().isParityValid"
-      [class.is-violated]="!val().isParityValid"
-    >
-      <div class="invariant-header">
-        <span
-          class="invariant-badge"
-          [class.is-ok]="val().isParityValid"
-          [class.is-violated]="!val().isParityValid"
-        >
-          {{ val().isParityValid ? t().valConserved : t().valViolated }}
-        </span>
-        <span class="invariant-group-tag">sgn(σ) = sgn(τ)</span>
-      </div>
-
-      <div class="invariant-body">
-        <h4 class="invariant-title">{{ t().valParityTitle }}</h4>
-        <p class="invariant-desc">{{ t().valParityDesc }}</p>
-      </div>
-
-      <div class="invariant-math-box">
-        <div class="invariant-readout">
-          <span class="readout-label">sgn(σ) vs sgn(τ):</span>
-          <span
-            class="readout-value"
-            [class.is-ok]="val().isParityValid"
-            [class.is-violated]="!val().isParityValid"
-          >
-            {{ val().cornerParity }} vs {{ val().edgeParity }}
-          </span>
-        </div>
-        <div class="invariant-katex">
-          <app-math-view
-            math="\mathrm{sgn}(\sigma_{\mathrm{corner}}) = \mathrm{sgn}(\tau_{\mathrm{edge}})"
-            [block]="false"
-          />
-        </div>
-      </div>
-    </article>
-  </section>
-
   <!-- 4. Interactive 12-Coset Space Map -->
   <section class="cosets-panel">
     <div class="section-head">
-      <div>
-        <h3 class="section-title">
-          {{
-            language() === 'bg'
-              ? 'Списък на съседните класове на групата на (Косети)'
-              : '12-Coset Quotient Map'
-          }}
-        </h3>
-        <p class="section-sub">
-          {{
-            language() === 'bg'
-              ? 'Кликнете произволен косет (#0–#11), за да приложите съответната трансформация директно върху кубчето.'
-              : 'Click any coset (#0–#11) to apply its exact invariant signature directly to the 3D cube.'
-          }}
-        </p>
-      </div>
-      <span class="coset-index-pill">[S₄₈ : G] = 12</span>
+      <h3 class="section-title">
+        {{ language() === 'bg' ? '12-те G-орбити' : '12 G-Orbits' }}
+      </h3>
     </div>
 
     <div class="cosets-matrix">

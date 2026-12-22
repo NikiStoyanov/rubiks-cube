@@ -133,8 +133,10 @@ export interface CauchyTheoremWitness {
 
 export interface OrbitValidationResult {
   isValidOrbit: boolean;
+  cornerTwistRawSum: number;
   cornerTwistSum: number;
   isCornerTwistValid: boolean;
+  edgeFlipRawSum: number;
   edgeFlipSum: number;
   isEdgeFlipValid: boolean;
   cornerParity: 'even' | 'odd';
@@ -854,12 +856,15 @@ export class RubikGroupAlgebra {
     const edgeParity = edgePerm.getParity();
     const isParityValid = cornerParity === edgeParity;
 
-    const cornerTwistSum =
-      ((state.corners.reduce((sum, c) => sum + (((c.orientation % 3) + 3) % 3), 0) % 3) + 3) % 3;
+    const cornerTwistRawSum = state.corners.reduce(
+      (sum, c) => sum + (((c.orientation % 3) + 3) % 3),
+      0,
+    );
+    const cornerTwistSum = ((cornerTwistRawSum % 3) + 3) % 3;
     const isCornerTwistValid = cornerTwistSum === 0;
 
-    const edgeFlipSum =
-      ((state.edges.reduce((sum, e) => sum + (((e.orientation % 2) + 2) % 2), 0) % 2) + 2) % 2;
+    const edgeFlipRawSum = state.edges.reduce((sum, e) => sum + (((e.orientation % 2) + 2) % 2), 0);
+    const edgeFlipSum = ((edgeFlipRawSum % 2) + 2) % 2;
     const isEdgeFlipValid = edgeFlipSum === 0;
 
     const isValidOrbit = isCornerTwistValid && isEdgeFlipValid && isParityValid;
@@ -867,8 +872,10 @@ export class RubikGroupAlgebra {
 
     return {
       isValidOrbit,
+      cornerTwistRawSum,
       cornerTwistSum,
       isCornerTwistValid,
+      edgeFlipRawSum,
       edgeFlipSum,
       isEdgeFlipValid,
       cornerParity,

@@ -69,7 +69,7 @@ Interactive exploration of the Rubik's Cube group $\mathcal{G}$ ($|\mathcal{G}| 
   1. Corner orientation sum: $\sum_{i=0}^{7} v_i \equiv 0 \pmod{3}$
   2. Edge flip sum: $\sum_{j=0}^{11} w_j \equiv 0 \pmod{2}$
   3. Permutation parity lock: $\operatorname{sgn}(\sigma) = \operatorname{sgn}(\tau)$
-- **Physical Tampering Simulator & Quotient Map**: Simulate mechanical corner twists, edge flips, and 2-piece parity swaps, inspect any of the $3 \times 2 \times 2 = 12$ cosets ($[S_{48} : G] = 12$), and repair illegal states back into legal Coset #0 (`|G|`) cleanly.
+- **Physical Tampering Simulator & Quotient Map**: Simulate mechanical corner twists, edge flips, and 2-piece parity swaps, inspect any of the $3 \times 2 \times 2 = 12$ cosets ($[M : G] = 12$, representing the 12 $G$-orbits of physical piece assemblies $M$), and repair illegal states back into legal Coset #0 (`|G|`) cleanly.
 
 ### 6. Workspace Quality-of-Life Features
 - **WebGL 3D + 2D Sync (`CubeRenderer.ts` + `Cube2DComponent`)**: Runs the Three.js render loop outside Angular change detection (`runOutsideAngular()`), synced to `CubeStateService` Signals with full mouse/touch layer turns, undo/redo, scramble, and `R / U / F / L / D / B / M / E / S` generator buttons.

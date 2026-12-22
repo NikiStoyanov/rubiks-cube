@@ -12,17 +12,30 @@ describe('OrbitValidatorComponent', () => {
 
   it('renders valid Orbit status, 3 conserved invariants, and all 12 coset tiles', () => {
     const fixture = TestBed.createComponent(OrbitValidatorComponent);
+    const service = TestBed.inject(CubeStateService);
     const langService = TestBed.inject(LanguageService);
     langService.setLanguage('en');
     fixture.detectChanges();
 
     const el: HTMLElement = fixture.nativeElement;
     expect(el.querySelector('.val-status-hero.is-valid')).not.toBeNull();
-    expect(el.querySelector('.coset-live-pill')?.textContent).toContain('Coset #0');
     expect(el.querySelectorAll('.invariant-card.is-ok').length).toBe(3);
     expect(el.querySelectorAll('.coset-tile').length).toBe(12);
     expect(el.querySelector('.coset-tile.is-solvable.is-current')).not.toBeNull();
     expect(el.querySelector('.btn-repair')).toBeNull();
+    const katexBoxes = el.querySelectorAll('.invariant-katex');
+    expect(katexBoxes[0]?.textContent).toContain('= 0');
+    expect(katexBoxes[1]?.textContent).toContain('= 0');
+
+    // Legal turns preserve mod invariants while updating the raw orientation sums
+    service.applyAlgorithm('F');
+    fixture.detectChanges();
+    expect(service.orbitValidation().cornerTwistRawSum).toBe(6);
+    expect(service.orbitValidation().cornerTwistSum).toBe(0);
+    expect(service.orbitValidation().edgeFlipRawSum).toBe(4);
+    expect(service.orbitValidation().edgeFlipSum).toBe(0);
+    expect(katexBoxes[0]?.textContent).toContain('= 6');
+    expect(katexBoxes[1]?.textContent).toContain('= 4');
   });
 
   it('simulates mechanical twist, flip, and parity swap violations and repairs back to Coset #0', () => {
@@ -75,7 +88,9 @@ describe('OrbitValidatorComponent', () => {
     fixture.detectChanges();
 
     expect(service.orbitValidation().cosetIndex).toBe(9);
+    expect(service.orbitValidation().cornerTwistRawSum).toBe(2);
     expect(service.orbitValidation().cornerTwistSum).toBe(2);
+    expect(service.orbitValidation().edgeFlipRawSum).toBe(0);
     expect(service.orbitValidation().edgeFlipSum).toBe(0);
     expect(service.orbitValidation().isParityValid).toBe(false);
     expect(tiles[9].classList.contains('is-current')).toBe(true);

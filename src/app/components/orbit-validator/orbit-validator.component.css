@@ -536,9 +536,12 @@
 }
 
 .invariant-katex {
-  color: #cbd5e1;
-  font-size: 0.8rem;
-  overflow-x: auto;
+  color: #e2e8f0;
+  font-size: clamp(0.68rem, 0.88vw, 0.78rem);
+  line-height: 1.5;
+  padding: 0.125rem 0;
+  overflow: visible;
+  max-width: 100%;
 }
 
 /* =========================================================
