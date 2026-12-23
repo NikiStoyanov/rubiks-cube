@@ -61,12 +61,12 @@ jobs:
 
       - name: Verify build artifacts
         run: |
-          test -d dist/rubik-angular/browser || { echo "Build artifact directory missing"; exit 1; }
-          test -f dist/rubik-angular/browser/index.html || { echo "index.html missing"; exit 1; }
+          test -d dist/solve-rubik/browser || { echo "Build artifact directory missing"; exit 1; }
+          test -f dist/solve-rubik/browser/index.html || { echo "index.html missing"; exit 1; }
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: rubik-angular-dist
-          path: dist/rubik-angular/browser
+          name: solve-rubik-dist
+          path: dist/solve-rubik/browser
           retention-days: 7

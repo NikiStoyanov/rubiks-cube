@@ -127,7 +127,7 @@ npm start
 | Command | Description |
 | :--- | :--- |
 | `npm start` | Starts Angular dev server (`ng serve` on `http://localhost:4200/`) |
-| `npm run build` | Builds optimized production bundle into `dist/rubik-angular/browser` |
+| `npm run build` | Builds optimized production bundle into `dist/solve-rubik/browser` |
 | `npm run test:ci` | Runs all 23 Vitest test suites (146 unit tests) once without watch |
 | `npm test` | Runs Vitest in interactive watch mode |
 | `npm run lint` | Lints TypeScript and Angular templates with ESLint |

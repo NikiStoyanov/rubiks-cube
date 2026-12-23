@@ -1,6 +1,6 @@
 {
   "hosting": {
-    "public": "dist/rubik-angular/browser",
+    "public": "dist/solve-rubik/browser",
     "ignore": [
       "firebase.json",
       "**/.*",
